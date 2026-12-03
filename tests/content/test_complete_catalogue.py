@@ -15,7 +15,7 @@ from dram_pack_tools.catalogue import coverage, load_catalogue
 from dram_pack_tools.pack import block_refs
 from dram_pack_tools.readers import load_jsonl, load_yaml
 from dram_pack_tools.references import find_code_files, find_executables, find_symlinks
-from tests.content.paths import CATALOGUE, PACK, PATTERNS
+from tests.content.paths import CATALOGUE, CORE_PATTERNS, DRAFT_PATTERNS, PACK, PATTERNS, shipped
 
 pytestmark = pytest.mark.content
 
@@ -38,30 +38,43 @@ def catalogue():
 
 def test_completeness_is_now_required_and_nothing_is_pending(catalogue):
     assert catalogue.require_complete is True
-    report = coverage(catalogue, PATTERNS)
+    report = coverage(catalogue, CORE_PATTERNS, DRAFT_PATTERNS)
     assert report.pending == () and report.unknown == ()
     assert report.problems() == []
 
 
-def test_pack_holds_exactly_41_unique_qualified_ids_in_catalogue_order(catalogue):
+def test_catalogue_holds_exactly_41_unique_qualified_ids_in_catalogue_order(catalogue):
     ids = [load_yaml(PATTERNS / pid / "pattern.yaml")["id"] for pid in catalogue.ids]
     assert len(ids) == len(set(ids)) == 41
     assert ids == [f"glenngillen/{pid}" for pid in catalogue.ids]
-    dirs = sorted(p.name for p in PATTERNS.iterdir() if p.is_dir())
-    assert dirs == sorted(catalogue.ids)
+    core = {p.name for p in CORE_PATTERNS.iterdir() if p.is_dir()}
+    drafts = {p.name for p in DRAFT_PATTERNS.iterdir() if p.is_dir()}
+    assert core.isdisjoint(drafts)
+    assert sorted(core | drafts) == sorted(catalogue.ids)
 
 
-def test_groups_yaml_lists_every_catalogue_pattern_in_source_order(catalogue):
+def test_groups_yaml_lists_only_the_shipped_patterns_in_source_order(catalogue):
     groups = load_yaml(PACK / "groups.yaml")["groups"]
-    assert [(g["name"], g["patterns"]) for g in groups] == [(g.name, list(g.patterns)) for g in catalogue.groups]
+    expected = [(g.name, [pid for pid in g.patterns if shipped(pid)]) for g in catalogue.groups]
+    assert [(g["name"], g.get("patterns", [])) for g in groups] == expected
 
 
-def test_every_pattern_is_explicitly_disabled_and_binds_nothing(catalogue):
+def test_shipped_patterns_bind_detection_and_drafts_bind_nothing(catalogue):
+    """dd4ca25 refuses a pattern with no detection block, enabled or not, so
+    every shipped pattern names one; drafts stay unbound until a block can
+    express them. Every pattern stays disabled and every case unevaluable."""
     for pid in catalogue.ids:
         pattern = load_yaml(PATTERNS / pid / "pattern.yaml")
         assert pattern.get("enabled") is False, pid
-        assert block_refs(pattern) == [], pid
-        assert all(c.get("unevaluable") for c in load_jsonl(PATTERNS / pid / "eval" / "cases.jsonl")), pid
+        detection = [r for r in block_refs(pattern) if r.field.startswith("detection.")]
+        if shipped(pid):
+            assert detection, f"{pid}: a shipped pattern must name a detection block"
+        else:
+            assert block_refs(pattern) == [], pid
+        cases = load_jsonl(PATTERNS / pid / "eval" / "cases.jsonl")
+        assert all(c.get("unevaluable") for c in cases), pid
+        if shipped(pid):
+            assert all("dd4ca25" in c["unevaluable"] for c in cases), f"{pid}: reasons must name the pinned revision"
 
 
 def test_packaged_tree_is_declarative_only():
@@ -89,7 +102,7 @@ def test_verification_rejections_are_preserved_as_unevaluable_scenarios():
     for sid, s in scenarios.items():
         assert s.get("expect") == "rejected", sid
         reason = s.get("unevaluable", "")
-        assert "bdea6f6" in reason and len(reason) > 80, f"{sid}: unevaluable reason must name the pinned gap"
+        assert "dd4ca25" in reason and len(reason) > 80, f"{sid}: unevaluable reason must name the pinned gap"
 
 
 def test_evidence_contract_links_the_verification_scenarios():

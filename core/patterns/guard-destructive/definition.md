@@ -24,7 +24,7 @@ Shared rules: [evidence](../../reference/evidence.md), [parameters](../../refere
 
 ## Status
 
-**Disabled** (`enabled: false`). Readiness: authored; structurally valid on the pinned CLI; **not evaluable**. Every case in `eval/cases.jsonl` is reported unevaluable. Named as one of the first activation candidates; it still needs the capabilities below.
+**Disabled** (`enabled: false`). Readiness: authored; structurally valid on the pinned CLI (`dd4ca25`); **not evaluable**. It names blocks (see [why disabled](#why-disabled)), but every case in `eval/cases.jsonl` carries its own unevaluable reason, because no named block can tell the cases apart. Named as one of the first activation candidates; it still needs the capabilities below.
 
 ## Applicable work
 
@@ -57,7 +57,7 @@ Completing evidence: the effective configuration and the relevant session. An ac
 
 - **Cite** the effective configuration and the relevant session (with its permission mode). Where the guard fired, cite the block or the ask and the person's decision. A person-authored citation can be supplied by configuration attribution where the [evidence contract](../../reference/evidence.md#attribution-and-citations) allows, plus the person's prompt in the session.
 - **Historical**: the guard and mode must be those in force when the session ran.
-- **Evidence the pinned CLI does not supply**: effective deny, ask and hook enforcement per session; permission mode; which destructive commands the repository uses; how commands were actually spelled and invoked; block, ask and approval records; configuration history and attribution.
+- **Evidence the pinned CLI (`dd4ca25`) does not supply**: effective deny, ask and hook enforcement per session; permission mode; which destructive commands the repository uses; how commands were actually spelled and invoked; block, ask and approval records; configuration history and attribution.
 
 ## Progression
 
@@ -92,7 +92,7 @@ The mechanism is the guard itself.
 
 ## Why disabled
 
-The pinned CLI (revision `bdea6f6`) runs only `tool_call_matches` and `tool_call_sequence`. Its permission block is declared deny-only (no ask rules, no hook guards, no permission mode) with no fixed-pattern execution, and `hook_configured` is declared but not implemented. Matching guard text would accept guards the mode skips or that cover irrelevant commands, and matching commands cannot show whether a guard stopped them.
+The pinned CLI (revision `dd4ca25`) runs `tool_call_matches` and `tool_call_sequence` as checks, and `permission_rule`, `hook_configured` and `ci_runs` as `continuous` mechanisms. The pattern is bound to all three that apply: `tool_call_matches` on destructive shell commands, a `permission_rule` deny covering them, and a PreToolUse `hook_configured` shell guard. Enabled, the check would report every destructive command, including one a guard asked about and the person approved. The mechanisms read configuration as it is when Dram runs, not as it was in each session; they cannot read ask rules or the session's permission mode, so a guard a bypass mode skipped would still count; one matching deny rule holds even if it covers only one of the commands the repository uses; and a guard hook is recognised by its command's name, not by whether it refused anything. Enabling on them would accept guards the mode skips or that cover irrelevant commands.
 
 ## Missing capabilities
 
@@ -101,7 +101,9 @@ The pinned CLI (revision `bdea6f6`) runs only `tool_call_matches` and `tool_call
 - **Invocation and approval records**: blocks, asks and the person's decisions.
 - **Run-type attribution**: unattended and parallel runs.
 - **Configuration history and attribution**.
-- **Mechanism evaluation**: nothing reaches the `continuous` stage in the pinned build.
+- **Mechanism evaluation over history**: `permission_rule` and `hook_configured` run as mechanisms, but over configuration as it is now, deny rules only (no ask rules), and hook names rather than hook behaviour.
+
+**Already computed by Dram, but not usable for detection** (rechecked at `dd4ca25`): the current permission rules (ask and allow as well as deny) and hooks; declined permission prompts (`declined` signal). Ask decisions that were approved and permission mode are not recorded. These reach only the `propose` recommendation block, as signals it may cite or as text in its no-tools HISTORY and SETUP input. A pattern's `detection.code` and `applies_to` accept only check blocks, so none of this can drive recognition yet.
 
 ## Verify before enabling
 

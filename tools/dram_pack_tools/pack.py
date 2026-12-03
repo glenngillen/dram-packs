@@ -12,6 +12,7 @@ from __future__ import annotations
 import functools
 import json
 import posixpath
+import re
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -31,10 +32,17 @@ PATTERN_DEFS = {"pattern": "patternFile", "text": "textFile", "kinds": "kindsFil
 INDEX_NAME = "dram.yaml"
 INDEX_VERSION = 1
 
-# Pinned at bdea6f6: internal/blocks/checks/checks.go ``Implemented`` and
-# ``GateImplemented``. Every other registry block validates but does not run.
+# Pinned at dd4ca25: internal/blocks/checks/checks.go ``Implemented`` and
+# ``GateImplemented``, and mechanism.go ``MechanismImplemented``. Every other
+# registry block validates but does not run in that slot.
 IMPLEMENTED_CHECKS = frozenset({"tool_call_matches", "tool_call_sequence"})
 IMPLEMENTED_GATES = frozenset({"tool_call_matches"})
+IMPLEMENTED_MECHANISMS = frozenset({"permission_rule", "hook_configured", "ci_runs"})
+
+# internal/pack/pack.go ``gradeWords``: what a person-facing text slot may not
+# say. fix_prompt is written for an agent and is exempt.
+GRADE_WORDS = re.compile(r"(?i)\b(grade|score|rank)\b|%")
+GRADED_SLOTS = ("summary", "next_step", "advice", "interrupt")
 
 # docs/pack-schema.md, text.yaml: the placeholders code fills, per field.
 # Every other text field takes none.
@@ -244,6 +252,14 @@ def _check_text(text: Any, source: str) -> list[Diagnostic]:
                     out.append(Diagnostic(source, "placeholder", f"{where} uses {{{name}}}; supported here: {ok}"))
 
     visit((), text)
+    t = _dict(text)
+    slots = {k: t.get(k) for k in GRADED_SLOTS}
+    slots.update({f"report.{k}": v for k, v in _dict(t.get("report")).items()})
+    for field in sorted(slots):
+        v = slots[field]
+        m = GRADE_WORDS.search(v) if isinstance(v, str) else None
+        if m:
+            out.append(Diagnostic(source, "grade-word", f"{field}: {m.group(0)!r} grades the person; say what happened and how often instead"))
     return out
 
 
@@ -293,6 +309,11 @@ def validate_pack(pack_dir: Path, pinned: Pinned) -> list[Diagnostic]:
             if isinstance(ref, str) and f"{name}/{ref}" not in a.prose:
                 out.append(Diagnostic(src, "ref-prose", f"detection.model.{key} names {ref}, which is not in the pattern"))
         out += _check_blocks(pinned, pattern, src)
+        # set.go ``checkExecutable``: a pattern with neither detection.code nor
+        # detection.model is refused, enabled or not.
+        det = _dict(pattern.get("detection"))
+        if not _list(det.get("code")) and not isinstance(det.get("model"), dict):
+            out.append(Diagnostic(src, "not-executable", "it has neither detection.code nor detection.model, so nothing would run it"))
         if "effects" in one:
             out += _check_effects(pinned, one["effects"], str(pdir / "effects.yaml"))
         if "text" in one:

@@ -1,13 +1,16 @@
 # Guard Destructive Commands (Safety, rung 3). Full definition: definition.md.
 #
-# Disabled: the intended detection is a code check over deny or ask rules
-# and PreToolUse guards that were actually effective for a session (given its
-# permission mode), the destructive commands they cover in that repository,
-# and invocation and approval records showing whether they blocked or asked.
-# The pinned permission block is declared deny-only, has no ask-rule, hook or
-# mode contract and no fixed-pattern execution, and hook_configured is
-# declared but not implemented. So no detection, applies_to or mechanism
-# block is named.
+# Disabled. Bound to the facts blocks can name: destructive shell commands
+# the agent ran (tool_call_matches, which the pinned CLI dd4ca25 runs), and a
+# deny rule or a PreToolUse shell guard that covers them (permission_rule and
+# hook_configured, which run as continuous mechanisms). Enabled, the check
+# would report every destructive command, including one a guard asked about
+# and the person approved. The mechanisms read configuration as it is now,
+# not as it was in each session; they cannot read ask rules or the session's
+# permission mode, so a guard a bypass mode skipped would still count; any one
+# matching deny rule holds even if it covers only one of the commands; and a
+# guard hook is recognised by its command's name, not by whether it refused
+# anything. The definition needs those facts before it can be enabled.
 id: glenngillen/guard-destructive
 version: 1
 status: preview
@@ -15,6 +18,13 @@ group: safety
 rung: 3
 enabled: false
 opportunities: true
+
+detection:
+  code:
+    - block: tool_call_matches
+      id: destructive-command
+      tool: Bash
+      command_matches: '(^|[\s;&|(])(git\s+push\s[^;&|]*(--force|-f\b)|git\s+reset\s+--hard|git\s+clean\s+-[a-zA-Z]*f|rm\s+-[a-zA-Z]*(rf|fr)|(terraform|tofu)\s+(destroy|apply)|kubectl\s+delete|helm\s+uninstall|dropdb\b)'
 
 seen:
   when: >
@@ -27,6 +37,16 @@ seen:
     repository really uses. Trusting the agent to ask does not count.
 
 continuous:
+  mechanisms:
+    - block: permission_rule
+      id: deny-destructive
+      kind: deny
+      matches: '^(rm(\s+-(rf|fr|r))?|git(\s+push(\s+(--force|-f))?|\s+reset(\s+--hard)?|\s+clean(\s+-[a-zA-Z]*f[a-zA-Z]*)?)?|(terraform|tofu)(\s+(destroy|apply))?|kubectl(\s+delete)?|helm(\s+uninstall)?|dropdb)$'
+    - block: hook_configured
+      id: destructive-guard-hook
+      event: PreToolUse
+      kind: command_guard
+      command_matches: '(?i)(guard|destructive|danger|protect|deny|block)'
   held:
     applies_when: >
       The person runs unattended or parallel work, or works in repositories

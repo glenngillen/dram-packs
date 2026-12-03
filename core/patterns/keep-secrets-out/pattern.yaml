@@ -1,12 +1,14 @@
 # Keep Secrets Out (Safety, rung 1). Full definition: definition.md.
 #
-# Disabled: the intended detection is a local code check over the effective
-# deny rules in force for a session (all settings sources, precedence and the
-# session's mode and tool behaviour), the repository's actual secret-file
-# locations and local redaction findings in person prompts. The pinned
-# permission_rule block is declared deny-only with no fixed-pattern execution,
-# and the collected-history shape records neither effective settings nor
-# file-scope facts, so no detection, applies_to or mechanism block is named.
+# Disabled. Bound to the one access fact a block can see: a shell command
+# that reads a common secret file (.env and its environment variants,
+# secrets.yml, credentials.json). tool_call_matches runs in the pinned CLI
+# (dd4ca25), but enabled it would report every such read, including one a
+# deny rule refused, and it misses the Read tool and every other secret
+# location. No mechanism is named: permission_rule reads only Bash(...) deny
+# rules, not the Read(...) rules that usually protect secrets, so it would
+# report a protected repository as unprotected. The definition still needs
+# effective settings, actual secret locations and redaction findings.
 # Secret values are never read, quoted or reproduced by this pattern.
 id: glenngillen/keep-secrets-out
 version: 1
@@ -15,6 +17,13 @@ group: safety
 rung: 1
 enabled: false
 opportunities: true
+
+detection:
+  code:
+    - block: tool_call_matches
+      id: shell-read-of-secret-file
+      tool: Bash
+      command_matches: '(^|[\s;&|(])(cat|less|more|head|tail|bat|source)\s+([^;&|]*?[\s/''"])?(\.env(\.(local|development|production|staging|test))?|secrets\.ya?ml|credentials\.json)([''"\s;&|)]|$)'
 
 seen:
   when: >

@@ -23,7 +23,7 @@ Shared rules: [evidence](../../reference/evidence.md), [parameters](../../refere
 
 ## Status
 
-**Disabled** (`enabled: false`). Readiness: authored; structurally valid on the pinned CLI; **not evaluable**. Every case in `eval/cases.jsonl` is reported unevaluable. This is the pack's complete reference pattern.
+**Disabled** (`enabled: false`). Readiness: authored; structurally valid on the pinned CLI (`dd4ca25`); **not evaluable**. It names blocks (see [why disabled](#why-disabled)), but every case in `eval/cases.jsonl` carries its own unevaluable reason, because no named block can tell the cases apart. This is the pack's complete reference pattern.
 
 ## Applicable work
 
@@ -56,7 +56,7 @@ Completing evidence: the instruction content (quoted from what was loaded) and t
 - **Cite** the attributable instruction content and its use: the loaded file's path, a quoted excerpt of its meaningful content, and the session that loaded it.
 - **Attribution**: a repository file committed to the repository, or a user-level file in the person's configuration. A file the agent wrote unreviewed is not attributable to the person.
 - **Historical**: the file must have existed and been loaded **when the session ran**. Current configuration alone cannot prove a past session read it, and a modification time alone does not prove a substantive refresh.
-- **Evidence the pinned CLI does not supply**: which instruction files a session loaded; their content at the time; instruction-file history per repository; per-repository session counts over the window.
+- **Evidence the pinned CLI (`dd4ca25`) does not supply**: which instruction files a session loaded; their content at the time; instruction-file history per repository; per-repository session counts over the window.
 
 ## Progression
 
@@ -93,7 +93,7 @@ The mechanism is instruction coverage that loads without the person: repository 
 
 ## Why disabled
 
-The intended code check needs facts the pinned CLI (revision `bdea6f6`) does not supply and blocks it does not run. Recognizing this pattern from file presence alone would substitute a weaker definition (a file existing is not the agent reading it, and a heading is not instructions), which the pack must not do.
+The intended code check needs facts the pinned CLI (revision `dd4ca25`) does not supply. The pattern is bound to `repo_file_matches` (an instruction file is present), which names the [in place](#mechanism) fact, but that block is declared and not run, so the pattern would narrow to nothing even if enabled. Recognizing this pattern from file presence alone would substitute a weaker definition (a file existing is not the agent reading it, and a heading is not instructions), which the pack must not do.
 
 ## Missing capabilities
 
@@ -102,7 +102,9 @@ The intended code check needs facts the pinned CLI (revision `bdea6f6`) does not
 - **Repository/session aggregation**: per-repository counts of the person's main sessions in the window, excluding subagents and Dram's analysis sessions.
 - **File history**: instruction-file content over time, for historical loading and the four-week refresh.
 - **A deterministic non-trivial rule**, confirmed by a person (see [open questions](#open-questions)).
-- **A runnable gate and check**: `repo_file_matches` is declared in the pinned registry but not implemented, and only `tool_call_matches` runs as a gate. Neither would express loading.
+- **A runnable check**: `repo_file_matches` is bound but declared and not run in `detection.code`, and only `tool_call_matches` runs as a gate. Even once it runs, presence would not express loading.
+
+**Already computed by Dram, but not usable for detection** (rechecked at `dd4ca25`): the current text of instruction files, per account and project (as read when Dram runs, not per session). These reach only the `propose` recommendation block, as signals it may cite or as text in its no-tools HISTORY and SETUP input. A pattern's `detection.code` and `applies_to` accept only check blocks, so none of this can drive recognition yet.
 
 ## Verify before enabling
 

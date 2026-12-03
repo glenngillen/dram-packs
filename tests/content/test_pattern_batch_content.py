@@ -11,7 +11,7 @@ import re
 
 import pytest
 
-from tests.content.paths import PATTERNS
+from tests.content.paths import PATTERNS, reference_prefix
 
 pytestmark = pytest.mark.content
 
@@ -394,7 +394,7 @@ def test_hand_it_off_guide_states_the_24_hour_window():
 def test_keep_it_lean_guide_states_the_strict_cost_threshold():
     assert "expect: none" in _scenario("keep-it-lean", "neg-7")
     guide = (PATTERNS / "keep-it-lean" / "guide.md").read_text(encoding="utf-8")
-    assert "../../reference/parameters.md#instruction_cost_share" in guide
+    assert reference_prefix("keep-it-lean") + "parameters.md#instruction_cost_share" in guide
     assert re.search(r"more than 12%", guide)
     assert re.search(r"exactly 12% does not", guide, re.I)
     assert "a small share" not in guide
@@ -546,7 +546,7 @@ def test_hand_it_off_guide_states_the_long_session_threshold():
     guide = (PATTERNS / "hand-it-off" / "guide.md").read_text(encoding="utf-8")
     step = guide.split("## 1.", 1)[1].split("## 2.", 1)[0]
     assert "very full context" not in guide
-    assert "../../reference/parameters.md#long_session" in step
+    assert reference_prefix("hand-it-off") + "parameters.md#long_session" in step
     assert re.search(r"more than 150,000", step)
     assert re.search(r"compact", step)
     assert re.search(r"unknown", step, re.I) and re.search(r"cannot (establish|show)", step)

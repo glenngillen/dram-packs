@@ -1,6 +1,7 @@
-# The eight groups in catalogue order. Each group's patterns are listed in
-# rung order, foundational first, as they are authored; a group with no
-# authored pattern yet has no patterns list.
+# The eight groups in catalogue order. Each group lists, in rung order, only
+# the patterns this pack ships. Patterns the pinned CLI cannot bind to any
+# block live in drafts/ (not packaged), so a group with none shipped has no
+# patterns list. Rungs keep their catalogue numbers, so gaps are expected.
 groups:
   - id: briefing
     name: Briefing
@@ -8,11 +9,6 @@ groups:
       The person as the agent's guide for each piece of work: what to do,
       what done means, and how to get there. Without acceptance criteria,
       correctness is outside anything that checks the work.
-    patterns:
-      - brief-it
-      - define-done
-      - plan-first
-      - own-the-expectations
   - id: guides
     name: Guides
     description: >
@@ -20,21 +16,11 @@ groups:
       workflows and tools. Guides are how one correction becomes permanent.
     patterns:
       - give-it-instructions
-      - write-it-down
-      - keep-it-lean
-      - save-it
-      - script-it
-      - reuse-your-harness
-      - fix-the-harness
   - id: context
     name: Context
     description: >
       What's in the agent's working memory during a session. Keeping it
       relevant keeps the agent sharp and cheap.
-    patterns:
-      - clear-between-tasks
-      - hand-it-off
-      - point-dont-paste
   - id: checking-the-work
     name: Checking the work
     description: >
@@ -44,50 +30,26 @@ groups:
       that keep running after the work ships. Quality is kept as early as
       possible.
     patterns:
-      - prove-it
-      - evidence-not-claims
-      - checks-by-default
-      - actionable-failures
-      - gate-done
       - gate-each-step
       - back-it-up-in-ci
-      - second-opinion
-      - test-behaviour
-      - schedule-the-clean-up
-      - learn-from-production
   - id: correcting-course
     name: Correcting course
     description: >
       Correcting the agent while the work is under way: redirecting it when
       it goes wrong, and setting checkpoints ahead of time so it stops and
       asks. Making a correction permanent is Fix the harness, in Guides.
-    patterns:
-      - steer
-      - set-checkpoints
   - id: delegation
     name: Delegation
     description: >
       Handing the agent work at the right size and letting it run:
       subagents, unattended runs, isolation, parallel sessions. These pay off
       most once Checking the work is in place.
-    patterns:
-      - size-it
-      - split-it-up
-      - fan-out
-      - hands-off
-      - isolate-the-run
-      - two-at-once
   - id: economics
     name: Economics
     description: >
       Getting the same results for less: the right model for the task, the
       harness doing the work a bigger model would, and context that stays
       cached.
-    patterns:
-      - right-size-it
-      - mind-the-cache
-      - harness-carries-it
-      - right-cadence
   - id: safety
     name: Safety
     description: >
@@ -96,6 +58,4 @@ groups:
       without them.
     patterns:
       - keep-secrets-out
-      - scope-permissions
       - guard-destructive
-      - sandbox-autonomy

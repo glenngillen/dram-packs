@@ -8,7 +8,7 @@ Shared rules: [evidence](../../reference/evidence.md), [parameters](../../refere
 
 **What it's for.** Fast checks run and block at each step (after an edit, before a commit), so problems are caught where they're cheapest.
 
-**Why it matters.** A type or lint error found at the end means unpicking several steps of work built on it. A fast check after each edit sends the problem back while the agent is still on that change. It keeps quality as early as possible, ahead of the final gate in [Gate "done"](../gate-done/definition.md).
+**Why it matters.** A type or lint error found at the end means unpicking several steps of work built on it. A fast check after each edit sends the problem back while the agent is still on that change. It keeps quality as early as possible, ahead of the final gate in Gate "done" (a draft pattern this pack does not ship yet).
 
 **What a recognition shows.** That a step gate the person or their team configured, running a fast check, actually stopped a step or returned a problem to the agent during real work.
 
@@ -19,20 +19,20 @@ Shared rules: [evidence](../../reference/evidence.md), [parameters](../../refere
 - **It must block or feed back at least once.** The intent is catching problems at the step; a run that passed shows execution, not a catch, so quiet runs are not Seen ([false positives are worse than misses](../../reference/principles.md#false-positives-are-worse-than-misses)).
 - **Formatters, end-only checks and never-fired hooks are excluded.** A formatter rewrites rather than gates; a check run only at the end is Gate "done"; a hook that never fired has done nothing yet.
 - **Always-bypassed checks are excluded, not untested.** A commit made with `--no-verify` is evidence the gate did not run, never that it passed.
-- **The fix is not required here.** What the agent does with the feedback belongs to [Make failures actionable](../actionable-failures/definition.md); this pattern needs only the block or feedback, and invents no window for a fix.
+- **The fix is not required here.** What the agent does with the feedback belongs to Make failures actionable (a draft pattern this pack does not ship yet); this pattern needs only the block or feedback, and invents no window for a fix.
 - **Established is measured against defects introduced at a step.** A defect caught at its step counts; one found only later is a miss; quiet passing runs are neither ([applicable work](../../reference/principles.md#applicable-work)).
 - **Continuous needs every applicable repository covered and the gate holding.** Coverage alone is not enough: it must fire, and what it caught must be fixed at that step ([stages](../../reference/principles.md#stages)).
 - **A guided setup reaches Seen only once it blocks or feeds back on real work** ([guided sessions reach Seen only](../../reference/principles.md#guided-sessions-reach-seen-only)).
 
 ## Status
 
-**Disabled** (`enabled: false`). Readiness: authored; structurally valid on the pinned CLI; **not evaluable**. Every case in `eval/cases.jsonl` is reported unevaluable. Named as one of the first activation candidates; it still needs the capabilities below.
+**Disabled** (`enabled: false`). Readiness: authored; structurally valid on the pinned CLI (`dd4ca25`); **not evaluable**. It names blocks (see [why disabled](#why-disabled)), but every case in `eval/cases.jsonl` carries its own unevaluable reason, because no named block can tell the cases apart. Named as one of the first activation candidates; it still needs the capabilities below.
 
 ## Applicable work
 
 - A **repository with fast type, lint or unit checks**: a check that usually finishes within [`fast_check`](../../reference/parameters.md#fast_check) (provisional: 60 seconds), where the agent edits or commits in the person's main sessions in the window.
 - A window with no such repository is **no applicable work**: nothing is reported, not a miss.
-- **"Fast" boundary**: a check that usually takes longer than `fast_check` is not this pattern's fast gate. It may still count toward [Gate "done"](../gate-done/definition.md) as a final gate. How "usually" is measured is not yet specified.
+- **"Fast" boundary**: a check that usually takes longer than `fast_check` is not this pattern's fast gate. It may still count toward Gate "done" as a final gate. How "usually" is measured is not yet specified.
 
 ## Recognition
 
@@ -62,7 +62,7 @@ Completing evidence: the attributable configuration and the relevant run that bl
 - **Cite** the attributable configuration (hook or pre-commit) and the run that blocked or fed back, with its output as recorded. Person-authored attribution comes from the person's configuration where the [evidence contract](../../reference/evidence.md#attribution-and-citations) allows, plus the person's prompt that started the work.
 - **Historical**: the configuration must have existed when the session ran.
 - **Bypass detection**: a commit made with `--no-verify` or an equivalent skip is evidence the gate did not run, not that it passed.
-- **Evidence the pinned CLI does not supply**: hook and pre-commit run results (event, command, exit status, output, duration); bypass flags; check classification (type, lint, unit test or formatter); configuration attribution and history; repository coverage.
+- **Evidence the pinned CLI (`dd4ca25`) does not supply**: hook and pre-commit run results (event, command, exit status, output, duration); bypass flags; check classification (type, lint, unit test or formatter); configuration attribution and history; repository coverage.
 
 ## Progression
 
@@ -97,7 +97,7 @@ The mechanism is the step gate itself.
 
 ## Why disabled
 
-The pinned CLI (revision `bdea6f6`) runs only `tool_call_matches` and `tool_call_sequence`. Matching `tsc` or a lint command in tool calls would accept the agent running checks by choice, formatter runs and quiet passes, and cannot see hook runs, pre-commit results or `--no-verify` bypasses. Hook presence alone would accept never-fired gates. Either would substitute a weaker definition.
+The pinned CLI (revision `dd4ca25`) records no hook or pre-commit run results. The pattern is bound to `ci_runs` over `.pre-commit-config.yaml` naming a type check, linter or unit-test runner (formatters, and `ruff` because its name also matches `ruff-format`, are left out). In `detection.code` that block is declared and not run, so the pattern would narrow to nothing even if enabled. As a `continuous` mechanism it runs, but only over the file as it is when Dram runs: it cannot see whether a check fired, blocked, fed back or was skipped with `--no-verify`. `hook_configured` reads only shell-covering command guards, so PostToolUse checks on edits are not covered. Matching `tsc` or a lint command in tool calls would accept the agent running checks by choice, formatter runs and quiet passes. Each would substitute a weaker definition.
 
 ## Missing capabilities
 
@@ -106,7 +106,10 @@ The pinned CLI (revision `bdea6f6`) runs only `tool_call_matches` and `tool_call
 - **Bypass detection**: commits made with `--no-verify` or equivalent.
 - **Check classification**: type check, lint or unit tests versus formatter-only, and its usual duration against `fast_check`.
 - **Configuration attribution, history and repository coverage**.
-- **Mechanism evaluation**: nothing reaches the `continuous` stage in the pinned build.
+- **Mechanism evaluation over history**: the `ci_runs` mechanism runs, but over `.pre-commit-config.yaml` as it is now, and nothing reads PostToolUse checks on edits.
+- **`ci_runs` in `detection.code`**: bound but declared and not run.
+
+**Already computed by Dram, but not usable for detection** (rechecked at `dd4ca25`): failed tool calls per prompt; the current hooks. Hook and pre-commit runs are not recorded. These reach only the `propose` recommendation block, as signals it may cite or as text in its no-tools HISTORY and SETUP input. A pattern's `detection.code` and `applies_to` accept only check blocks, so none of this can drive recognition yet.
 
 ## Verify before enabling
 
