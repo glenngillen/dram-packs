@@ -4,7 +4,8 @@ Runs the CLI built from the pinned checkout at ``.tmp/dram`` (see
 reference/compatibility.md for the build command); skipped, with the reason,
 when it has not been built. A red ``pack eval`` verdict is the expected,
 honest result for disabled content: every case is unevaluable and none is
-counted as a pass.
+counted as a pass. Only the shipped patterns (core/) are loaded; drafts/ is
+never packaged.
 """
 
 from __future__ import annotations
@@ -16,8 +17,9 @@ import subprocess
 import pytest
 
 from dram_pack_tools.catalogue import coverage, load_catalogue
-from dram_pack_tools.readers import load_jsonl
-from tests.content.paths import CATALOGUE, PACK, PATTERNS, REPO
+from dram_pack_tools.pack import block_refs
+from dram_pack_tools.readers import load_jsonl, load_yaml
+from tests.content.paths import CATALOGUE, CORE_PATTERNS, DRAFT_PATTERNS, PACK, PATTERNS, REPO, shipped
 
 pytestmark = pytest.mark.content
 
@@ -32,7 +34,8 @@ def run(*args):
 
 @pytest.fixture(scope="module")
 def authored():
-    return coverage(load_catalogue(CATALOGUE), PATTERNS).authored
+    """The shipped patterns: the ones the CLI loads."""
+    return tuple(p for p in coverage(load_catalogue(CATALOGUE), CORE_PATTERNS, DRAFT_PATTERNS).authored if shipped(p))
 
 
 def test_cli_validates_the_index_and_pack(authored):
@@ -42,15 +45,18 @@ def test_cli_validates_the_index_and_pack(authored):
     assert f"glenngillen/core                  0.1.0  {len(authored)} pattern" in out.stdout
 
 
-def test_cli_shows_every_pattern_disabled_with_no_blocks(authored):
+def test_cli_shows_every_pattern_disabled_with_the_blocks_it_names(authored):
     out = run("pack", "show", "--dir", "core", "--json")
     assert out.returncode == 0, out.stderr
     [pack] = json.loads(out.stdout)
     assert pack["id"] == "glenngillen/core"
     shown = {p["id"]: p for p in pack["patterns"]}
     assert sorted(shown) == sorted(f"glenngillen/{p}" for p in authored)
-    for p in shown.values():
-        assert p["enabled"] is False and p["status"] == "preview" and p["blocks"] == []
+    for pid in authored:
+        p = shown[f"glenngillen/{pid}"]
+        assert p["enabled"] is False and p["status"] == "preview", pid
+        named = [(r.field, r.name) for r in block_refs(load_yaml(PATTERNS / pid / "pattern.yaml"))]
+        assert [(b["field"], b["name"]) for b in p["blocks"]] == named, pid
 
 
 def test_cli_eval_judges_nothing_and_stays_red(authored):
@@ -72,11 +78,12 @@ def installed_state(tmp_path):
 
     No network fetch happens: the tree is copied to ``<state>/packs/<id>`` and
     recorded in ``packs.json``, the two things the pinned ``registry.Dirs``
-    reads. Repo, ref, sha and digest are synthetic and unchecked for installs.
+    reads. The repo is the one the pack would really come from, because trust
+    is decided by it; sha and digest are synthetic and unchecked for installs.
     """
     state = tmp_path / "state"
     shutil.copytree(PACK, state / "packs" / "glenngillen" / "core")
-    record = {"id": "glenngillen/core", "repo": "local/test", "ref": "test", "sha": "0" * 40, "digest": "test", "version": "0.1.0", "installed": "2026-11-27T00:00:00Z"}
+    record = {"id": "glenngillen/core", "repo": "github.com/glenngillen/dram-packs", "ref": "main", "sha": "0" * 40, "digest": "test", "version": "0.1.0", "installed": "2026-12-04T00:00:00Z"}
     (state / "packs.json").write_text(json.dumps({"registries": [], "installed": [record]}))
     return state
 
@@ -87,22 +94,34 @@ def _show(state, *extra):
     return {p["id"]: p for p in json.loads(out.stdout)}
 
 
-def test_cli_loads_the_pack_beside_the_built_in_packs(installed_state):
+def test_cli_leaves_the_pack_out_until_the_person_opts_in(installed_state):
+    """glenngillen/dram-packs is outside the allow-list, so an installed copy is
+    skipped, with the command that opts in, rather than run."""
+    out = run("--state-dir", str(installed_state), "pack", "show", "--json")
+    assert out.returncode == 0, out.stderr
+    assert sorted(p["id"] for p in json.loads(out.stdout)) == BUILT_IN
+    assert "not an allowed source" in out.stderr and "dram pack trust glenngillen/core" in out.stderr
+
+
+def test_cli_loads_the_pack_beside_the_built_in_packs_once_trusted(installed_state):
+    trusted = run("--state-dir", str(installed_state), "pack", "trust", "glenngillen/core")
+    assert trusted.returncode == 0, trusted.stderr
     out = run("--state-dir", str(installed_state), "pack", "list", "--json")
     assert out.returncode == 0, out.stderr
     assert sorted(p["id"] for p in json.loads(out.stdout)) == sorted(["glenngillen/core", *BUILT_IN])
     packs = _show(installed_state)
     assert sorted(packs) == sorted(["glenngillen/core", *BUILT_IN])
+    assert packs["glenngillen/core"]["trust"] == "unverified"
     pattern_ids = [q["id"] for p in packs.values() for q in p["patterns"]]
     assert len(pattern_ids) == len(set(pattern_ids)), "fully qualified pattern IDs collide"
-    assert {"glenngillen/right-size-it", "infracost/right-size-it"} <= set(pattern_ids)
-    assert len(packs["glenngillen/core"]["patterns"]) == 41
+    assert len(packs["glenngillen/core"]["patterns"]) == len(list(CORE_PATTERNS.iterdir()))
 
 
 def test_loading_the_pack_leaves_built_in_packs_unchanged(installed_state, tmp_path):
     empty = tmp_path / "empty-state"
     empty.mkdir()
     alone = _show(empty)
+    assert run("--state-dir", str(installed_state), "pack", "trust", "glenngillen/core").returncode == 0
     beside = _show(installed_state)
     assert sorted(alone) == BUILT_IN
     for pid in BUILT_IN:

@@ -1,10 +1,13 @@
 # Give it instructions (Guides, rung 1). Full definition: definition.md.
 #
-# Disabled: the intended detection is a code check over which instruction
-# files the agent actually loaded, per repository, across the person's
-# sessions. The pinned CLI runs no block that can see that (repo_file_matches
-# is declared but not implemented, and a file's presence is not proof it was
-# loaded), so no detection, applies_to or mechanism block is named here.
+# Disabled. Bound to the one fact a block can name today: an instruction
+# file is present in the repository. repo_file_matches is declared in the
+# registry but the pinned CLI (dd4ca25) does not run it in detection.code, so
+# this pattern would narrow to nothing even if enabled. Presence is not
+# loading, and a heading or an unfilled template is not instructions; the
+# definition still needs per-session load evidence before it can be enabled.
+# No mechanism is named: none of the runnable mechanisms reads instruction
+# files.
 id: glenngillen/give-it-instructions
 version: 1
 status: preview
@@ -12,6 +15,13 @@ group: guides
 rung: 1
 enabled: false
 opportunities: true
+
+detection:
+  code:
+    - block: repo_file_matches
+      id: instruction-file-present
+      glob: '**/{CLAUDE,AGENTS}.md'
+      present: true
 
 seen:
   when: >

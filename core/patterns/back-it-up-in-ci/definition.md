@@ -24,7 +24,7 @@ Shared rules: [evidence](../../reference/evidence.md), [parameters](../../refere
 
 ## Status
 
-**Disabled** (`enabled: false`). Readiness: authored; structurally valid on the pinned CLI; **not evaluable**. Every case in `eval/cases.jsonl` is reported unevaluable.
+**Disabled** (`enabled: false`). Readiness: authored; structurally valid on the pinned CLI (`dd4ca25`); **not evaluable**. It names blocks (see [why disabled](#why-disabled)), but every case in `eval/cases.jsonl` carries its own unevaluable reason, because no named block can tell the cases apart.
 
 ## Applicable work
 
@@ -60,7 +60,7 @@ A failing CI run that the person then fixed before merging still shows the chang
 - **Agent provenance**: the commits must be linked to the person's agent sessions; a commit message alone is weak evidence.
 - **Historical**: the workflow must have existed and run when the change was integrated. Today's workflow file cannot prove a past run.
 - **Completion window**: the merge is the completing event and must fall within the window in the person's local time ([completion windows](../../reference/evidence.md#completion-windows)).
-- **Evidence the pinned CLI does not supply**: CI run records linked to commits or pull requests; which jobs run tests; default-branch identity; merge linkage (branch or pull request to default branch); agent provenance of commits. This pack cannot add network reads to fetch CI runs. The declared `ci_runs` block has no implemented matching semantics.
+- **Evidence the pinned CLI (`dd4ca25`) does not supply**: CI run records linked to commits or pull requests; which jobs run tests; default-branch identity; merge linkage (branch or pull request to default branch); agent provenance of commits. This pack cannot add network reads to fetch CI runs. The declared `ci_runs` block has no implemented matching semantics.
 
 ## Progression
 
@@ -98,7 +98,7 @@ The source does **not** require branch protection. Its presence may help hold th
 
 ## Why disabled
 
-The intended detection links configuration, git history and CI run records. The pinned CLI (revision `bdea6f6`) supplies none of the run or merge linkage and runs no block that can express it. Enabling on a workflow file or a merge commit alone would substitute a weaker definition (a file is not a run, ancestry is not CI), which the pack must not do.
+The intended detection links configuration, git history and CI run records. The pinned CLI (revision `dd4ca25`) supplies none of the run or merge linkage. The pattern is bound to `ci_runs` over GitHub Actions and GitLab CI files that name a test runner. In `detection.code` that block is declared and not run, so the pattern would narrow to nothing even if enabled. As a `continuous` mechanism it runs, but it reads the CI files as they are when Dram runs: it proves neither a CI run nor a merge path, and a disabled step still counts. Enabling on it would substitute a weaker definition (a file is not a run, ancestry is not CI), which the pack must not do.
 
 ## Missing capabilities
 
@@ -108,7 +108,9 @@ The intended detection links configuration, git history and CI run records. The 
 - **Merge linkage**: whether a commit reached the default branch through a branch or pull request, or by direct push.
 - **Agent provenance**: linking commits to the person's main sessions.
 - **Historical configuration**: the workflow as it existed when the change was integrated.
-- **Implemented matching semantics** for `ci_runs`; it is declared in the pinned registry but runs nothing, and nothing reaches the `continuous` stage.
+- **`ci_runs` in `detection.code`**: bound but declared and not run. As a mechanism it runs over CI files as they are now; it needs the workflow as it was when the change landed, and run records rather than tool names.
+
+**Already computed by Dram** (rechecked at `dd4ca25`): nothing relevant beyond what this pattern already binds, which is shell commands (through `tool_call_matches`) and tool names in CI files (through `ci_runs`). CI runs, merge paths and default-branch identity are not recorded anywhere in Dram.
 
 ## Verify before enabling
 

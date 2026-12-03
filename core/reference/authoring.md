@@ -6,7 +6,7 @@ How every pattern directory in this pack is built, what each pattern must cover 
 
 | File | Read by the pinned CLI? | Contents |
 | --- | --- | --- |
-| `pattern.yaml` | Yes, schema-validated | Identity (`id: glenngillen/<source-id>`, `version`, `status: preview`, `group`, `rung`), **`enabled: false`**, `opportunities`, `seen.when`, `continuous.held` prose and `automate`. Only fields and blocks the pinned schema and registry accept. No unsupported runtime binding, even though the pattern is disabled: the loader validates every block on every pattern. |
+| `pattern.yaml` | Yes, schema-validated | Identity (`id: glenngillen/<source-id>`, `version`, `status: preview`, `group`, `rung`), **`enabled: false`**, `opportunities`, `seen.when`, `continuous.held` prose and `automate`. Only fields and blocks the pinned schema and registry accept: the loader validates every block on every pattern, enabled or not. A shipped pattern names at least one detection block (see [shipping or drafting](#shipping-or-drafting)). |
 | `text.yaml` | Yes, schema-validated | Copy a person reads. Placeholders only where the CLI fills them: `report.seen` takes `{cases}` and `{applicable}`, `report.not_seen` takes `{count}`, `report.slipped` takes `{session}`; every other field takes none. `preview_note` says detection is unavailable. |
 | `guide.md` | Read as prose | One guide on a real task in the person's own project (see [guide rules](#guide-rules)). |
 | `definition.md` | Read as prose | The full recognition definition: the [required sections](#definition-sections) below. |
@@ -35,11 +35,15 @@ Shared rules live in the references, not in each pattern: [evidence](evidence.md
 
 Add `## Open questions` only when something is genuinely open.
 
+### Shipping or drafting
+
+The pinned CLI (`dd4ca25`) refuses a pattern with no `detection.code` or `detection.model`, even a disabled one. A pattern ships in `core/patterns/` only when a block names a fact central to its definition. Its `pattern.yaml` header and `definition.md` then say what the block covers and what it cannot see, and the pattern stays disabled while its cases are unevaluable. Never bind a block only to satisfy the loader. A pattern with no honest block is authored in the repository's `drafts/patterns/` instead, which is not packaged, and names no block.
+
 ### Cases and scenarios
 
 - **IDs and polarity.** `pos-N` cases expect `seen` or `continuous`; `neg-N` cases expect `opportunity` or `none`. A positive is never relabelled `none` to make disabled detection pass.
 - **`none` means genuinely nothing applicable.** It is not what a detector that cannot run produces.
-- **Unevaluable cases.** A pattern naming no block the pinned build runs gives **every** case an `unevaluable` reason naming the missing capability. The pinned evaluator reports such a case, never runs it and never counts it as a pass. A pattern whose cases are all unevaluable makes `dram pack eval` red; that is the honest result, not something to hide.
+- **Unevaluable cases.** A pattern whose blocks cannot tell its cases apart gives **every** case an `unevaluable` reason naming the missing capability and the pinned revision. That includes a shipped pattern bound to a block the pinned build runs, when the block names only part of the definition. The pinned evaluator reports such a case, never runs it and never counts it as a pass. A pattern whose cases are all unevaluable makes `dram pack eval` red; that is the honest result, not something to hide.
 - **Packets.** When a collected-history fixture can express the scenario, `packet` is `fixtures/<name>.json` in the pinned fixture shape. When it cannot (for example, the shape has no field for which instruction files were loaded), `packet` is `scenarios.md#<case-id>`: the prose scenario. Never invent fixture fields.
 - **Fixtures** are invented and deterministic: invented repositories, paths and people. Nothing is copied from a real transcript or configuration.
 
@@ -63,7 +67,7 @@ A pattern with a mechanism also needs `mechanism-unused` (in place, never applie
 A pattern counts as **authored** only when all of these hold:
 
 - [ ] `pattern.yaml`: `glenngillen/<source-id>` ID, group and rung from the catalogue, `status: preview`, explicit `enabled: false`.
-- [ ] No block, field or placeholder the pinned CLI does not accept; no unimplemented block included because the pattern is disabled.
+- [ ] No block, field or placeholder the pinned CLI does not accept. A declared block the pinned build does not run in that slot is named only when it is the block that expresses the fact, and the header says it does not run; never as filler to satisfy the loader.
 - [ ] `definition.md` has every [required section](#definition-sections), links the shared references, and states which capabilities are missing and what must be verified before enabling.
 - [ ] Parameters are linked to [parameters](parameters.md), never restated with a different value.
 - [ ] Recognition, opportunities and mechanisms are kept distinct; no loose keyword or command match stands in for intent.
@@ -95,4 +99,4 @@ Each term is a separate claim. One never implies the next.
 | **Preview** | Enabled with `status: preview`: every applicable recognition case runs and passes. Results stay on the person's machine. | A green `dram pack eval` for the pattern, plus the capability it depends on. |
 | **Stable** | Preview plus every applicable field-quality bar from the evaluation-readiness requirements (copy review, guides with staff users, precision, recall, opportunity usefulness, verification, cost, held cases, case advice, code fixtures, real configurations). | Private staff evaluation with recorded aggregate evidence. |
 
-`status: preview` in `pattern.yaml` labels content as provisional; it is **not** the Preview readiness state while `enabled: false`. Every pattern in this delivery is authored, at most structurally valid, and disabled.
+`status: preview` in `pattern.yaml` labels content as provisional; it is **not** the Preview readiness state while `enabled: false`. Every pattern in this delivery is authored and disabled; the 5 shipped patterns are structurally valid, and the 36 drafts are not loaded by the CLI at all.

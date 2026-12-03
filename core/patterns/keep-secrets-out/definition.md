@@ -23,7 +23,7 @@ Shared rules: [evidence](../../reference/evidence.md), [parameters](../../refere
 
 ## Status
 
-**Disabled** (`enabled: false`). Readiness: authored; structurally valid on the pinned CLI; **not evaluable**. Every case in `eval/cases.jsonl` is reported unevaluable. Named as one of the first activation candidates; it still needs the capabilities below.
+**Disabled** (`enabled: false`). Readiness: authored; structurally valid on the pinned CLI (`dd4ca25`); **not evaluable**. It names blocks (see [why disabled](#why-disabled)), but every case in `eval/cases.jsonl` carries its own unevaluable reason, because no named block can tell the cases apart. Named as one of the first activation candidates; it still needs the capabilities below.
 
 ## Applicable work
 
@@ -56,7 +56,7 @@ Completing evidence: the effective rule and the applicable session. A user-level
 - A person-authored citation can be supplied by configuration attribution where the [evidence contract](../../reference/evidence.md#attribution-and-citations) allows, plus the person's prompt in the applicable session.
 - **Historical**: the rule must have existed and been effective when the session ran; current settings cannot prove past coverage.
 - **Local scanner bounds**: a secret pattern detected in a prompt is a local redaction finding. The absence of detected patterns does **not** prove no secrets exist; copy stays within what the local scanner observed.
-- **Evidence the pinned CLI does not supply**: effective settings per session (sources, precedence, mode); deny semantics across tools; the repository's secret-file locations; agent file-access records mapped to those locations; local redaction findings in person prompts; configuration history and attribution.
+- **Evidence the pinned CLI (`dd4ca25`) does not supply**: effective settings per session (sources, precedence, mode); deny semantics across tools; the repository's secret-file locations; agent file-access records mapped to those locations; local redaction findings in person prompts; configuration history and attribution.
 
 ## Progression
 
@@ -92,7 +92,7 @@ The mechanism is the deny rule itself.
 
 ## Why disabled
 
-The pinned CLI (revision `bdea6f6`) runs only `tool_call_matches` and `tool_call_sequence`. `permission_rule` is declared deny-only and has no fixed-pattern execution, and the collected-history fixture shape has no effective settings, file-scope facts or redaction findings. Matching a deny rule's text would accept rules that miss the real secret locations or that the session's mode skips; matching a read of `.env` would miss other locations. Either would substitute a weaker definition.
+The pinned CLI (revision `dd4ca25`) has no effective settings, secret-location facts or redaction findings. The pattern is bound to `tool_call_matches` on shell commands that read common secret files (`.env` and its environment variants, `secrets.yml`, `credentials.json`). That block runs, but enabled it would report every such read, including one a deny rule refused, and it misses the Read tool and other secret locations. No mechanism is named: `permission_rule` now runs as a mechanism but reads only `Bash(...)` deny rules, not the `Read(...)` rules that usually protect secrets, so it would report a protected repository as unprotected. Either would substitute a weaker definition.
 
 ## Missing capabilities
 
@@ -101,7 +101,9 @@ The pinned CLI (revision `bdea6f6`) runs only `tool_call_matches` and `tool_call
 - **File-access records** mapped to those locations, including shell reads.
 - **Local redaction findings** in person prompts, exposed as fact and location only.
 - **Configuration history and attribution**: the rule at session time and whose it is.
-- **Mechanism evaluation**: nothing reaches the `continuous` stage in the pinned build.
+- **A mechanism for `Read(...)` deny rules**: `permission_rule` runs as a mechanism but reads only `Bash(...)` rules.
+
+**Already computed by Dram, but not usable for detection** (rechecked at `dd4ca25`): the current permission rules, including `Read(...)` deny rules, which the `permission_rule` mechanism does not read. These reach only the `propose` recommendation block, as signals it may cite or as text in its no-tools HISTORY and SETUP input. A pattern's `detection.code` and `applies_to` accept only check blocks, so none of this can drive recognition yet.
 
 ## Verify before enabling
 

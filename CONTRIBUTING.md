@@ -24,3 +24,4 @@ bash scripts/run-tests.sh  # unit tests + read-only structural content checks
 - Keep tooling outside `core/`. Packaged trees may not contain symlinks or executable files.
 - Fixtures must be invented, deterministic data. Never commit real session histories, personal configuration or credentials.
 - Do not invent Dram schema fields or blocks. Preserve unsupported behaviour in prose and keep the pattern disabled.
+- A pattern ships in `core/patterns/` only with a block that names a fact central to its definition (the pinned CLI refuses a pattern with none). Otherwise it lives in `drafts/patterns/`, outside the pack. See `core/reference/authoring.md` and `drafts/README.md`.

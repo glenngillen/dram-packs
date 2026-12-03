@@ -118,14 +118,25 @@ class CoverageReport:
         return text + f"; completeness {mode}"
 
 
-def coverage(catalogue: Catalogue, patterns_dir: Path) -> CoverageReport:
-    """A pattern counts as authored once ``<id>/pattern.yaml`` exists."""
-    patterns_dir = Path(patterns_dir)
+def coverage(catalogue: Catalogue, patterns_dir: Path, *more_dirs: Path) -> CoverageReport:
+    """A pattern counts as authored once ``<id>/pattern.yaml`` exists in any of the dirs.
+
+    The packaged pack holds only the patterns the pinned CLI can bind; the
+    rest are authored in a drafts directory. Pass both to cover the catalogue.
+    A pattern found in more than one dir is reported as unknown, so it cannot
+    ship and be drafted at once.
+    """
+    dirs = [Path(patterns_dir), *map(Path, more_dirs)]
     present: set[str] = set()
-    if patterns_dir.is_dir():
-        present = {p.name for p in patterns_dir.iterdir() if p.is_dir() and (p / "pattern.yaml").is_file()}
-        present |= {p.name for p in patterns_dir.iterdir() if p.is_dir()} - set(catalogue.ids)
-    authored = tuple(i for i in catalogue.ids if i in present)
+    twice: set[str] = set()
+    for d in dirs:
+        if not d.is_dir():
+            continue
+        here = {p.name for p in d.iterdir() if p.is_dir() and (p / "pattern.yaml").is_file()}
+        here |= {p.name for p in d.iterdir() if p.is_dir()} - set(catalogue.ids)
+        twice |= present & here
+        present |= here
+    authored = tuple(i for i in catalogue.ids if i in present and i not in twice)
     pending = tuple(i for i in catalogue.ids if i not in present)
-    unknown = tuple(sorted(present - set(catalogue.ids)))
-    return CoverageReport(catalogue, authored, pending, unknown, str(patterns_dir))
+    unknown = tuple(sorted((present - set(catalogue.ids)) | twice))
+    return CoverageReport(catalogue, authored, pending, unknown, ", ".join(map(str, dirs)))

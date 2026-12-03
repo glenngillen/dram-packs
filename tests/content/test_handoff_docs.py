@@ -55,13 +55,14 @@ def section(text, heading):
 
 def test_readme_gives_verified_and_unverified_installation_separately():
     text = README.read_text(encoding="utf-8")
-    assert "glenngillen/core" in text and "bdea6f6" in text
+    assert "glenngillen/core" in text and "dd4ca25" in text and "drafts/" in text
     for cmd in ("dram pack validate .", "dram pack show --dir core", "dram pack eval core"):
         assert cmd in text, cmd
     install = section(text, "Install from the registry")
     assert "dram pack registry add glenngillen/dram-packs" in install
     assert "dram pack install glenngillen/core" in install
     assert "not been verified" in install
+    assert "dram pack trust glenngillen/core" in install or "--trust" in install
 
 
 def test_readme_separates_availability_validation_evaluability_and_activation():
@@ -81,7 +82,7 @@ def test_hand_off_docs_make_no_release_overclaims():
 
 def test_readiness_records_versions_and_one_row_per_pattern_with_its_version():
     text = READINESS.read_text(encoding="utf-8")
-    assert "glenngillen/core` 0.1.0" in text and "bdea6f6" in text and "2026-11-27" in text
+    assert "glenngillen/core` 0.1.0" in text and "dd4ca25" in text and "2026-12-04" in text
     rows = re.findall(r"^\| `([a-z-]+)` \|.*\| (\d+) \| [^|]+ \|$", text, re.M)
     catalogue = load_catalogue(CATALOGUE)
     assert [r[0] for r in rows] == list(catalogue.ids)
@@ -112,6 +113,7 @@ def test_readiness_records_copy_review_and_unresolved_dependencies():
 def test_compatibility_records_the_integration_and_eval_results():
     text = COMPAT.read_text(encoding="utf-8")
     checks = section(text, "Checks run")
-    assert "--state-dir" in checks and "infracost/right-size-it" in checks
-    assert "607 unevaluable" in checks and "exit 1" in checks
+    assert "--state-dir" in checks and "pack trust glenngillen/core" in checks and "unverified" in checks
+    assert "75 unevaluable" in checks and "exit 1" in checks
+    assert "5 patterns" in checks
     assert "verification.md" in checks

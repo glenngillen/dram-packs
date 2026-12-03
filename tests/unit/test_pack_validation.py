@@ -32,7 +32,10 @@ from tests.helpers.tree import write_tree
 PACK = {
     "core/pack.yaml": "id: acme/core\nname: Core\nversion: 0.1.0\n",
     "core/groups.yaml": "groups:\n  - id: guides\n    name: Guides\n    patterns: [give-it]\n",
-    "core/patterns/give-it/pattern.yaml": "id: acme/give-it\nstatus: preview\ngroup: guides\nrung: 1\nenabled: false\n",
+    "core/patterns/give-it/pattern.yaml": (
+        "id: acme/give-it\nstatus: preview\ngroup: guides\nrung: 1\nenabled: false\n"
+        "detection:\n  code:\n    - block: tool_call_matches\n      tool: Bash\n"
+    ),
     "core/patterns/give-it/text.yaml": "name: Give it\nreport:\n  seen: Seen in {cases} of {applicable}.\n",
 }
 
@@ -52,6 +55,32 @@ def test_valid_disabled_pack_has_no_diagnostics(tmp_path):
     assert validate_pack(root / "core", pinned()) == []
 
 
+def test_pattern_with_no_detection_is_refused_even_when_disabled(tmp_path):
+    body = PACK["core/patterns/give-it/pattern.yaml"].split("detection:")[0]
+    root = make(tmp_path, **{"core__patterns__give-it__pattern.yaml": body})
+    diags = validate_pack(root / "core", pinned())
+    assert codes(diags) == ["not-executable"]
+    assert "neither detection.code nor detection.model" in diags[0].message
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "name: Give it\nsummary: Your score went up.\n",
+        "name: Give it\nreport:\n  seen: Seen in 80% of sessions.\n",
+        "name: Give it\nnext_step: Rank your repositories.\n",
+    ],
+)
+def test_grade_words_in_person_facing_copy_are_rejected(tmp_path, text):
+    root = make(tmp_path, **{"core__patterns__give-it__text.yaml": text})
+    assert codes(validate_pack(root / "core", pinned())) == ["grade-word"]
+
+
+def test_fix_prompt_may_use_a_percent_sign(tmp_path):
+    root = make(tmp_path, **{"core__patterns__give-it__text.yaml": "name: Give it\nfix_prompt: Run date +%F first.\n"})
+    assert validate_pack(root / "core", pinned()) == []
+
+
 def test_unknown_pattern_field_is_rejected_even_when_disabled(tmp_path):
     root = make(tmp_path, **{"core__patterns__give-it__pattern.yaml": PACK["core/patterns/give-it/pattern.yaml"] + "stages: {}\n"})
     diags = validate_pack(root / "core", pinned())
@@ -60,7 +89,7 @@ def test_unknown_pattern_field_is_rejected_even_when_disabled(tmp_path):
 
 
 def test_unknown_block_is_rejected_even_when_disabled(tmp_path):
-    body = PACK["core/patterns/give-it/pattern.yaml"] + "detection:\n  code:\n    - block: instruction_loaded\n"
+    body = PACK["core/patterns/give-it/pattern.yaml"].replace("block: tool_call_matches\n      tool: Bash", "block: instruction_loaded")
     root = make(tmp_path, **{"core__patterns__give-it__pattern.yaml": body})
     diags = validate_pack(root / "core", pinned())
     assert codes(diags) == ["block-unknown"]
