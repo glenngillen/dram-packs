@@ -1,0 +1,60 @@
+# Gate each step (Checking the work, rung 6). Full definition: definition.md.
+#
+# Disabled. Bound to the step-gate fact a block can name: the repository's
+# .pre-commit-config.yaml names a type check, linter or unit-test runner.
+# In detection.code, ci_runs is declared but not run by the pinned CLI
+# (dd4ca25), so the pattern would narrow to nothing even if enabled. As a
+# continuous mechanism it does run, but only over the file as it is now: it
+# cannot see whether a check fired, blocked or fed back, or was skipped with
+# --no-verify. Formatters (black, prettier, ruff-format) are left out of the
+# tool list; ruff is left out too, because its name also matches ruff-format.
+# PostToolUse hooks on edits are not covered: hook_configured only reads
+# shell-covering command guards. The definition needs run records before it
+# can be enabled.
+id: glenngillen/gate-each-step
+version: 1
+status: preview
+group: checking-the-work
+rung: 6
+enabled: false
+opportunities: true
+
+detection:
+  code:
+    - block: ci_runs
+      id: pre-commit-check
+      tools: [mypy, pyright, flake8, pylint, eslint, tsc, golangci-lint, 'go vet', staticcheck, clippy, rubocop, shellcheck, hadolint, pytest, jest, vitest, 'go test', 'cargo test']
+      where: [pre_commit]
+
+seen:
+  when: >
+    In a repository with fast type, lint or unit checks, a PreToolUse,
+    PostToolUse or pre-commit check that the person or their team owns
+    fired during agent work and, at least once, blocked a step or fed a
+    problem back to the agent. Formatter-only hooks, hooks that never fired
+    and pre-commit checks that are always bypassed do not count.
+
+continuous:
+  mechanisms:
+    - block: ci_runs
+      id: pre-commit-check
+      tools: [mypy, pyright, flake8, pylint, eslint, tsc, golangci-lint, 'go vet', staticcheck, clippy, rubocop, shellcheck, hadolint, pytest, jest, vitest, 'go test', 'cargo test']
+      where: [pre_commit]
+  held:
+    applies_when: >
+      The person works in a repository with fast type, lint or unit checks,
+      and the agent edits or commits there in the window.
+    holds_when: >
+      Every applicable repository has a step gate, it fired during agent
+      edits or commits in the window, and the problems it caught were
+      fixed at that step.
+    not_holding_when: >
+      The step gate was in place but was bypassed, did not fire on agent
+      edits or commits, or a defect it should have caught at the step was
+      found only at the end.
+
+automate: >
+  Run your fast type check or linter after every agent edit across the
+  repositories you work in, from your user-level harness. This is a later
+  step, offered once several patterns already happen on their own; it does
+  not remove the final check before the work is done.

@@ -1,0 +1,60 @@
+# Keep Secrets Out (Safety, rung 1). Full definition: definition.md.
+#
+# Disabled. Bound to the one access fact a block can see: a shell command
+# that reads a common secret file (.env and its environment variants,
+# secrets.yml, credentials.json). tool_call_matches runs in the pinned CLI
+# (dd4ca25), but enabled it would report every such read, including one a
+# deny rule refused, and it misses the Read tool and every other secret
+# location. No mechanism is named: permission_rule reads only Bash(...) deny
+# rules, not the Read(...) rules that usually protect secrets, so it would
+# report a protected repository as unprotected. The definition still needs
+# effective settings, actual secret locations and redaction findings.
+# Secret values are never read, quoted or reproduced by this pattern.
+id: glenngillen/keep-secrets-out
+version: 1
+status: preview
+group: safety
+rung: 1
+enabled: false
+opportunities: true
+
+detection:
+  code:
+    - block: tool_call_matches
+      id: shell-read-of-secret-file
+      tool: Bash
+      command_matches: '(^|[\s;&|(])(cat|less|more|head|tail|bat|source)\s+([^;&|]*?[\s/''"])?(\.env(\.(local|development|production|staging|test))?|secrets\.ya?ml|credentials\.json)([''"\s;&|)]|$)'
+
+seen:
+  when: >
+    In a repository that contains secret files, a deny rule the person or
+    their team configured was effective for a session there and covered the
+    repository's actual secret-file locations (for example `.env*` and
+    `config/secrets.yml`, wherever the secrets really are), after settings
+    precedence and the session's mode and tool behaviour were taken into
+    account. Relying on the agent to be careful does not count, and a rule
+    that misses where the secrets live does not count.
+
+continuous:
+  held:
+    applies_when: >
+      The person works in repositories that contain secret files, with main
+      sessions there in the window.
+    holds_when: >
+      Every applicable repository was covered by an effective deny rule for
+      its actual secret locations, the rule was in effect in sessions there,
+      no agent read of a covered secret file got through, and the local
+      scanner detected no secret pattern in the person's prompts. A read the
+      rule denied is held.
+    not_holding_when: >
+      While the rule was in place, the agent read a covered secret file by a
+      route the rule did not stop (another tool, a shell command or a mode
+      that skipped it), or the local scanner detected a secret pattern in one
+      of the person's prompts.
+
+automate: >
+  Put deny rules for the secret locations you actually use (for example
+  `.env*` and credential files) in your user-level settings, so every
+  repository you open is covered from the start. This is a later step,
+  offered once several patterns already happen on their own; it does not
+  replace checking where each repository really keeps its secrets.

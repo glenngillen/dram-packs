@@ -1,0 +1,58 @@
+# Back it up in CI (Checking the work, rung 7). Full definition: definition.md.
+#
+# Disabled. Bound to the CI fact a block can name: the repository's GitHub
+# Actions or GitLab CI files name a test runner. In detection.code, ci_runs is
+# declared but not run by the pinned CLI (dd4ca25), so the pattern would
+# narrow to nothing even if enabled. As a continuous mechanism it does run,
+# but it reads the CI files as they are now. It cannot see a CI run, the
+# branch or pull request a change took, a direct push, a bypassed check, or
+# the workflow as it was when the change landed, and a disabled step still
+# counts. The definition needs those before it can be enabled.
+id: glenngillen/back-it-up-in-ci
+version: 1
+status: preview
+group: checking-the-work
+rung: 7
+enabled: false
+opportunities: true
+
+detection:
+  code:
+    - block: ci_runs
+      id: tests-in-ci
+      tools: [pytest, tox, nox, jest, vitest, mocha, 'go test', 'cargo test', 'npm test', 'pnpm test', 'yarn test', 'bun test', rspec, 'rake test', phpunit, 'dotnet test', 'mvn test', 'gradle test', 'make test']
+      where: [github_actions, gitlab_ci]
+
+seen:
+  when: >
+    In a repository receiving commits of the person's agent work, an agent
+    change reached the actual default branch through a branch or pull request
+    on which a CI workflow that runs tests actually ran. A workflow file alone,
+    a direct push to the default branch, or CI that runs no tests does not
+    count.
+
+continuous:
+  mechanisms:
+    - block: ci_runs
+      id: tests-in-ci
+      tools: [pytest, tox, nox, jest, vitest, mocha, 'go test', 'cargo test', 'npm test', 'pnpm test', 'yarn test', 'bun test', rspec, 'rake test', phpunit, 'dotnet test', 'mvn test', 'gradle test', 'make test']
+      where: [github_actions, gitlab_ci]
+  held:
+    applies_when: >
+      The person's agent work reaches the default branch of a repository in
+      the window.
+    holds_when: >
+      All agent work that reached the default branch in the window went through
+      a branch or pull request on which test-running CI actually ran, and none
+      of it reached the default branch through a known bypass of a required
+      check (an override, a skipped check or a merge past it).
+    not_holding_when: >
+      Agent work reached the default branch without a test-running CI run, or
+      through a known bypass of a required check after a run, while the
+      workflow was in place, for example a direct push or a bypassed check.
+
+automate: >
+  Make the merge path to the default branch go through a pull request whose
+  CI runs the tests, so every agent change gets the slower integration checks
+  without you remembering. This is a later step, offered once several patterns
+  already happen on their own; it does not replace fast local checks.
