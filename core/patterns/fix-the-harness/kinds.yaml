@@ -1,0 +1,14 @@
+# What a proposed item may be. Listed in the prompt in this order. Generated from authoring/propose/fix-the-harness.yaml by tools/dram_pack_tools/propose.py; edit the spec, then rebuild.
+kinds:
+- id: instructions
+  tag: instructions
+  help: a specific rule for the project's or the user's CLAUDE.md or AGENTS.md naming the behaviour the
+    person keeps correcting and what to do instead
+- id: check
+  tag: script
+  help: a lint rule, test or check script in the repository that fails when the corrected mistake comes
+    back, with the command the agent runs to check
+- id: hook
+  tag: config
+  help: a hook in Claude Code settings (PreToolUse, Stop) or a git pre-commit hook that blocks the corrected
+    mistake before it lands, for a correction that kept coming back after a rule was written

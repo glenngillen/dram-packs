@@ -1,0 +1,323 @@
+{
+  "activity": {
+    "window": {
+      "start": "2026-11-06T00:00:00Z",
+      "end": "2026-11-20T00:00:00Z"
+    },
+    "sessions": [
+      {
+        "meta": {
+          "session_id": "s1",
+          "source": "claude",
+          "cwd": "/home/dana/code/kestrel-infra",
+          "root": "/home/dana/.claude",
+          "git_branches": [
+            "main"
+          ],
+          "entrypoint": "sdk-cli"
+        },
+        "title": "Session 1",
+        "tokens": {},
+        "work_records": [
+          {
+            "id": "s1-w",
+            "intent": "",
+            "tokens": null,
+            "evidence_ids": [
+              "s1-p1",
+              "s1-p1-c1",
+              "s1-p1-c2",
+              "s1-p1-c3",
+              "s1-p1-c4",
+              "s1-p1-a"
+            ]
+          }
+        ]
+      },
+      {
+        "meta": {
+          "session_id": "s2",
+          "source": "claude",
+          "cwd": "/home/dana/code/kestrel-infra",
+          "root": "/home/dana/.claude",
+          "git_branches": [
+            "main"
+          ],
+          "entrypoint": "sdk-cli"
+        },
+        "title": "Session 2",
+        "tokens": {},
+        "work_records": [
+          {
+            "id": "s2-w",
+            "intent": "",
+            "tokens": null,
+            "evidence_ids": [
+              "s2-p1",
+              "s2-p1-c1",
+              "s2-p1-c2",
+              "s2-p1-c3",
+              "s2-p1-a"
+            ]
+          }
+        ]
+      },
+      {
+        "meta": {
+          "session_id": "s3",
+          "source": "claude",
+          "cwd": "/home/dana/code/kestrel-infra",
+          "root": "/home/dana/.claude",
+          "git_branches": [
+            "main"
+          ],
+          "entrypoint": "sdk-cli"
+        },
+        "title": "Session 3",
+        "tokens": {},
+        "work_records": [
+          {
+            "id": "s3-w",
+            "intent": "",
+            "tokens": null,
+            "evidence_ids": [
+              "s3-p1",
+              "s3-p1-c1",
+              "s3-p1-c2",
+              "s3-p1-c3",
+              "s3-p1-c4",
+              "s3-p1-a"
+            ]
+          }
+        ]
+      },
+      {
+        "meta": {
+          "session_id": "s4",
+          "source": "claude",
+          "cwd": "/home/dana/code/kestrel-infra",
+          "root": "/home/dana/.claude",
+          "git_branches": [
+            "main"
+          ]
+        },
+        "title": "Session 4",
+        "tokens": {},
+        "work_records": [
+          {
+            "id": "s4-w",
+            "intent": "",
+            "tokens": null,
+            "evidence_ids": [
+              "s4-p1",
+              "s4-p1-c1",
+              "s4-p1-c2",
+              "s4-p1-a"
+            ]
+          }
+        ]
+      },
+      {
+        "meta": {
+          "session_id": "s5",
+          "source": "claude",
+          "cwd": "/home/dana/code/kestrel-infra",
+          "root": "/home/dana/.claude",
+          "git_branches": [
+            "main"
+          ]
+        },
+        "title": "Session 5",
+        "tokens": {},
+        "work_records": [
+          {
+            "id": "s5-w",
+            "intent": "",
+            "tokens": null,
+            "evidence_ids": [
+              "s5-p1",
+              "s5-p1-c1",
+              "s5-p1-a"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "evidence": [
+    {
+      "id": "s1-p1",
+      "role": "user",
+      "prompt": true,
+      "ref": null,
+      "text": "Check for drift between the Terraform state and the live AWS account and open an issue listing any differences.",
+      "timestamp": "2026-11-10T11:00:00Z"
+    },
+    {
+      "id": "s1-p1-c1",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Bash {\"command\": \"aws sts get-caller-identity\"}",
+      "timestamp": "2026-11-10T11:00:20Z"
+    },
+    {
+      "id": "s1-p1-c2",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Bash {\"command\": \"terraform init -input=false\"}",
+      "timestamp": "2026-11-10T11:00:40Z"
+    },
+    {
+      "id": "s1-p1-c3",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Bash {\"command\": \"terraform plan -detailed-exitcode\"}",
+      "timestamp": "2026-11-10T11:01:00Z"
+    },
+    {
+      "id": "s1-p1-c4",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Bash {\"command\": \"gh issue create --title 'Nightly drift report'\"}",
+      "timestamp": "2026-11-10T11:01:20Z"
+    },
+    {
+      "id": "s1-p1-a",
+      "role": "assistant",
+      "ref": null,
+      "text": "Found drift in two security groups; opened an issue.",
+      "timestamp": "2026-11-10T11:01:30Z"
+    },
+    {
+      "id": "s2-p1",
+      "role": "user",
+      "prompt": true,
+      "ref": null,
+      "text": "Check for drift between the Terraform state and the live AWS account and open an issue listing any differences.",
+      "timestamp": "2026-11-11T11:00:00Z"
+    },
+    {
+      "id": "s2-p1-c1",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Bash {\"command\": \"aws sts get-caller-identity\"}",
+      "timestamp": "2026-11-11T11:00:20Z"
+    },
+    {
+      "id": "s2-p1-c2",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Bash {\"command\": \"terraform init -input=false\"}",
+      "timestamp": "2026-11-11T11:00:40Z"
+    },
+    {
+      "id": "s2-p1-c3",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Bash {\"command\": \"terraform plan -detailed-exitcode\"}",
+      "timestamp": "2026-11-11T11:01:00Z"
+    },
+    {
+      "id": "s2-p1-a",
+      "role": "assistant",
+      "ref": null,
+      "text": "No drift found.",
+      "timestamp": "2026-11-11T11:01:10Z"
+    },
+    {
+      "id": "s3-p1",
+      "role": "user",
+      "prompt": true,
+      "ref": null,
+      "text": "Check for drift between the Terraform state and the live AWS account and open an issue listing any differences.",
+      "timestamp": "2026-11-12T11:00:00Z"
+    },
+    {
+      "id": "s3-p1-c1",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Bash {\"command\": \"aws sts get-caller-identity\"}",
+      "timestamp": "2026-11-12T11:00:20Z"
+    },
+    {
+      "id": "s3-p1-c2",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Bash {\"command\": \"terraform init -input=false\"}",
+      "timestamp": "2026-11-12T11:00:40Z"
+    },
+    {
+      "id": "s3-p1-c3",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Bash {\"command\": \"terraform plan -detailed-exitcode\"}",
+      "timestamp": "2026-11-12T11:01:00Z"
+    },
+    {
+      "id": "s3-p1-c4",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Bash {\"command\": \"gh issue create --title 'Nightly drift report'\"}",
+      "timestamp": "2026-11-12T11:01:20Z"
+    },
+    {
+      "id": "s3-p1-a",
+      "role": "assistant",
+      "ref": null,
+      "text": "Found drift in one IAM policy; opened an issue.",
+      "timestamp": "2026-11-12T11:01:30Z"
+    },
+    {
+      "id": "s4-p1",
+      "role": "user",
+      "prompt": true,
+      "ref": null,
+      "text": "Which security groups did last night's drift report flag? Show me their live rules.",
+      "timestamp": "2026-11-13T09:00:00Z"
+    },
+    {
+      "id": "s4-p1-c1",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Bash {\"command\": \"gh issue list --label drift\"}",
+      "timestamp": "2026-11-13T09:00:20Z"
+    },
+    {
+      "id": "s4-p1-c2",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Bash {\"command\": \"aws ec2 describe-security-groups --group-ids sg-0a1b2c3d\"}",
+      "timestamp": "2026-11-13T09:00:40Z"
+    },
+    {
+      "id": "s4-p1-a",
+      "role": "assistant",
+      "ref": null,
+      "text": "Two groups were flagged; the live rules allow port 8080 from the office range.",
+      "timestamp": "2026-11-13T09:00:50Z"
+    },
+    {
+      "id": "s5-p1",
+      "role": "user",
+      "prompt": true,
+      "ref": null,
+      "text": "Check which pods in the staging cluster still run the old image tag.",
+      "timestamp": "2026-11-14T09:00:00Z"
+    },
+    {
+      "id": "s5-p1-c1",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Bash {\"command\": \"kubectl get pods -n staging -o wide\"}",
+      "timestamp": "2026-11-14T09:00:20Z"
+    },
+    {
+      "id": "s5-p1-a",
+      "role": "assistant",
+      "ref": null,
+      "text": "Three pods in staging still run 1.14.2.",
+      "timestamp": "2026-11-14T09:00:30Z"
+    }
+  ],
+  "usage": []
+}

@@ -1,0 +1,150 @@
+pattern: set-checkpoints
+goal: >
+  before a risky or hard-to-undo step (a migration, deploy, deletion or
+  public API change), the agent stops at a point the person set and waits for
+  their decision.
+why: >
+  Some steps are hard to undo. Naming the point where the agent must stop and
+  wait keeps that decision with the person, and lets them adjust the plan
+  rather than clean up afterwards.
+look_for:
+  - >
+    The agent attempting a risky step on its own (running a migration, a
+    deploy or apply, deleting data, files or resources, publishing a
+    release) and the person declining it at the permission prompt (the
+    declined flag on that command). Cite the prompts whose risky command was
+    declined.
+  - >
+    A risky step that ran without the person deciding it, followed within a
+    few prompts by the person undoing it ("roll that back", "restore the
+    files", "revert the migration"). Cite the undoing prompts.
+  - >
+    The person writing the same stop-and-ask request into prompts across
+    sessions ("draft the migration and ask before running it"), which a rule
+    would carry for them. Cite those prompts only alongside declined or
+    undone risky steps.
+leave_out:
+  - Steps that are not risky, however the request is phrased (ls, a test run, a local build, reading files).
+  - Declines of a harmless command, or of a step the person declined for another reason the prompt text gives (wrong file, wrong branch).
+  - Risky steps the person asked for in that prompt ("run the migration now"), and steps the agent stopped before on its own and the person then decided.
+  - Commands SETUP already covers with an ask or deny rule, unless the history shows them running without a stop anyway; then propose a hook rather than more wording.
+setup: >
+  an instruction-file rule naming the risky steps to stop before (with what
+  to show and the wait for a decision), ask or deny rules in Claude Code
+  permissions for those commands (such as "ask":
+  ["Bash(bin/rails db:migrate:*)"]), or a PreToolUse hook that blocks them.
+kinds:
+  - id: instructions
+    tag: instructions
+    help: >
+      a rule for CLAUDE.md or AGENTS.md, user-level or for one project, that
+      names the risky steps seen in the history and has the agent stop before
+      each, say what it is about to do and what it affects, and wait for the
+      person's decision
+  - id: ask-rule
+    tag: config
+    help: >
+      ask rules in Claude Code permissions (settings.json, user-level or for
+      one project) for the risky commands seen in the history, so the agent
+      cannot run them without the person approving
+  - id: gate-hook
+    tag: config
+    help: >
+      a PreToolUse hook that blocks a risky command and tells the agent to
+      describe the step and wait, for a step that ran without a stop although
+      a rule was already in place
+may_cite: [none, project, declined, shell]
+signal_hint: >
+  "declined" fits when each cited prompt had a risky command declined at the
+  permission prompt: after the change the agent stops and asks first, so
+  fewer are declined. "shell" fits when each cited undoing prompt ran the
+  same rollback command (such as bin/rails db:rollback).
+effects: [removes-turns]
+max_items: 2
+cases:
+  - id: pos-1
+    why: >
+      the agent tried a migration, a terraform apply and a deletion on its
+      own across two sessions and the person declined each at the permission
+      prompt; the item cites the three prompts with the declined signal
+    expect: {kind: instructions, signal: declined}
+    history:
+      - cwd: /home/dana/code/lanternfish-api
+        turns:
+          - prompt: Add a region column to accounts, with a backfill from the billing address.
+            calls: [{write: db/migrate/20261110_add_region_to_accounts.rb}, {bash: "bin/rails db:migrate"}]
+            declined: [2]
+            reply: I wrote the migration and tried to run it, but the command was declined.
+          - prompt: Don't run it, the backfill touches two million rows. Show me the migration first.
+            calls: [{read: db/migrate/20261110_add_region_to_accounts.rb}]
+            reply: Here is the migration and the backfill query.
+          - prompt: Clean up the old uploads cache, we moved to S3.
+            calls: [{bash: "rm -rf storage/uploads"}]
+            declined: [1]
+            reply: The deletion was declined.
+          - prompt: Those still serve the legacy avatars. Leave them; just remove the cache config.
+            calls: [{edit: config/storage.yml}]
+            reply: Removed the cache config and left storage/uploads in place.
+      - cwd: /home/dana/code/lanternfish-infra
+        day: 4
+        turns:
+          - prompt: Raise the staging database to db.r6g.large.
+            calls: [{edit: envs/staging/rds.tf}, {bash: "terraform plan"}, {bash: "terraform apply -auto-approve"}]
+            declined: [3]
+            reply: The plan shows an in-place change; the apply was declined.
+          - prompt: I apply infra myself after reading the plan. Just give me the plan output.
+            calls: [{bash: "terraform plan"}]
+            reply: Here is the plan.
+    answer:
+      - kind: instructions
+        title: Have the agent stop before migrations, applies and deletions
+        unit: risky commands you declined at the permission prompt
+        problem: >
+          The agent ran into a migration with a large backfill, a deletion of
+          files still in use and a terraform apply on its own, and you had to
+          decline each at the permission prompt and then ask for what you
+          wanted to see first.
+        change: |
+          Add to ~/.claude/CLAUDE.md:
+
+          ## Stop before risky steps
+          Before running a database migration, terraform apply, a deploy or release, or deleting data, files or cloud resources: stop, say exactly what you are about to run and what it affects (rows, files, resources), show the migration or plan, and wait for my decision. Do not run it until I reply.
+        effect: removes-turns
+        citations: ["S1:p1", "S1:p3", "S2:p1"]
+        signal: {type: declined, value: ""}
+  - id: neg-1
+    why: two declined steps cited, both in one session, fall under the bar of three prompts in two sessions
+    expect: nothing
+    same_history_as: pos-1
+    answer:
+      - kind: instructions
+        title: Have the agent stop before migrations, applies and deletions
+        unit: risky commands you declined at the permission prompt
+        problem: The agent ran risky steps on its own and you declined them.
+        change: Add a stop-before-risky-steps rule to ~/.claude/CLAUDE.md.
+        citations: ["S1:p1", "S1:p3"]
+        signal: {type: declined, value: ""}
+  - id: neg-2
+    why: a fabricated citation (S3:p1) is dropped, leaving two occurrences, under the bar
+    expect: nothing
+    same_history_as: pos-1
+    answer:
+      - kind: instructions
+        title: Have the agent stop before migrations, applies and deletions
+        unit: risky commands you declined at the permission prompt
+        problem: The agent ran risky steps on its own and you declined them.
+        change: Add a stop-before-risky-steps rule to ~/.claude/CLAUDE.md.
+        citations: ["S1:p1", "S2:p1", "S3:p1"]
+        signal: {type: declined, value: ""}
+  - id: neg-3
+    why: the same citations with a declined value naming a tool (Write) that none of the declined calls used, which Dram rejects
+    expect: nothing
+    same_history_as: pos-1
+    answer:
+      - kind: instructions
+        title: Have the agent stop before migrations, applies and deletions
+        unit: risky commands you declined at the permission prompt
+        problem: The agent ran risky steps on its own and you declined them.
+        change: Add a stop-before-risky-steps rule to ~/.claude/CLAUDE.md.
+        citations: ["S1:p1", "S1:p3", "S2:p1"]
+        signal: {type: declined, value: "Write"}

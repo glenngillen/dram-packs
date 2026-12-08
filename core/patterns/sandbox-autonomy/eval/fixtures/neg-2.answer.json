@@ -1,0 +1,26 @@
+{
+  "items": [
+    {
+      "same_as": "",
+      "kind": "sandbox-runner",
+      "title": "Run the nightly drift check inside a container",
+      "unit": "unattended runs on your own machine",
+      "problem": "Your nightly drift check runs unattended on your own machine.",
+      "change": "Create bin/drift-in-container to run the job in a container.",
+      "existing": "",
+      "effect": "removes-turns",
+      "from_model": "",
+      "to_model": "",
+      "citations": [
+        "J4"
+      ],
+      "signal": {
+        "type": "none",
+        "value": "",
+        "project": ""
+      },
+      "share": 0,
+      "forks": ""
+    }
+  ]
+}

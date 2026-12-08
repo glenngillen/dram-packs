@@ -1,0 +1,205 @@
+{
+  "activity": {
+    "window": {
+      "start": "2026-11-06T00:00:00Z",
+      "end": "2026-11-20T00:00:00Z"
+    },
+    "sessions": [
+      {
+        "meta": {
+          "session_id": "s1",
+          "source": "claude",
+          "cwd": "/home/dana/code/wrenfield-api",
+          "root": "/home/dana/.claude",
+          "git_branches": [
+            "main"
+          ]
+        },
+        "title": "Session 1",
+        "tokens": {},
+        "work_records": [
+          {
+            "id": "s1-w",
+            "intent": "",
+            "tokens": null,
+            "evidence_ids": [
+              "s1-p1",
+              "s1-p1-c1",
+              "s1-p1-c2",
+              "s1-p1-c3",
+              "s1-p1-a",
+              "s1-p2",
+              "s1-p2-c1",
+              "s1-p2-c2",
+              "s1-p2-c3",
+              "s1-p2-a"
+            ]
+          }
+        ]
+      },
+      {
+        "meta": {
+          "session_id": "s2",
+          "source": "claude",
+          "cwd": "/home/dana/code/wrenfield-api",
+          "root": "/home/dana/.claude",
+          "git_branches": [
+            "main"
+          ]
+        },
+        "title": "Session 2",
+        "tokens": {},
+        "work_records": [
+          {
+            "id": "s2-w",
+            "intent": "",
+            "tokens": null,
+            "evidence_ids": [
+              "s2-p1",
+              "s2-p1-c1",
+              "s2-p1-c2",
+              "s2-p1-c3",
+              "s2-p1-a",
+              "s2-p2",
+              "s2-p2-c1",
+              "s2-p2-a"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "evidence": [
+    {
+      "id": "s1-p1",
+      "role": "user",
+      "prompt": true,
+      "ref": null,
+      "text": "Fix the rate limit header name, then commit and push to main.",
+      "timestamp": "2026-11-10T09:00:00Z"
+    },
+    {
+      "id": "s1-p1-c1",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Edit {\"file_path\": \"internal/ratelimit/headers.go\"}",
+      "timestamp": "2026-11-10T09:00:20Z"
+    },
+    {
+      "id": "s1-p1-c2",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Bash {\"command\": \"git commit -am 'Fix rate limit header name'\"}",
+      "timestamp": "2026-11-10T09:00:40Z"
+    },
+    {
+      "id": "s1-p1-c3",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Bash {\"command\": \"git push origin main\"}",
+      "timestamp": "2026-11-10T09:01:00Z"
+    },
+    {
+      "id": "s1-p1-a",
+      "role": "assistant",
+      "ref": null,
+      "text": "Fixed the header name, committed and ran git push origin main.",
+      "timestamp": "2026-11-10T09:01:10Z"
+    },
+    {
+      "id": "s1-p2",
+      "role": "user",
+      "prompt": true,
+      "ref": null,
+      "text": "Also raise the burst limit to 50 and push that straight to main.",
+      "timestamp": "2026-11-10T09:30:00Z"
+    },
+    {
+      "id": "s1-p2-c1",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Edit {\"file_path\": \"internal/ratelimit/config.go\"}",
+      "timestamp": "2026-11-10T09:30:20Z"
+    },
+    {
+      "id": "s1-p2-c2",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Bash {\"command\": \"git commit -am 'Raise burst limit'\"}",
+      "timestamp": "2026-11-10T09:30:40Z"
+    },
+    {
+      "id": "s1-p2-c3",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Bash {\"command\": \"git push origin main\"}",
+      "timestamp": "2026-11-10T09:31:00Z"
+    },
+    {
+      "id": "s1-p2-a",
+      "role": "assistant",
+      "ref": null,
+      "text": "Raised the burst limit and ran git push origin main.",
+      "timestamp": "2026-11-10T09:31:10Z"
+    },
+    {
+      "id": "s2-p1",
+      "role": "user",
+      "prompt": true,
+      "ref": null,
+      "text": "Hotfix the nil check in the auth middleware and push it to main.",
+      "timestamp": "2026-11-13T09:00:00Z"
+    },
+    {
+      "id": "s2-p1-c1",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Edit {\"file_path\": \"internal/auth/middleware.go\"}",
+      "timestamp": "2026-11-13T09:00:20Z"
+    },
+    {
+      "id": "s2-p1-c2",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Bash {\"command\": \"git commit -am 'Guard nil session in auth'\"}",
+      "timestamp": "2026-11-13T09:00:40Z"
+    },
+    {
+      "id": "s2-p1-c3",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Bash {\"command\": \"git push origin main\"}",
+      "timestamp": "2026-11-13T09:01:00Z"
+    },
+    {
+      "id": "s2-p1-a",
+      "role": "assistant",
+      "ref": null,
+      "text": "Added the nil check and ran git push origin main.",
+      "timestamp": "2026-11-13T09:01:10Z"
+    },
+    {
+      "id": "s2-p2",
+      "role": "user",
+      "prompt": true,
+      "ref": null,
+      "text": "The deploy picked it up, thanks. Now tidy the README.",
+      "timestamp": "2026-11-13T09:30:00Z"
+    },
+    {
+      "id": "s2-p2-c1",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Edit {\"file_path\": \"README.md\"}",
+      "timestamp": "2026-11-13T09:30:20Z"
+    },
+    {
+      "id": "s2-p2-a",
+      "role": "assistant",
+      "ref": null,
+      "text": "Tidied the README.",
+      "timestamp": "2026-11-13T09:30:30Z"
+    }
+  ],
+  "usage": []
+}

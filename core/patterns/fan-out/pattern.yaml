@@ -1,0 +1,69 @@
+# Fan Out (Delegation, rung 3). Full definition: definition.md.
+#
+# Recommends through Dram's propose block. A model reads the person's
+# history with no tools and proposes setup changes that make this way of
+# working the default (judge.md, kinds.yaml); Dram keeps only items whose
+# cited prompts clear the verify bar. It does not credit the person when
+# they already work this way: Seen, Forming and Established are not
+# reported. See definition.md, Detection.
+# detection, verify, confirm, enabled and version: Generated from authoring/propose/fan-out.yaml by tools/dram_pack_tools/propose.py; edit the spec, then rebuild.
+id: glenngillen/fan-out
+version: 2
+status: preview
+group: delegation
+rung: 3
+enabled: true
+opportunities: true
+
+detection:
+  model:
+    block: propose
+    prompt: judge.md
+    agents: agents.md
+    input:
+    - current
+    - setup
+    - history
+    window_days: 14
+    max_items: 2
+    kinds: kinds.yaml
+    effects: effects.yaml
+    may_cite:
+    - none
+    - background-unseen
+    - project
+verify:
+  min_occurrences: 3
+  min_sessions: 2
+confirm:
+  after_sessions: 3
+  fixed_when_rate_falls_by_percent: 50
+  reopen_when: rate_not_falling
+
+seen:
+  when: >
+    For work with three or more independent parts, the person asked for
+    parallel subagents (for example one per service), the subagents
+    actually ran at the same time, and their combined result was brought
+    together and used. One subagent, subagents run one after another, or
+    parallel results thrown away do not count.
+
+continuous:
+  held:
+    applies_when: >
+      The person has work with three or more independent parts in the
+      window.
+    holds_when: >
+      A saved command or workflow the person or their team owns caused the
+      fan-out: it ran one subagent per part concurrently, and the combined
+      result was used.
+    not_holding_when: >
+      The command or workflow was in place and used, but the parts ran one
+      after another, or the combined result was discarded.
+
+automate: >
+  Save the fan-out you repeat as a command or workflow you own (for example
+  one that audits every service in parallel and summarises), so it runs the
+  same way every time. This is a later step, offered once several patterns
+  already happen on their own, and after the Safety mechanisms for
+  parallel work are in place.

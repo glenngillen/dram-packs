@@ -1,0 +1,17 @@
+# What a proposed item may be. Listed in the prompt in this order. Generated from authoring/propose/schedule-the-clean-up.yaml by tools/dram_pack_tools/propose.py; edit the spec, then rebuild.
+kinds:
+- id: scheduled-job
+  tag: script
+  help: a script that runs the chore headless (for example claude -p "/deps-update" with an allowlist
+    of only the tools the chore needs, never with permission checks skipped) and opens a pull request
+    or issue with what it found, plus the cron line or CI schedule for the person to install; give the
+    full file content and the schedule line
+- id: chore-command
+  tag: skill
+  help: a slash command or skill that does the chore in one step and ends by opening a pull request or
+    issue, so a scheduled headless run can call it; for a chore that is still typed out by hand each time
+- id: permissions
+  tag: config
+  help: a permission allowlist in .claude/settings.json scoped to the chore's commands (for example Bash(npm
+    outdated:*), Bash(gh pr create:*)) so the scheduled run can work unattended without bypassing permission
+    checks

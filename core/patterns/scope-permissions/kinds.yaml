@@ -1,0 +1,11 @@
+# What a proposed item may be. Listed in the prompt in this order. Generated from authoring/propose/scope-permissions.yaml by tools/dram_pack_tools/propose.py; edit the spec, then rebuild.
+kinds:
+- id: scoped-permissions
+  tag: config
+  help: a "permissions" block for .claude/settings.json (project) or ~/.claude/settings.json (user) with
+    a narrow "allow" list of the commands the work actually ran and "deny" rules for the requests the
+    person kept refusing; never a wildcard that approves every command
+- id: replace-broad-allow
+  tag: config
+  help: a change to an existing broad "allow" entry or a bypass "defaultMode" that replaces it with the
+    specific commands the history shows the work needs

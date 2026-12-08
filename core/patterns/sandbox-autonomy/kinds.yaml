@@ -1,0 +1,15 @@
+# What a proposed item may be. Listed in the prompt in this order. Generated from authoring/propose/sandbox-autonomy.yaml by tools/dram_pack_tools/propose.py; edit the spec, then rebuild.
+kinds:
+- id: sandbox-runner
+  tag: script
+  help: a script that runs the unattended job inside a container with its own checkout, no mounted home
+    directory, cloud configuration or SSH keys, and not privileged, with the job's existing prompt and
+    permissions unchanged
+- id: devcontainer
+  tag: config
+  help: a .devcontainer/devcontainer.json for the repository that mounts only the workspace, for running
+    the agent unattended inside it
+- id: sandbox-setting
+  tag: config
+  help: for Codex, "sandbox_mode" "workspace-write" in config.toml in place of "danger-full-access", so
+    commands cannot write outside the workspace

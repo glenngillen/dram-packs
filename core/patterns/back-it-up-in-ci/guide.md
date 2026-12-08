@@ -2,7 +2,7 @@
 
 Send your next real agent change to the default branch through a branch or pull request where CI runs the tests.
 
-> **Detection is not available yet.** Dram cannot recognize this pattern in your sessions today, so finishing this guide will not show a recognition. The guide is still worth doing: CI catches what passes only on your machine.
+> **Dram suggests, it does not recognize.** Dram may suggest a setup change for this pattern from your recent sessions, but it cannot yet see when you work this way, so finishing this guide will not show a recognition. The guide is still worth doing: CI catches what passes only on your machine.
 
 ## 1. Pick a real repository and a real change
 
@@ -32,7 +32,7 @@ CI supplements your local checks; it does not replace them.
 
 When the change is ready, ask your agent to commit it to a **branch**, push the branch and open a **pull request**, instead of pushing to the default branch. Wait for CI to run. If it fails, fix the change and let CI run again. Merge once CI has run the tests.
 
-**Done:** the agent change reached the default branch through a branch or pull request on which test-running CI ran. That is what this pattern recognizes once detection is available.
+**Done:** the agent change reached the default branch through a branch or pull request on which test-running CI ran. That is what this pattern recognizes once recognition is available.
 
 **Not done yet:** if you only read this guide, talked about CI, set up a workflow without integrating a change through it, or pushed the change directly to the default branch, the pattern has not happened yet. That is fine. Nothing is recorded against you; the next step is still to send one real change through CI.
 

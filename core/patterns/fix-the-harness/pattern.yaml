@@ -1,0 +1,70 @@
+# Fix the harness (Guides, rung 7). Full definition: definition.md.
+#
+# Recommends through Dram's propose block. A model reads the person's
+# history with no tools and proposes setup changes that make this way of
+# working the default (judge.md, kinds.yaml); Dram keeps only items whose
+# cited prompts clear the verify bar. It does not credit the person when
+# they already work this way: Seen, Forming and Established are not
+# reported. See definition.md, Detection.
+# detection, verify, confirm, enabled and version: Generated from authoring/propose/fix-the-harness.yaml by tools/dram_pack_tools/propose.py; edit the spec, then rebuild.
+id: glenngillen/fix-the-harness
+version: 2
+status: preview
+group: guides
+rung: 7
+enabled: true
+opportunities: true
+
+detection:
+  model:
+    block: propose
+    prompt: judge.md
+    agents: agents.md
+    input:
+    - current
+    - setup
+    - history
+    window_days: 14
+    max_items: 3
+    kinds: kinds.yaml
+    effects: effects.yaml
+    may_cite:
+    - none
+    - project
+    - redo:
+        within_prompts: 3
+    - shell
+    - tool-error
+verify:
+  min_occurrences: 3
+  min_sessions: 2
+confirm:
+  after_sessions: 3
+  fixed_when_rate_falls_by_percent: 50
+  reopen_when: rate_not_falling
+
+seen:
+  when: >
+    After correcting the agent on something they had corrected before, the
+    person made a harness change aimed at preventing it (an instruction rule,
+    a check or a gate), and at least two later applicable sessions in the same
+    repository within fourteen days ran without that correction recurring.
+    Unrelated guide changes, and rules after which the same correction
+    continues, do not count.
+
+continuous:
+  held:
+    applies_when: >
+      The person corrects the agent on something they have corrected before.
+    holds_when: >
+      Most recurring corrections in the window led to a harness fix, and after
+      each fix the correction stopped recurring in later applicable sessions.
+    not_holding_when: >
+      The same correction recurred in later applicable sessions after the
+      harness change meant to prevent it was in place.
+
+automate: >
+  When the same correction comes up a third time, have the agent propose the
+  rule, check or gate that would prevent it, and review it before adding it.
+  This is a later step, offered once several patterns already happen on their
+  own; it does not replace deciding which corrections matter.

@@ -1,0 +1,28 @@
+{
+  "items": [
+    {
+      "same_as": "",
+      "kind": "deny-rule",
+      "title": "Deny the agent reads of your environment file",
+      "unit": "shell reads of your environment file",
+      "problem": "The agent printed your environment file while debugging.",
+      "change": "Add deny rules for .env to .claude/settings.json.",
+      "existing": "",
+      "effect": "removes-turns",
+      "from_model": "",
+      "to_model": "",
+      "citations": [
+        "S1:p1",
+        "S2:p1",
+        "S3:p4"
+      ],
+      "signal": {
+        "type": "shell",
+        "value": "cat .env",
+        "project": ""
+      },
+      "share": 0,
+      "forks": ""
+    }
+  ]
+}

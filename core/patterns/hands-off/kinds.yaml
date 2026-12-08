@@ -1,0 +1,13 @@
+# What a proposed item may be. Listed in the prompt in this order. Generated from authoring/propose/hands-off.yaml by tools/dram_pack_tools/propose.py; edit the spec, then rebuild.
+kinds:
+- id: headless-run
+  tag: script
+  help: a script that runs the owned command headless (for example claude -p "/triage" with --allowedTools
+    listing only the tools and commands it uses, never with permission checks skipped) and puts the output
+    where the person uses it, plus the cron line or CI schedule for the person to install; give the full
+    file content
+- id: permissions
+  tag: config
+  help: permission rules in .claude/settings.json, "allow" and "deny", scoped to exactly what the command
+    does, so it can run unattended without bypassing permission checks; propose this first when SETUP
+    has no scoped rules for the command's tools

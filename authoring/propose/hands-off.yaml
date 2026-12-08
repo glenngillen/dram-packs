@@ -1,0 +1,141 @@
+pattern: hands-off
+goal: >
+  an owned command or skill the person has already watched run several times
+  runs unattended, headless and with narrowly scoped permissions, and its
+  output is used.
+why: >
+  A command the person has run by hand several times, with the same kind of
+  result, is a candidate to run without watching. Handing it off only helps if
+  the output is used, and it should run unattended only with permissions
+  scoped to what it does, never with permission checks switched off.
+look_for:
+  - >
+    A slash command or skill defined in SETUP (the person's or their team's,
+    not built in or from a plugin) run by hand in three or more sessions,
+    where the replies show the same kind of result each time and the
+    person's next prompt only takes that result on (posts it, applies it,
+    opens the pull request), with no correction of the run itself. Cite the
+    prompts that ran the command.
+leave_out:
+  - Built-in commands, plugin commands and ad-hoc prompts with no command behind them.
+  - Commands whose runs the person corrected, redirected or redid (they are not yet trusted), and commands that need the person's decisions part way through.
+  - Commands that already run in an unattended job (J1, J2, ...) with the same request.
+  - Recurring maintenance chores such as dependency updates and flaky-test sweeps, which another way of working covers.
+setup: >
+  an unattended job in HISTORY running the same command, a script that runs
+  the command headless with a scoped allowlist, or permission rules in
+  settings.json scoped to what the command does.
+kinds:
+  - id: headless-run
+    tag: script
+    help: >
+      a script that runs the owned command headless (for example
+      claude -p "/triage" with --allowedTools listing only the tools and
+      commands it uses, never with permission checks skipped) and puts the
+      output where the person uses it, plus the cron line or CI schedule for
+      the person to install; give the full file content
+  - id: permissions
+    tag: config
+    help: >
+      permission rules in .claude/settings.json, "allow" and "deny", scoped to
+      exactly what the command does, so it can run unattended without
+      bypassing permission checks; propose this first when SETUP has no
+      scoped rules for the command's tools
+may_cite: [none, skill, project]
+signal_hint: >
+  "skill" with the command's name fits: it counts the runs started by hand
+  today, and once the command runs unattended those hand runs fall.
+rules:
+  - Every unattended run you propose has permissions scoped to the command; never propose skipping or bypassing permission checks.
+effects: [removes-turns]
+max_items: 2
+cases:
+  - id: pos-1
+    why: the person ran their own /triage command by hand in three sessions and each time only applied its result; the skill signal matches all three cited runs
+    expect: {kind: headless-run, signal: skill}
+    history:
+      - cwd: /home/dana/code/kestrel-cli
+        turns:
+          - prompt: /triage
+            invocation: triage
+            calls: [{bash: "gh issue list --label needs-triage --json number,title,body"}]
+            reply: "Proposed labels for the open untriaged issues: bug for the crash on login, docs for the install question, enhancement for the export request."
+          - prompt: Apply those.
+            calls: [{bash: "gh issue edit 412 --add-label bug"}, {bash: "gh issue edit 415 --add-label docs"}, {bash: "gh issue edit 416 --add-label enhancement"}]
+            reply: Applied the labels.
+      - cwd: /home/dana/code/kestrel-cli
+        day: 3
+        turns:
+          - prompt: /triage
+            invocation: triage
+            calls: [{bash: "gh issue list --label needs-triage --json number,title,body"}]
+            reply: "Proposed labels: bug for the config parsing error, question for the proxy setup issue."
+          - prompt: Looks right, apply them.
+            calls: [{bash: "gh issue edit 421 --add-label bug"}, {bash: "gh issue edit 423 --add-label question"}]
+            reply: Done.
+      - cwd: /home/dana/code/kestrel-cli
+        day: 6
+        turns:
+          - prompt: /triage
+            invocation: triage
+            calls: [{bash: "gh issue list --label needs-triage --json number,title,body"}]
+            reply: "Proposed labels: enhancement for the shell completion request, bug for the Windows path issue."
+          - prompt: Apply.
+            calls: [{bash: "gh issue edit 430 --add-label enhancement"}, {bash: "gh issue edit 431 --add-label bug"}]
+            reply: Applied.
+    answer:
+      - kind: headless-run
+        title: Run your triage command unattended
+        unit: triage runs started by hand
+        problem: >
+          You ran /triage by hand in kestrel-cli every few days and each time
+          only told the agent to apply the labels it proposed.
+        change: |
+          Create scripts/triage.sh in kestrel-cli:
+
+          #!/usr/bin/env bash
+          set -euo pipefail
+          cd "$(dirname "$0")/.."
+          claude -p "/triage, then apply the labels you propose" \
+            --allowedTools "Bash(gh issue list:*)" "Bash(gh issue edit:*)"
+
+          Schedule it each weekday morning with this crontab line: 0 8 * * 1-5 /home/dana/code/kestrel-cli/scripts/triage.sh
+        effect: removes-turns
+        citations: ["S1:p1", "S2:p1", "S3:p1"]
+        signal: {type: skill, value: triage}
+  - id: neg-1
+    why: two runs cited fall under the verify bar of three occurrences
+    expect: nothing
+    same_history_as: pos-1
+    answer:
+      - kind: headless-run
+        title: Run your triage command unattended
+        unit: triage runs started by hand
+        problem: You ran /triage by hand.
+        change: Add a headless run of /triage.
+        citations: ["S1:p1", "S3:p1"]
+        signal: {type: skill, value: triage}
+  - id: neg-2
+    why: a fabricated citation (S4:p1) is dropped, leaving two occurrences, under the bar
+    expect: nothing
+    same_history_as: pos-1
+    answer:
+      - kind: headless-run
+        title: Run your triage command unattended
+        unit: triage runs started by hand
+        problem: You ran /triage by hand.
+        change: Add a headless run of /triage.
+        citations: ["S1:p1", "S2:p1", "S4:p1"]
+        signal: {type: skill, value: triage}
+  - id: neg-3
+    why: the same citations with a skill signal naming a command the person never ran (release-notes) match none of them, so Dram rejects the item
+    expect: nothing
+    same_history_as: pos-1
+    answer:
+      - kind: headless-run
+        title: Run your triage command unattended
+        unit: triage runs started by hand
+        problem: You ran /triage by hand.
+        change: Add a headless run of /triage.
+        citations: ["S1:p1", "S2:p1", "S3:p1"]
+        signal: {type: skill, value: release-notes}

@@ -1,0 +1,27 @@
+{
+  "items": [
+    {
+      "same_as": "",
+      "kind": "split",
+      "title": "Move the release checklist out of CLAUDE.md into a skill",
+      "unit": "session openings that start with a large context",
+      "problem": "Your sessions start with a large context.",
+      "change": "Move the release sections of CLAUDE.md into a skill.",
+      "existing": "",
+      "effect": "shrinks-context",
+      "from_model": "",
+      "to_model": "",
+      "citations": [
+        "S1:p1",
+        "S2:p1"
+      ],
+      "signal": {
+        "type": "context",
+        "value": "90000",
+        "project": ""
+      },
+      "share": 0,
+      "forks": ""
+    }
+  ]
+}

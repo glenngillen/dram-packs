@@ -1,0 +1,127 @@
+pattern: second-opinion
+goal: >
+  before accepting non-trivial work, it is reviewed by something that did not
+  write it (a review subagent, a review command, a different model or a fresh
+  session) and the result comes back before the change is accepted.
+why: >
+  The session that wrote a change tends to agree with itself. A reviewer that
+  did not write it reads the diff without that history and catches what the
+  author missed, before the change is accepted rather than after it needs a
+  fix-up.
+look_for:
+  - >
+    The person accepting a non-trivial change (asking the agent to commit,
+    open or merge a pull request, or running git commit or gh pr merge
+    through it) with no review command, skill or reviewer subagent run on it
+    first, followed by a later prompt asking to fix a bug in that same
+    change. Cite the accepting prompts.
+  - >
+    The person asking the session that wrote the change to check its own
+    work before accepting it ("looks right to you?", "act as a strict
+    reviewer and check your work"): that reviewer shares the author's
+    history, so it is not independent. Cite those prompts.
+leave_out:
+  - Trivial changes (a typo, a version bump, documentation, formatting).
+  - Changes that a review command, skill or reviewer subagent (a Task or Agent call to one) looked at before the accepting prompt, or that a fresh session reviewed.
+  - Fix-ups unrelated to the change that was accepted.
+  - Changes the agent decided to double-check on its own, with no accepting prompt from the person.
+setup: >
+  a reviewer subagent (.claude/agents/), a review command or skill, or an
+  instruction rule that an independent review runs on the diff before a
+  commit or pull request. Review bots on pull requests are not in SETUP.
+kinds:
+  - id: reviewer-agent
+    tag: skill
+    help: >
+      a subagent file in .claude/agents/ (for example reviewer.md) with
+      read-only tools, optionally another model, whose prompt reviews the
+      current diff for bugs without having written it and returns findings
+  - id: review-command
+    tag: skill
+    help: >
+      a slash command or skill that hands the current diff to a reviewer that
+      did not write it (a reviewer subagent, or "context: fork" on another
+      model) and stops for the person to act on findings before committing
+  - id: instructions
+    tag: instructions
+    help: >
+      a rule for CLAUDE.md or AGENTS.md that before committing or opening a
+      pull request for a non-trivial change, the agent runs the reviewer
+      subagent or review command on the diff and shows its findings, rather
+      than reviewing its own work
+may_cite: [none, project]
+signal_hint: >
+  An unreviewed acceptance has no structural test, so "none" is expected;
+  "project" fits when the acceptances are all in one project.
+effects: [removes-turns, reduces-work]
+max_items: 2
+cases:
+  - id: pos-1
+    why: three acceptances without an independent review (two self-checks by the implementing session, one merge), each followed by a fix-up, across two sessions; the item cites all three
+    expect: {kind: reviewer-agent, signal: none}
+    history:
+      - cwd: /home/dana/code/marram-ui
+        turns:
+          - prompt: Add CSV export to the reports table, including paging through every page of rows.
+            calls: [{edit: src/reports/Table.tsx}, {write: src/reports/exportCsv.ts}, {edit: src/reports/api.ts}]
+            reply: CSV export is added and walks every page of rows.
+          - prompt: Looks right to you? If so, commit it.
+            calls: [{bash: "git commit -am 'Add CSV export to reports'"}]
+            reply: Yes, it looks correct. Committed.
+          - prompt: The export drops the last page of rows. Fix it.
+            calls: [{edit: src/reports/exportCsv.ts}]
+            reply: The loop stopped one page early; fixed.
+          - prompt: Now act as a strict reviewer and check your fix, then open the PR.
+            calls: [{bash: "gh pr create --fill"}]
+            reply: I reviewed the change and found no issues. Pull request opened.
+      - cwd: /home/dana/code/marram-ui
+        day: 2
+        turns:
+          - prompt: Merge the export PR.
+            calls: [{bash: "gh pr merge 41 --squash"}]
+            reply: Merged pull request 41.
+          - prompt: Exports with an empty date column crash on main now. Fix it.
+            calls: [{edit: src/reports/exportCsv.ts}]
+            reply: Empty dates are now written as blank cells.
+    answer:
+      - kind: reviewer-agent
+        title: Add a reviewer that did not write the change
+        unit: changes accepted without an independent review
+        problem: >
+          You accepted the CSV export after the session that wrote it checked
+          its own work, and merged it with no other review; the missing last
+          page and the empty-date crash each needed a fix-up afterwards.
+        change: |
+          Create .claude/agents/reviewer.md in marram-ui:
+
+          ---
+          name: reviewer
+          description: Reviews the current diff for bugs before it is committed. Use before every commit or pull request.
+          tools: Read, Grep, Glob, Bash(git diff:*)
+          ---
+          You did not write this change. Run `git diff` (or `git diff main...HEAD` on a branch), read the changed code and the code it calls, and list concrete bugs: off-by-one errors, missing null or empty handling, broken callers. For each, give the file, the line and why it is wrong. Say "no blocking findings" only if you found none.
+        effect: removes-turns
+        citations: ["S1:p2", "S1:p4", "S2:p1"]
+        signal: none
+  - id: neg-1
+    why: two acceptances in one session fall under the verify bar of three in two sessions
+    expect: nothing
+    same_history_as: pos-1
+    answer:
+      - kind: reviewer-agent
+        title: Add a reviewer that did not write the change
+        unit: changes accepted without an independent review
+        problem: You accepted changes after the writing session checked its own work.
+        change: Create a reviewer subagent in .claude/agents/reviewer.md.
+        citations: ["S1:p2", "S1:p4"]
+  - id: neg-2
+    why: a fabricated citation (S3:p1) is dropped, leaving two occurrences, under the bar
+    expect: nothing
+    same_history_as: pos-1
+    answer:
+      - kind: reviewer-agent
+        title: Add a reviewer that did not write the change
+        unit: changes accepted without an independent review
+        problem: You accepted changes after the writing session checked its own work.
+        change: Create a reviewer subagent in .claude/agents/reviewer.md.
+        citations: ["S1:p2", "S2:p1", "S3:p1"]

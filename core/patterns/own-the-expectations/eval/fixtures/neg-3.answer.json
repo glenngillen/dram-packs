@@ -1,0 +1,28 @@
+{
+  "items": [
+    {
+      "same_as": "",
+      "kind": "instructions",
+      "title": "Raise your testing grade with tests first",
+      "unit": "bugs found that the agent's own tests had asserted",
+      "problem": "The agent's tests matched its bugs.",
+      "change": "Add a tests-first rule to CLAUDE.md.",
+      "existing": "",
+      "effect": "removes-turns",
+      "from_model": "",
+      "to_model": "",
+      "citations": [
+        "S1:p2",
+        "S1:p4",
+        "S2:p2"
+      ],
+      "signal": {
+        "type": "none",
+        "value": "",
+        "project": ""
+      },
+      "share": 0,
+      "forks": ""
+    }
+  ]
+}

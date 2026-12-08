@@ -1,0 +1,27 @@
+{
+  "items": [
+    {
+      "same_as": "",
+      "kind": "new-command",
+      "title": "Save your PR description request as a command",
+      "unit": "prompts that retyped the PR description request",
+      "problem": "You retyped the PR description request.",
+      "change": "Create a /pr-description command.",
+      "existing": "",
+      "effect": "removes-turns",
+      "from_model": "",
+      "to_model": "",
+      "citations": [
+        "S1:p2",
+        "S3:p1"
+      ],
+      "signal": {
+        "type": "none",
+        "value": "",
+        "project": ""
+      },
+      "share": 0,
+      "forks": ""
+    }
+  ]
+}

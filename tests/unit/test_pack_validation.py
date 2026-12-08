@@ -451,3 +451,44 @@ def test_schema_errors_report_a_missing_definition():
     diags = _schema_errors(pinned(), "noSuchFile", {}, "x.yaml", 3)
     assert [(d.path, d.code, d.line) for d in diags] == [("x.yaml", "schema", 3)]
     assert "noSuchFile" in diags[0].message
+
+
+# internal/pack/pack.go checkPlaceholders, the kinds/effects file names and
+# checkWrites, mirrored by _check_model.
+from dram_pack_tools.pack import JUDGE_PLACEHOLDERS, _check_model  # noqa: E402
+
+FULL_JUDGE = "Judge.\n" + "\n".join((*JUDGE_PLACEHOLDERS, "{{agents}}")) + "\n"
+MODEL = {"block": "propose", "prompt": "judge.md", "agents": "agents.md", "kinds": "kinds.yaml", "effects": "effects.yaml", "may_cite": ["none"]}
+FILES = {"pattern": {}, "kinds": {"kinds": []}, "effects": {"effects": []}, "writes": {"items": {"fields": {"kind": {"one_of": "kinds"}, "signal": {"one_of": "may_cite"}}}}}
+
+
+def check_model(model=MODEL, files=FILES, judge=FULL_JUDGE):
+    return _check_model(model, "p", files, {"p/judge.md": judge, "p/agents.md": "x"}, "pattern.yaml", __import__("pathlib").Path("p"))
+
+
+def test_a_complete_model_block_has_no_diagnostics():
+    assert check_model() == []
+
+
+def test_a_judge_prompt_missing_a_cli_placeholder_is_refused():
+    diags = check_model(judge=FULL_JUDGE.replace("{{signals}}", ""))
+    assert codes(diags) == ["judge-placeholder"] and "{{signals}}" in diags[0].message
+
+
+def test_naming_an_agents_file_requires_the_agents_placeholder():
+    assert codes(check_model(judge=FULL_JUDGE.replace("{{agents}}", ""))) == ["judge-placeholder"]
+
+
+def test_kinds_must_name_the_pattern_kinds_file():
+    files = {k: v for k, v in FILES.items() if k != "kinds"}
+    assert "ref-model-file" in codes(check_model(files=files))
+    assert codes(check_model(model={**MODEL, "kinds": "other.yaml"})) == ["ref-model-file"]
+
+
+def test_writes_may_only_draw_from_lists_the_pattern_has():
+    model = {k: v for k, v in MODEL.items() if k != "may_cite"}
+    assert codes(check_model(model=model)) == ["writes-source"]
+
+
+def test_a_pattern_without_a_model_block_is_not_checked():
+    assert _check_model({}, "p", {}, {}, "pattern.yaml", __import__("pathlib").Path("p")) == []

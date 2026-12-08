@@ -12,7 +12,7 @@ import pytest
 
 from dram_pack_tools.catalogue import coverage, load_catalogue
 from dram_pack_tools.references import find_executables, find_symlinks
-from tests.content.paths import CATALOGUE, CORE_PATTERNS, DRAFT_PATTERNS, PACK, PATTERNS, SPECS
+from tests.content.paths import CATALOGUE, PACK, PATTERNS, SPECS
 
 pytestmark = pytest.mark.content
 
@@ -56,7 +56,7 @@ def test_every_pattern_spec_is_in_the_catalogue(catalogue):
 
 
 def test_catalogue_coverage_has_no_unknown_or_required_missing_patterns(catalogue):
-    report = coverage(catalogue, CORE_PATTERNS, DRAFT_PATTERNS)
+    report = coverage(catalogue, PATTERNS)
     assert report.problems() == [], report.summary()
 
 

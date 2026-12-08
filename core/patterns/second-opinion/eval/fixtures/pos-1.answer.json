@@ -1,0 +1,28 @@
+{
+  "items": [
+    {
+      "same_as": "",
+      "kind": "reviewer-agent",
+      "title": "Add a reviewer that did not write the change",
+      "unit": "changes accepted without an independent review",
+      "problem": "You accepted the CSV export after the session that wrote it checked its own work, and merged it with no other review; the missing last page and the empty-date crash each needed a fix-up afterwards.",
+      "change": "Create .claude/agents/reviewer.md in marram-ui:\n\n---\nname: reviewer\ndescription: Reviews the current diff for bugs before it is committed. Use before every commit or pull request.\ntools: Read, Grep, Glob, Bash(git diff:*)\n---\nYou did not write this change. Run `git diff` (or `git diff main...HEAD` on a branch), read the changed code and the code it calls, and list concrete bugs: off-by-one errors, missing null or empty handling, broken callers. For each, give the file, the line and why it is wrong. Say \"no blocking findings\" only if you found none.",
+      "existing": "",
+      "effect": "removes-turns",
+      "from_model": "",
+      "to_model": "",
+      "citations": [
+        "S1:p2",
+        "S1:p4",
+        "S2:p1"
+      ],
+      "signal": {
+        "type": "none",
+        "value": "",
+        "project": ""
+      },
+      "share": 0,
+      "forks": ""
+    }
+  ]
+}

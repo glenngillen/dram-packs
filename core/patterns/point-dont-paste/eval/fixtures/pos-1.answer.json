@@ -1,0 +1,28 @@
+{
+  "items": [
+    {
+      "same_as": "",
+      "kind": "codebase-map",
+      "title": "Map the billing code in your project instructions",
+      "unit": "requests that started with a search of the billing code",
+      "problem": "Your requests about billing named no file, so the agent searched the codebase and read several modules each time before finding rounding, refunds or the PDF renderer.",
+      "change": "Add to CLAUDE.md in tallyhouse:\n\n## Where things live\n- billing/rounding.py: money rounding helpers\n- billing/refunds.py: refund totals (the nightly job in jobs/nightly.py reads them; it must not sum them again)\n- billing/pdf.py: invoice PDF rendering\n- billing/invoice.py, billing/tax.py: invoice and tax calculation\n- tests/billing/: one test file per module; run one with `pytest tests/billing/test_<module>.py -k <name>`\nGo to these files first; search more widely only if they do not explain the problem, and say why.",
+      "existing": "",
+      "effect": "removes-turns",
+      "from_model": "",
+      "to_model": "",
+      "citations": [
+        "S1:p1",
+        "S1:p2",
+        "S2:p1"
+      ],
+      "signal": {
+        "type": "none",
+        "value": "",
+        "project": ""
+      },
+      "share": 0,
+      "forks": ""
+    }
+  ]
+}

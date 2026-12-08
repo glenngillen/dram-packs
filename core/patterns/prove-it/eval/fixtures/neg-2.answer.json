@@ -1,0 +1,28 @@
+{
+  "items": [
+    {
+      "same_as": "",
+      "kind": "instructions",
+      "title": "Have the agent show proof before it says done",
+      "unit": "requests for proof after a change was reported done",
+      "problem": "You asked for proof after the agent said a change was done.",
+      "change": "Add a rule to CLAUDE.md to run npm test after the last edit and show the output.",
+      "existing": "",
+      "effect": "removes-turns",
+      "from_model": "",
+      "to_model": "",
+      "citations": [
+        "S1:p2",
+        "S2:p2",
+        "S5:p2"
+      ],
+      "signal": {
+        "type": "none",
+        "value": "",
+        "project": ""
+      },
+      "share": 0,
+      "forks": ""
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "items": [
+    {
+      "same_as": "",
+      "kind": "instructions",
+      "title": "Have the agent script mechanical changes across files",
+      "unit": "mechanical changes made by editing each file by hand",
+      "problem": "The fetchUser rename, the lodash-es imports and the logger change were each made by editing file after file, when one script would have made the same change everywhere and could be reviewed once.",
+      "change": "Add to CLAUDE.md in harbor-ui:\n\n## Mechanical changes\nFor a rename, import rewrite or API migration that touches more than a handful of files, write a codemod (ts-morph or jscodeshift, under scripts/codemods/), show it to me, then run it over src and run the type check. Do not edit the files one by one.",
+      "existing": "",
+      "effect": "reduces-work",
+      "from_model": "",
+      "to_model": "",
+      "citations": [
+        "S1:p1",
+        "S1:p2",
+        "S2:p1"
+      ],
+      "signal": {
+        "type": "none",
+        "value": "",
+        "project": ""
+      },
+      "share": 40,
+      "forks": ""
+    }
+  ]
+}

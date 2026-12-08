@@ -1,0 +1,28 @@
+{
+  "items": [
+    {
+      "same_as": "",
+      "kind": "instructions",
+      "title": "Have the agent plan before multi-file changes",
+      "unit": "corrections after multi-file edits",
+      "problem": "You corrected the approach after the agent edited several files.",
+      "change": "Add a planning rule to CLAUDE.md.",
+      "existing": "",
+      "effect": "removes-turns",
+      "from_model": "",
+      "to_model": "",
+      "citations": [
+        "S1:p2",
+        "S2:p2",
+        "S7:p3"
+      ],
+      "signal": {
+        "type": "none",
+        "value": "",
+        "project": ""
+      },
+      "share": 0,
+      "forks": ""
+    }
+  ]
+}

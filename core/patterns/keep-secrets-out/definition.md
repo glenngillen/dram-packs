@@ -1,6 +1,6 @@
 # Keep secrets out
 
-Source ID `keep-secrets-out`; pattern `glenngillen/keep-secrets-out`; Safety, rung 1. Keep secret files outside the agent's reach and credentials out of prompts. Intended detection: a local code check.
+Source ID `keep-secrets-out`; pattern `glenngillen/keep-secrets-out`; Safety, rung 1. Keep secret files outside the agent's reach and credentials out of prompts. Intended recognition: a local code check. Today it recommends through Dram's `propose` block instead; see [Detection](#detection).
 
 Shared rules: [evidence](../../reference/evidence.md), [parameters](../../reference/parameters.md), [progression](../../reference/progression.md), [authoring and readiness](../../reference/authoring.md). This file states only what is specific to this pattern.
 
@@ -23,7 +23,7 @@ Shared rules: [evidence](../../reference/evidence.md), [parameters](../../refere
 
 ## Status
 
-**Disabled** (`enabled: false`). Readiness: authored; structurally valid on the pinned CLI (`dd4ca25`); **not evaluable**. It names blocks (see [why disabled](#why-disabled)), but every case in `eval/cases.jsonl` carries its own unevaluable reason, because no named block can tell the cases apart. Named as one of the first activation candidates; it still needs the capabilities below.
+**Enabled, preview** (`enabled: true`, `status: preview`), checked at Dram `80ec856`. The pattern recommends; it does not recognize. See [Detection](#detection).
 
 ## Applicable work
 
@@ -56,7 +56,7 @@ Completing evidence: the effective rule and the applicable session. A user-level
 - A person-authored citation can be supplied by configuration attribution where the [evidence contract](../../reference/evidence.md#attribution-and-citations) allows, plus the person's prompt in the applicable session.
 - **Historical**: the rule must have existed and been effective when the session ran; current settings cannot prove past coverage.
 - **Local scanner bounds**: a secret pattern detected in a prompt is a local redaction finding. The absence of detected patterns does **not** prove no secrets exist; copy stays within what the local scanner observed.
-- **Evidence the pinned CLI (`dd4ca25`) does not supply**: effective settings per session (sources, precedence, mode); deny semantics across tools; the repository's secret-file locations; agent file-access records mapped to those locations; local redaction findings in person prompts; configuration history and attribution.
+- **Evidence the pinned CLI (`80ec856`) does not supply**: effective settings per session (sources, precedence, mode); deny semantics across tools; the repository's secret-file locations; agent file-access records mapped to those locations; local redaction findings in person prompts; configuration history and attribution.
 
 ## Progression
 
@@ -90,27 +90,31 @@ The mechanism is the deny rule itself.
 - `automate` advice (user-level rules for the person's usual secret locations) is offered only after the [automation gate](../../reference/progression.md#automation-gate).
 - Keep secrets out is one of the [safety prerequisites](../../reference/progression.md#safety-prerequisites) for broader autonomy.
 
-## Why disabled
+## Detection
 
-The pinned CLI (revision `dd4ca25`) has no effective settings, secret-location facts or redaction findings. The pattern is bound to `tool_call_matches` on shell commands that read common secret files (`.env` and its environment variants, `secrets.yml`, `credentials.json`). That block runs, but enabled it would report every such read, including one a deny rule refused, and it misses the Read tool and other secret locations. No mechanism is named: `permission_rule` now runs as a mechanism but reads only `Bash(...)` deny rules, not the `Read(...)` rules that usually protect secrets, so it would report a protected repository as unprotected. Either would substitute a weaker definition.
+Dram's `propose` block runs [judge.md](judge.md) through the person's agent CLI with every tool turned off. The model reads SETUP and HISTORY (per prompt: the prompt text, the start of the reply, tool and command names, and flags such as changes-files) and proposes setup changes. Dram keeps an item only when its citations name at least 3 prompts across 2 sessions in the last 14 days, and a structural signal, when one is named, matches those prompts. Generated from `authoring/propose/keep-secrets-out.yaml`.
+
+- **Looks for**: the agent reading a secret file (`cat`, `head`, `grep` or `source` on `.env*`, `config/secrets.yml`, `credentials.json` and the like, or a Read call on those paths) where SETUP has no deny rule or PreToolUse hook covering that path by that route; a deny rule that covers one route or location but not the one the agent used; and credential-shaped text pasted into prompts with no UserPromptSubmit hook to stop it. The earlier binding to a `tool_call_matches` check on shell reads of secret files is dropped, since a model-only pattern runs no code checks or mechanisms, but the same facts reach the model: shell commands in HISTORY, and permission rules (`Read(...)` and `Bash(...)` deny rules alike) and hooks in SETUP.
+- **Proposes** ([kinds.yaml](kinds.yaml)): deny rules for the secret paths the agent actually read, covering both the Read tool and the shell commands it used; a PreToolUse hook on Read and Bash for routes a rule does not reach; or a UserPromptSubmit hook that blocks credential-shaped prompts. A rule tells items never to quote a secret value or pasted credential, and never to ask the agent to open a secret file. Each item is sent to the agent as a setup change, so a habit on its own is never proposed.
+- **Leaves out**: example and template files, reads already covered in SETUP, reads declined at a permission prompt, existence checks and listings, and subagent or unattended work.
+- **Signal**: `shell` with the read command and file as its prefix (for example `cat .env`), which counts the agent's shell reads and should fall once a rule or hook stops them. A denied attempt may still appear as a call in HISTORY, so the rate falls only as the agent stops reaching for the file. Pasted credentials have no structural test and use `none`. `tool`, `declined` and `project` are also offered.
+- **Narrower than the definition**: the model sees SETUP as it is now, not the settings in force in each session, with no precedence across sources and no permission mode, and it does not know where a repository keeps its secrets beyond the paths the agent touched. It judges credential-shaped prompt text without a local redaction scanner. Effective coverage is never credited: Seen, Forming, Established and Continuous are not reported.
+- **Evaluation**: cases `pos-101` on in `eval/cases.jsonl` replay a hand-recorded model answer against a fixture, so they test Dram's verification (citations, evidence bar, signal, vocabulary, no-grade rule), never the model's judgement. The recognition cases stay unevaluable.
 
 ## Missing capabilities
+
+For recognition, which this pattern does not do yet:
 
 - **Effective settings per session**: loaded sources, precedence, permission mode and how each tool route honours a deny rule.
 - **Secret-location facts**: where the repository's secret files actually are, identified locally without reading values.
 - **File-access records** mapped to those locations, including shell reads.
 - **Local redaction findings** in person prompts, exposed as fact and location only.
 - **Configuration history and attribution**: the rule at session time and whose it is.
-- **A mechanism for `Read(...)` deny rules**: `permission_rule` runs as a mechanism but reads only `Bash(...)` rules.
+- **A mechanism for `Read(...)` deny rules**: Dram's `permission_rule` mechanism reads only `Bash(...)` rules.
 
-**Already computed by Dram, but not usable for detection** (rechecked at `dd4ca25`): the current permission rules, including `Read(...)` deny rules, which the `permission_rule` mechanism does not read. These reach only the `propose` recommendation block, as signals it may cite or as text in its no-tools HISTORY and SETUP input. A pattern's `detection.code` and `applies_to` accept only check blocks, so none of this can drive recognition yet.
+## Verify before relying on it
 
-## Verify before enabling
-
-- An effective `.env*` read-deny in a qualifying repository session is recognized; an agent reading `.env` without protection is an opportunity.
-- User-level `.env`/credentials coverage is recognized where those are the actual locations; `.env`-only protection is rejected where secrets live in `config/secrets.yml`.
-- A rule irrelevant to the current repository stays untested for it.
-- A declaration skipped by mode or tool behaviour is not effective coverage.
-- Guided rule discussion without effective coverage and application does not complete Seen.
-- No secret value appears in any output, excerpt or telemetry; all fixtures use invented markers.
-- Every case in `eval/cases.jsonl` runs (none unevaluable) and passes on the enabling CLI build.
+- On real history, items cite prompts whose answers read a real secret path, never `.env.example` or a listing, and never a read SETUP already covers by that route.
+- No item, title, problem or change quotes a secret value or a pasted credential; items name only the path and that a read or paste happened.
+- Each proposed rule covers the route the agent actually used (Read, shell or both) and the path it actually read.
+- Recognition still needs every capability above; until then the recognition cases stay unevaluable.

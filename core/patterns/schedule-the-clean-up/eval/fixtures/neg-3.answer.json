@@ -1,0 +1,28 @@
+{
+  "items": [
+    {
+      "same_as": "",
+      "kind": "scheduled-job",
+      "title": "Run your dependency update on a schedule",
+      "unit": "dependency updates run by hand",
+      "problem": "You ran /deps-update by hand.",
+      "change": "Add a scheduled headless run of /deps-update.",
+      "existing": "",
+      "effect": "removes-turns",
+      "from_model": "",
+      "to_model": "",
+      "citations": [
+        "S1:p1",
+        "S2:p1",
+        "S3:p1"
+      ],
+      "signal": {
+        "type": "skill",
+        "value": "flaky-sweep",
+        "project": ""
+      },
+      "share": 0,
+      "forks": ""
+    }
+  ]
+}

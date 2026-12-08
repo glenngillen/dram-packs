@@ -1,0 +1,305 @@
+{
+  "activity": {
+    "window": {
+      "start": "2026-11-06T00:00:00Z",
+      "end": "2026-11-20T00:00:00Z"
+    },
+    "sessions": [
+      {
+        "meta": {
+          "session_id": "s1",
+          "source": "claude",
+          "cwd": "/home/dana/code/quillmark",
+          "root": "/home/dana/.claude",
+          "git_branches": [
+            "main"
+          ]
+        },
+        "title": "Session 1",
+        "tokens": {},
+        "work_records": [
+          {
+            "id": "s1-w",
+            "intent": "",
+            "tokens": null,
+            "evidence_ids": [
+              "s1-p1",
+              "s1-p1-c1",
+              "s1-p1-a",
+              "s1-p2",
+              "s1-p2-c1",
+              "s1-p2-c2",
+              "s1-p2-c2-r",
+              "s1-p2-c3",
+              "s1-p2-c4",
+              "s1-p2-a",
+              "s1-p3",
+              "s1-p3-c1",
+              "s1-p3-c2",
+              "s1-p3-a",
+              "s1-p4",
+              "s1-p4-c1",
+              "s1-p4-c2",
+              "s1-p4-a"
+            ]
+          }
+        ]
+      },
+      {
+        "meta": {
+          "session_id": "s2",
+          "source": "claude",
+          "cwd": "/home/dana/code/quillmark",
+          "root": "/home/dana/.claude",
+          "git_branches": [
+            "main"
+          ]
+        },
+        "title": "Session 2",
+        "tokens": {},
+        "work_records": [
+          {
+            "id": "s2-w",
+            "intent": "",
+            "tokens": null,
+            "evidence_ids": [
+              "s2-p1",
+              "s2-p1-c1",
+              "s2-p1-c2",
+              "s2-p1-c3",
+              "s2-p1-a",
+              "s2-p2",
+              "s2-p2-c1",
+              "s2-p2-c1-r",
+              "s2-p2-c2",
+              "s2-p2-c3",
+              "s2-p2-c4",
+              "s2-p2-a"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "evidence": [
+    {
+      "id": "s1-p1",
+      "role": "user",
+      "prompt": true,
+      "ref": null,
+      "text": "Strip trailing whitespace from parsed headings.",
+      "timestamp": "2026-11-10T09:00:00Z"
+    },
+    {
+      "id": "s1-p1-c1",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Edit {\"file_path\": \"quillmark/parse.py\"}",
+      "timestamp": "2026-11-10T09:00:20Z"
+    },
+    {
+      "id": "s1-p1-a",
+      "role": "assistant",
+      "ref": null,
+      "text": "Done, headings are stripped now.",
+      "timestamp": "2026-11-10T09:00:30Z"
+    },
+    {
+      "id": "s1-p2",
+      "role": "user",
+      "prompt": true,
+      "ref": null,
+      "text": "Run pytest and ruff.",
+      "timestamp": "2026-11-10T09:30:00Z"
+    },
+    {
+      "id": "s1-p2-c1",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Bash {\"command\": \"pytest\"}",
+      "timestamp": "2026-11-10T09:30:20Z"
+    },
+    {
+      "id": "s1-p2-c2",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Bash {\"command\": \"ruff check .\"}",
+      "timestamp": "2026-11-10T09:30:40Z"
+    },
+    {
+      "id": "s1-p2-c2-r",
+      "role": "tool_result",
+      "ref": null,
+      "text": "CALL: Bash {\"command\": \"ruff check .\"}\nRESULT: command failed",
+      "timestamp": "2026-11-10T09:30:45Z",
+      "tool_error": true
+    },
+    {
+      "id": "s1-p2-c3",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Edit {\"file_path\": \"quillmark/parse.py\"}",
+      "timestamp": "2026-11-10T09:31:00Z"
+    },
+    {
+      "id": "s1-p2-c4",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Bash {\"command\": \"ruff check .\"}",
+      "timestamp": "2026-11-10T09:31:20Z"
+    },
+    {
+      "id": "s1-p2-a",
+      "role": "assistant",
+      "ref": null,
+      "text": "pytest passes. ruff flagged an unused import, which I removed; ruff is clean now.",
+      "timestamp": "2026-11-10T09:31:30Z"
+    },
+    {
+      "id": "s1-p3",
+      "role": "user",
+      "prompt": true,
+      "ref": null,
+      "text": "Support setext headings as well.",
+      "timestamp": "2026-11-10T10:00:00Z"
+    },
+    {
+      "id": "s1-p3-c1",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Edit {\"file_path\": \"quillmark/parse.py\"}",
+      "timestamp": "2026-11-10T10:00:20Z"
+    },
+    {
+      "id": "s1-p3-c2",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Write {\"file_path\": \"tests/test_setext.py\"}",
+      "timestamp": "2026-11-10T10:00:40Z"
+    },
+    {
+      "id": "s1-p3-a",
+      "role": "assistant",
+      "ref": null,
+      "text": "Added setext heading support and tests for it.",
+      "timestamp": "2026-11-10T10:00:50Z"
+    },
+    {
+      "id": "s1-p4",
+      "role": "user",
+      "prompt": true,
+      "ref": null,
+      "text": "Now pytest and ruff again please.",
+      "timestamp": "2026-11-10T10:30:00Z"
+    },
+    {
+      "id": "s1-p4-c1",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Bash {\"command\": \"pytest\"}",
+      "timestamp": "2026-11-10T10:30:20Z"
+    },
+    {
+      "id": "s1-p4-c2",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Bash {\"command\": \"ruff check .\"}",
+      "timestamp": "2026-11-10T10:30:40Z"
+    },
+    {
+      "id": "s1-p4-a",
+      "role": "assistant",
+      "ref": null,
+      "text": "Both pass.",
+      "timestamp": "2026-11-10T10:30:50Z"
+    },
+    {
+      "id": "s2-p1",
+      "role": "user",
+      "prompt": true,
+      "ref": null,
+      "text": "Rename Heading.level to depth across the package.",
+      "timestamp": "2026-11-12T09:00:00Z"
+    },
+    {
+      "id": "s2-p1-c1",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Edit {\"file_path\": \"quillmark/model.py\"}",
+      "timestamp": "2026-11-12T09:00:20Z"
+    },
+    {
+      "id": "s2-p1-c2",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Edit {\"file_path\": \"quillmark/parse.py\"}",
+      "timestamp": "2026-11-12T09:00:40Z"
+    },
+    {
+      "id": "s2-p1-c3",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Edit {\"file_path\": \"quillmark/render.py\"}",
+      "timestamp": "2026-11-12T09:01:00Z"
+    },
+    {
+      "id": "s2-p1-a",
+      "role": "assistant",
+      "ref": null,
+      "text": "Renamed level to depth in the model, parser and renderer.",
+      "timestamp": "2026-11-12T09:01:10Z"
+    },
+    {
+      "id": "s2-p2",
+      "role": "user",
+      "prompt": true,
+      "ref": null,
+      "text": "pytest and ruff, same as always.",
+      "timestamp": "2026-11-12T09:30:00Z"
+    },
+    {
+      "id": "s2-p2-c1",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Bash {\"command\": \"pytest\"}",
+      "timestamp": "2026-11-12T09:30:20Z"
+    },
+    {
+      "id": "s2-p2-c1-r",
+      "role": "tool_result",
+      "ref": null,
+      "text": "CALL: Bash {\"command\": \"pytest\"}\nRESULT: command failed",
+      "timestamp": "2026-11-12T09:30:25Z",
+      "tool_error": true
+    },
+    {
+      "id": "s2-p2-c2",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Bash {\"command\": \"ruff check .\"}",
+      "timestamp": "2026-11-12T09:30:40Z"
+    },
+    {
+      "id": "s2-p2-c3",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Edit {\"file_path\": \"tests/test_render.py\"}",
+      "timestamp": "2026-11-12T09:31:00Z"
+    },
+    {
+      "id": "s2-p2-c4",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Bash {\"command\": \"pytest\"}",
+      "timestamp": "2026-11-12T09:31:20Z"
+    },
+    {
+      "id": "s2-p2-a",
+      "role": "assistant",
+      "ref": null,
+      "text": "One render test still used level; fixed it and pytest passes. ruff is clean.",
+      "timestamp": "2026-11-12T09:31:30Z"
+    }
+  ],
+  "usage": []
+}

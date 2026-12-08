@@ -17,11 +17,11 @@ bash scripts/run-tests.sh  # unit tests + read-only structural content checks
 
 - `tests/unit/` exercises the tools in `tools/dram_pack_tools/` against synthetic temporary files only.
 - `tests/content/` reads this repository's real content and checks structure: the catalogue, spec index, references and tree hygiene.
-- The run ends with an authoring-coverage line listing every pattern that is still pending. Coverage and structural passes are **not** detector evaluations; no local check here reports whether a pattern is recognized in real work.
+- The run ends with an authoring-coverage line listing every pattern that is still pending. Coverage and structural passes are **not** evaluations; no local check calls a model or reports whether a pattern's suggestions are useful on real work.
 
 ## Content rules
 
 - Keep tooling outside `core/`. Packaged trees may not contain symlinks or executable files.
 - Fixtures must be invented, deterministic data. Never commit real session histories, personal configuration or credentials.
-- Do not invent Dram schema fields or blocks. Preserve unsupported behaviour in prose and keep the pattern disabled.
-- A pattern ships in `core/patterns/` only with a block that names a fact central to its definition (the pinned CLI refuses a pattern with none). Otherwise it lives in `drafts/patterns/`, outside the pack. See `core/reference/authoring.md` and `drafts/README.md`.
+- Do not invent Dram schema fields or blocks. Preserve unsupported behaviour (recognition) in prose.
+- Every pattern recommends through `propose`. Change its recommendation by editing `authoring/propose/<id>.yaml` and rebuilding; see `authoring/propose/README.md` and `core/reference/authoring.md`.

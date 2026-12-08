@@ -1,0 +1,155 @@
+pattern: mind-the-cache
+goal: >
+  after a break longer than the cache lasts, the person starts fresh from a
+  short handoff instead of resuming a large, cold session.
+why: >
+  After a break longer than the cache lasts, continuing a large session sends
+  its whole context again, and paying for that buys nothing a short handoff
+  would not carry. A handoff written before the break, read by a fresh
+  session afterwards, keeps the decisions and drops the bulk.
+look_for:
+  - >
+    A prompt flagged cache-rebuild with cause idle whose context was already
+    large (well over a hundred thousand tokens), where the person carried on
+    the same work in the same session ("ok, where were we", "carry on",
+    "continue with the tests"). Cite those resuming prompts.
+  - >
+    The same cold resume of a large context coming back across sessions, with
+    no handoff command or skill in SETUP and no prompt shortly before the break
+    asking the agent to write one.
+leave_out:
+  - Rebuilds on small contexts, and rebuilds with cause model_switch.
+  - Prompts after a break that started different work, or where the person had just cleared the context or opened a new session and pointed it at a handoff file.
+  - Prompts flagged compaction at the resume, where the harness, not the person, shrank the context.
+  - Breaks the person took right after asking for a handoff that the next session then read.
+setup: >
+  a handoff or end-of-day command or skill that writes the goal, decisions and
+  next steps to a file, an instruction rule to write one when the person says
+  they are stepping away, or a SessionStart hook that points a fresh session
+  at the latest handoff.
+kinds:
+  - id: handoff-command
+    tag: skill
+    help: >
+      a slash command or skill (for example /handoff) that writes a short
+      handoff file with the goal, decisions made, what is done and what is
+      next, to run before a long break and read from a fresh session afterwards
+  - id: instructions
+    tag: instructions
+    help: >
+      a rule for CLAUDE.md or AGENTS.md: when the person says they are stepping
+      away, write the handoff file and tell them to start a fresh session from
+      it on their return
+  - id: resume-hook
+    tag: config
+    help: >
+      a SessionStart hook that prints the latest handoff file, so a fresh
+      session picks up the work without resuming the cold one
+may_cite: [cache-rebuild, {context: {default_tokens: 150000}}, project, none]
+signal_hint: >
+  "cache-rebuild" with value "idle" counts the cold resumes directly and
+  should fall once fresh starts replace them; "context" fits when the problem
+  is mainly the size of what was resumed.
+effects: [avoids-rebuilds, shrinks-context]
+max_items: 2
+cases:
+  - id: pos-1
+    why: three idle cache rebuilds on large contexts, each a cold resume of the same work, across two sessions; the item cites all three with the idle cache-rebuild signal
+    expect: {kind: handoff-command, signal: cache-rebuild}
+    history:
+      - cwd: /home/dana/code/quokka-api
+        usage: {model: claude-sonnet-4-5, input_tokens: 120000}
+        turns:
+          - prompt: Port the retry handler in src/queue/retry.ts to the new backoff library and update its tests.
+            calls: [{edit: src/queue/retry.ts}, {edit: src/queue/retry.test.ts}, {bash: npm test}]
+            reply: Ported the handler to the backoff library; tests pass.
+            tokens: 160000
+          - minute: 150
+            prompt: ok, where were we? carry on with the dead-letter path.
+            calls: [{edit: src/queue/deadletter.ts}]
+            reply: Picking up where we left off with the dead-letter path.
+            tokens: 175000
+            cache_rebuild: idle
+          - minute: 180
+            prompt: Add a metric for messages moved to the dead-letter queue.
+            calls: [{edit: src/queue/deadletter.ts}, {edit: src/metrics/queue.ts}]
+            reply: Added the counter.
+            tokens: 182000
+          - minute: 330
+            prompt: back. continue with the tests for the dead-letter metric.
+            calls: [{edit: src/queue/deadletter.test.ts}, {bash: npm test}]
+            reply: Continuing with the tests for the metric.
+            tokens: 190000
+            cache_rebuild: idle
+      - day: 2
+        cwd: /home/dana/code/quokka-api
+        usage: {model: claude-sonnet-4-5, input_tokens: 140000}
+        turns:
+          - prompt: Wire the retry handler into the worker bootstrap.
+            calls: [{edit: src/worker/bootstrap.ts}]
+            reply: Wired it in.
+            tokens: 168000
+          - minute: 140
+            prompt: carry on from before lunch, the bootstrap still needs the shutdown hook.
+            calls: [{edit: src/worker/bootstrap.ts}]
+            reply: Adding the shutdown hook now.
+            tokens: 171000
+            cache_rebuild: idle
+    answer:
+      - kind: handoff-command
+        title: Write a handoff before long breaks and start fresh from it
+        unit: large contexts resumed after the cache expired
+        problem: >
+          You came back to a large session after a long break and carried on
+          in it, so its whole context was sent again each time: after the
+          dead-letter work, before the dead-letter tests and after lunch on
+          the worker bootstrap.
+        change: |
+          Create .claude/commands/handoff.md:
+
+          ---
+          description: Write a short handoff before a break
+          ---
+          Write HANDOFF.md in the repository root: the goal, the decisions made and why, what is done, what is next, and anything that must not be lost. Keep it under forty lines. Then tell me to start a fresh session with "Read HANDOFF.md and continue".
+        effect: avoids-rebuilds
+        citations: ["S1:p2", "S1:p4", "S2:p2"]
+        signal: {type: cache-rebuild, value: idle}
+  - id: neg-1
+    why: two cold resumes in one session fall under the verify bar of three in two sessions
+    expect: nothing
+    same_history_as: pos-1
+    answer:
+      - kind: handoff-command
+        title: Write a handoff before long breaks
+        unit: large contexts resumed after the cache expired
+        problem: You resumed a large session after a long break.
+        change: Create a /handoff command that writes HANDOFF.md.
+        effect: avoids-rebuilds
+        citations: ["S1:p2", "S1:p4"]
+        signal: {type: cache-rebuild, value: idle}
+  - id: neg-2
+    why: a fabricated citation (S5:p2) is dropped, leaving two occurrences, under the bar
+    expect: nothing
+    same_history_as: pos-1
+    answer:
+      - kind: handoff-command
+        title: Write a handoff before long breaks
+        unit: large contexts resumed after the cache expired
+        problem: You resumed a large session after a long break.
+        change: Create a /handoff command that writes HANDOFF.md.
+        effect: avoids-rebuilds
+        citations: ["S1:p2", "S2:p2", "S5:p2"]
+        signal: {type: cache-rebuild, value: idle}
+  - id: neg-3
+    why: the same citations with the cache-rebuild value model_switch match none of the cited prompts, which were idle rebuilds, so Dram rejects the item
+    expect: nothing
+    same_history_as: pos-1
+    answer:
+      - kind: handoff-command
+        title: Write a handoff before long breaks
+        unit: large contexts resumed after the cache expired
+        problem: You resumed a large session after a long break.
+        change: Create a /handoff command that writes HANDOFF.md.
+        effect: avoids-rebuilds
+        citations: ["S1:p2", "S1:p4", "S2:p2"]
+        signal: {type: cache-rebuild, value: model_switch}

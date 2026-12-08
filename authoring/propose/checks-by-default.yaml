@@ -1,0 +1,125 @@
+pattern: checks-by-default
+goal: >
+  the agent runs the project's fast checks (tests, type check, lint) after it
+  changes code, without being asked each time, because the person's
+  instructions or hooks tell it to.
+why: >
+  Asking for checks every time depends on remembering. A rule or hook that
+  names the project's checks and says to run them after a change makes the
+  agent check its own work by default, which moves checking from the person
+  into the setup.
+look_for:
+  - >
+    An answer that changed code (changes-files, Edit or Write calls) in a
+    project whose history shows check commands (a test runner, linter or
+    type checker), with no such command after the edit, followed by the
+    person asking for the checks by hand ("run pytest and ruff", "lint it",
+    "now the tests"). Cite the person's prompts asking for the checks.
+  - >
+    The same check commands asked for by hand across sessions in one
+    project: those are the commands a rule or hook should name.
+  - >
+    A rule in SETUP that already asks for checks after changes, with the
+    history showing code-changing answers that still ran none: propose a
+    hook that runs them, not more wording.
+leave_out:
+  - Projects with no check commands anywhere in the history (scratch folders, notes, documentation sites).
+  - Answers where the agent ran a relevant check after its edit without being asked.
+  - Requests for checks before any edit, and answers that changed only documentation.
+  - A request for a check the person makes for another reason (a flaky test, a failure on main the agent did not cause).
+setup: >
+  an instruction rule naming the project's test, lint or type-check commands
+  and saying to run them after changing code, or a PostToolUse hook on Edit
+  or Write that runs them.
+kinds:
+  - id: instructions
+    tag: instructions
+    help: >
+      a rule for the project's CLAUDE.md or AGENTS.md, or the user-level file
+      when the same commands recur across projects, that after changing code
+      the agent runs the named checks (the exact commands the person asked
+      for in the history) and fixes or reports failures before finishing
+  - id: post-edit-hook
+    tag: config
+    help: >
+      a PostToolUse hook in the project's .claude/settings.json with matcher
+      "Edit|Write" that runs the project's fast check after each edit and
+      exits 2 with the failures on stderr, so they reach the agent; for when
+      a written rule is not being followed
+may_cite: [none, project, tool-error]
+signal_hint: >
+  "Checks only when asked" has no structural test, so "none" is expected;
+  "project" fits when the requests are all in one project. "tool-error" on
+  the check command fits only for a hook item whose cited prompts are
+  person-requested runs that failed, since those failures would then reach
+  the agent at the edit.
+effects: [removes-turns, reduces-work]
+max_items: 2
+cases:
+  - id: pos-1
+    why: the person asked for the same checks by hand after three code changes, across two sessions; the item cites the three requests
+    expect: {kind: instructions, signal: none}
+    history:
+      - cwd: /home/dana/code/quillmark
+        turns:
+          - prompt: Strip trailing whitespace from parsed headings.
+            calls: [{edit: quillmark/parse.py}]
+            reply: Done, headings are stripped now.
+          - prompt: Run pytest and ruff.
+            calls: [{bash: "pytest"}, {bash: "ruff check ."}, {edit: quillmark/parse.py}, {bash: "ruff check ."}]
+            errors: [2]
+            reply: pytest passes. ruff flagged an unused import, which I removed; ruff is clean now.
+          - prompt: Support setext headings as well.
+            calls: [{edit: quillmark/parse.py}, {write: tests/test_setext.py}]
+            reply: Added setext heading support and tests for it.
+          - prompt: Now pytest and ruff again please.
+            calls: [{bash: "pytest"}, {bash: "ruff check ."}]
+            reply: Both pass.
+      - cwd: /home/dana/code/quillmark
+        day: 2
+        turns:
+          - prompt: Rename Heading.level to depth across the package.
+            calls: [{edit: quillmark/model.py}, {edit: quillmark/parse.py}, {edit: quillmark/render.py}]
+            reply: Renamed level to depth in the model, parser and renderer.
+          - prompt: pytest and ruff, same as always.
+            calls: [{bash: "pytest"}, {bash: "ruff check ."}, {edit: tests/test_render.py}, {bash: "pytest"}]
+            errors: [1]
+            reply: One render test still used level; fixed it and pytest passes. ruff is clean.
+    answer:
+      - kind: instructions
+        title: Make the agent run pytest and ruff after every change
+        unit: prompts asking for the project's checks by hand
+        problem: >
+          You asked for pytest and ruff by hand after each change in
+          quillmark; the agent ran neither after its edits until you did, and
+          they found an unused import and a missed rename.
+        change: |
+          Add to CLAUDE.md in quillmark:
+
+          ## Checks after changes
+          After changing any Python file, run `pytest` and `ruff check .` before you reply. Fix what they report, or say plainly what still fails.
+        effect: removes-turns
+        citations: ["S1:p2", "S1:p4", "S2:p2"]
+        signal: none
+  - id: neg-1
+    why: two requests in one session fall under the verify bar of three in two sessions
+    expect: nothing
+    same_history_as: pos-1
+    answer:
+      - kind: instructions
+        title: Make the agent run pytest and ruff after every change
+        unit: prompts asking for the project's checks by hand
+        problem: You asked for pytest and ruff by hand after changes.
+        change: Add a rule to CLAUDE.md to run pytest and ruff after changing code.
+        citations: ["S1:p2", "S1:p4"]
+  - id: neg-2
+    why: a fabricated citation (S3:p4) is dropped, leaving two occurrences, under the bar
+    expect: nothing
+    same_history_as: pos-1
+    answer:
+      - kind: instructions
+        title: Make the agent run pytest and ruff after every change
+        unit: prompts asking for the project's checks by hand
+        problem: You asked for pytest and ruff by hand after changes.
+        change: Add a rule to CLAUDE.md to run pytest and ruff after changing code.
+        citations: ["S1:p2", "S2:p2", "S3:p4"]

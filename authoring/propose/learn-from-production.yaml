@@ -1,0 +1,120 @@
+pattern: learn-from-production
+goal: >
+  a fix for a problem seen in production starts from the actual signal (the
+  error, alert, stack trace or log line) and comes with a new check that
+  reproduces it, so the same problem cannot come back unnoticed.
+why: >
+  A bug report in the person's own words loses detail the alert already had.
+  Giving the agent the actual signal and asking for a check that fails on it
+  means the fix comes with something that stops the same problem returning.
+look_for:
+  - >
+    A prompt that pastes a production error, alert, stack trace or log
+    excerpt (an error tracker issue, a pager alert, "in prod", request ids,
+    production hostnames) and asks for a fix, whose answer edited only
+    source files: Edit or Write calls with no reply or prompt saying a test was
+    added (HISTORY shows no file paths), and no test run before
+    or with the fix. Cite those prompts.
+  - >
+    The same production error pasted again in a later prompt or session
+    after an earlier fix, which a regression test would have caught. Cite
+    the prompt carrying the repeat.
+leave_out:
+  - Errors from the person's own local run, build, type check or test suite, which are not production signals.
+  - Fixes whose calls show a new or changed test file and a test run in the same or the next prompt.
+  - Prompts that only ask to explain or investigate an error, with no fix.
+  - Bug requests described only in words with no pasted signal; nothing here tells production from development.
+setup: >
+  an instruction-file rule that, for a pasted production error, has the agent
+  first write a test that reproduces it and show it failing before fixing; or a
+  command or skill that takes a pasted error and does reproduce-then-fix.
+kinds:
+  - id: instructions
+    tag: instructions
+    help: >
+      a rule for CLAUDE.md or AGENTS.md, user-level or for one project, that
+      when the prompt carries a production error, alert or log excerpt, the
+      agent first writes a test that reproduces it, shows it failing, then
+      fixes the code until it passes, and says when the signal is not enough
+      to reproduce it rather than guessing
+  - id: prod-fix-command
+    tag: skill
+    help: >
+      a slash command or skill (for example /prod-fix) that takes the pasted,
+      redacted signal as its argument and runs reproduce, fail, fix, pass in
+      that order, refusing to edit source before the reproducing test exists
+may_cite: [none, project]
+signal_hint: >
+  A fix without a regression test has no structural test, so "none" is
+  expected; "project" fits when the pasted errors are all for one service.
+rules:
+  - Never quote a pasted production signal in full in the title, problem or change; name the error kind instead (for example "the null customer error from checkout").
+effects: [removes-turns]
+max_items: 2
+cases:
+  - id: pos-1
+    why: three pasted production errors fixed with source edits only, one of them coming back, across two sessions; the item cites all three
+    expect: {kind: instructions, signal: none}
+    history:
+      - cwd: /home/dana/code/tillpoint-checkout
+        turns:
+          - prompt: |
+              Sentry alert from prod, fix it:
+              TypeError: Cannot read properties of null (reading 'postcode')
+                at shippingQuote (src/checkout/shipping.ts:88)
+              request_id=7f3a2c release=checkout@4.12.0
+            calls: [{read: src/checkout/shipping.ts}, {edit: src/checkout/shipping.ts}]
+            reply: Added a null guard for the address before reading the postcode.
+          - prompt: |
+              Another one from production logs:
+              ERROR payments.webhook duplicate key value violates unique constraint "refunds_provider_ref_key" host=web-prod-3
+            calls: [{read: src/payments/webhook.ts}, {edit: src/payments/webhook.ts}]
+            reply: The webhook now ignores a refund it has already stored.
+      - cwd: /home/dana/code/tillpoint-checkout
+        day: 4
+        turns:
+          - prompt: |
+              The postcode crash is back in prod after the release:
+              TypeError: Cannot read properties of null (reading 'postcode')
+                at shippingQuote (src/checkout/shipping.ts:91)
+              release=checkout@4.13.1
+            calls: [{read: src/checkout/shipping.ts}, {edit: src/checkout/shipping.ts}, {edit: src/checkout/address.ts}]
+            reply: The guard was lost when the quote was refactored; restored it in the address helper.
+    answer:
+      - kind: instructions
+        title: Have the agent reproduce production errors with a test before fixing
+        unit: production fixes without a reproducing test
+        problem: >
+          You pasted production errors from checkout and the agent fixed the
+          code without a test that reproduces them, and the null postcode
+          crash came back after a refactor.
+        change: |
+          Add to CLAUDE.md in this project:
+
+          ## Production errors
+          When I paste an error, alert or log line from production, first write a test that reproduces it and show me it failing. Then fix the code until it passes. If the signal is not enough to reproduce it, tell me what is missing instead of guessing.
+        effect: removes-turns
+        citations: ["S1:p1", "S1:p2", "S2:p1"]
+        signal: none
+  - id: neg-1
+    why: two prompts in one session fall under the verify bar of three in two sessions
+    expect: nothing
+    same_history_as: pos-1
+    answer:
+      - kind: instructions
+        title: Have the agent reproduce production errors with a test before fixing
+        unit: production fixes without a reproducing test
+        problem: You fixed production errors without a reproducing test.
+        change: Add a reproduce-first rule to CLAUDE.md.
+        citations: ["S1:p1", "S1:p2"]
+  - id: neg-2
+    why: a fabricated citation (S2:p4) is dropped, leaving two occurrences, under the bar
+    expect: nothing
+    same_history_as: pos-1
+    answer:
+      - kind: instructions
+        title: Have the agent reproduce production errors with a test before fixing
+        unit: production fixes without a reproducing test
+        problem: You fixed production errors without a reproducing test.
+        change: Add a reproduce-first rule to CLAUDE.md.
+        citations: ["S1:p1", "S2:p1", "S2:p4"]

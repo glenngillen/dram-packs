@@ -1,0 +1,202 @@
+pattern: clear-between-tasks
+goal: >
+  when the person switches to unrelated work after a stretch on one task, the
+  context is cleared first, so the new task does not carry the old one.
+why: >
+  Everything earlier in a session stays in the agent's context. When the next
+  task is unrelated, that history is noise: it costs tokens and can pull the
+  agent towards decisions that belonged to the old task.
+look_for:
+  - >
+    In one episode, at least six of the person's prompts on one task, then a
+    prompt starting unrelated work (a different bug, feature or area, not a
+    sub-step or follow-up) with no /clear between them, sent with a large
+    context. Cite the prompts that start the unrelated work.
+  - >
+    The agent carrying the old task into the new one: a reply or tool calls
+    that go back to the earlier task's files or decisions, or the person
+    having to say the old task is not relevant. Cite the switching prompt.
+  - >
+    Unrelated work that went on in the same episode until the context was
+    compacted. Cite the switching prompt, and the compacted prompt when it
+    belongs to the new task.
+leave_out:
+  - A switch after fewer than six of the person's prompts on the earlier task.
+  - A next prompt that continues the same task, ticket, file or bug, even in a new direction; whether to hand off a long same-task session is a different way of working.
+  - A switch that starts a new episode after /clear, or the first prompt of a new session.
+  - Prompts whose context size is not shown, unless the agent visibly carried the old task over.
+setup: >
+  an instruction-file rule that, when the person starts unrelated work in the
+  same conversation, has the agent say so, summarize anything the new task
+  needs and suggest /clear before going on; or a command or skill that does
+  that summary and stops.
+kinds:
+  - id: instructions
+    tag: instructions
+    help: >
+      a rule for CLAUDE.md or AGENTS.md, user-level or for one project, that
+      has the agent notice a switch to unrelated work, give a short summary
+      of anything the new task needs, and suggest /clear before starting it
+  - id: next-task-command
+    tag: skill
+    help: >
+      a slash command or skill the person runs when one task is done: it
+      lists what, if anything, the next task needs from this conversation and
+      tells the person to clear before describing it
+may_cite: [none, project, {context: {default_tokens: 150000}}, compaction]
+signal_hint: >
+  "context" fits when the cited switching prompts were each sent with a large
+  context: after the change, unrelated work starts from a cleared one.
+  "compaction" fits when each cited prompt was compacted.
+effects: [shrinks-context, removes-turns]
+max_items: 2
+cases:
+  - id: pos-1
+    why: >
+      three switches to unrelated work after six or more prompts on a task,
+      across two sessions, each sent with a large context; the item cites the
+      three switching prompts with the context signal
+    expect: {kind: instructions, signal: context}
+    history:
+      - cwd: /home/dana/code/ledgerline-app
+        usage: {model: claude-sonnet-4-5, input_tokens: 60000}
+        turns:
+          - prompt: Pick up LL-214, the invoices list should paginate at 50 rows.
+            calls: [{read: src/invoices/List.tsx}, {edit: src/invoices/List.tsx}]
+            tokens: 40000
+            minute: 0
+          - prompt: Keep the page in the URL so back works.
+            calls: [{edit: src/invoices/List.tsx}, {edit: src/invoices/useInvoices.ts}]
+            tokens: 62000
+            minute: 10
+          - prompt: The total count is off by one on the last page.
+            calls: [{edit: src/invoices/useInvoices.ts}]
+            tokens: 80000
+            minute: 20
+          - prompt: Add a test for the last page.
+            calls: [{write: src/invoices/List.test.tsx}, {bash: "npm test -- List"}]
+            tokens: 98000
+            minute: 30
+          - prompt: Make the page size selector remember the choice.
+            calls: [{edit: src/invoices/List.tsx}]
+            tokens: 115000
+            minute: 40
+          - prompt: Good, commit LL-214.
+            calls: [{bash: "git commit -am 'LL-214 paginate invoices'"}]
+            tokens: 128000
+            minute: 50
+          - prompt: CSV export drops the last row when the file has a trailing newline; find out why.
+            calls: [{read: src/export/csv.ts}, {read: src/invoices/useInvoices.ts}]
+            reply: The export reuses the paginated query from useInvoices, so I'll check the page size first.
+            tokens: 162000
+            minute: 60
+          - prompt: That's unrelated to pagination, the bug is in the CSV parser. Look at csv.ts only.
+            calls: [{edit: src/export/csv.ts}]
+            tokens: 170000
+            minute: 70
+          - prompt: Add a test with a trailing newline.
+            calls: [{edit: src/export/csv.test.ts}, {bash: "npm test -- csv"}]
+            tokens: 176000
+            minute: 80
+          - prompt: Also handle CRLF line endings.
+            calls: [{edit: src/export/csv.ts}]
+            tokens: 181000
+            minute: 90
+          - prompt: Run the whole export suite.
+            calls: [{bash: "npm test -- export"}]
+            tokens: 186000
+            minute: 100
+          - prompt: Commit the export fix.
+            calls: [{bash: "git commit -am 'Fix CSV trailing newline'"}]
+            tokens: 190000
+            minute: 110
+          - prompt: Now add rate limiting to the login endpoint, five attempts a minute.
+            calls: [{read: src/auth/login.ts}, {edit: src/auth/login.ts}]
+            tokens: 196000
+            minute: 120
+      - cwd: /home/dana/code/ledgerline-app
+        day: 3
+        usage: {model: claude-sonnet-4-5, input_tokens: 60000}
+        turns:
+          - prompt: The migration for the tax_rate column needs a default for old rows.
+            calls: [{edit: db/migrate/20261113_add_tax_rate.rb}]
+            tokens: 35000
+            minute: 0
+          - prompt: Backfill it from the country table instead of a constant.
+            calls: [{edit: db/migrate/20261113_add_tax_rate.rb}]
+            tokens: 52000
+            minute: 10
+          - prompt: Run the migration against the test database.
+            calls: [{bash: "bin/rails db:migrate RAILS_ENV=test"}]
+            tokens: 70000
+            minute: 20
+          - prompt: Add a model validation for the range.
+            calls: [{edit: app/models/invoice.rb}]
+            tokens: 88000
+            minute: 30
+          - prompt: Add specs for the validation.
+            calls: [{edit: spec/models/invoice_spec.rb}, {bash: "bundle exec rspec spec/models/invoice_spec.rb"}]
+            tokens: 109000
+            minute: 40
+          - prompt: Commit the tax rate work.
+            calls: [{bash: "git commit -am 'Add tax_rate'"}]
+            tokens: 131000
+            minute: 50
+          - prompt: Different thing. The booking page shows yesterday's date for users in UTC+13; fix the date handling.
+            calls: [{read: app/views/bookings/show.html.erb}, {read: db/migrate/20261113_add_tax_rate.rb}]
+            reply: Before the dates, should the tax_rate migration also cover bookings?
+            tokens: 158000
+            minute: 60
+    answer:
+      - kind: instructions
+        title: Have the agent suggest a clear when you change task
+        unit: prompts that started unrelated work on top of a large earlier context
+        problem: >
+          You started unrelated work in the same conversation after a long
+          stretch on another task: the CSV export bug, the login rate limit and
+          the booking date bug each began on top of the earlier task, and the
+          agent went back to the old task's files.
+        change: |
+          Add to ~/.claude/CLAUDE.md:
+
+          ## Switching tasks
+          When I start work unrelated to what we have been doing in this conversation, stop before doing anything. Say that it looks like a new task, list in a few lines anything from this conversation the new task needs (or say nothing is needed), and suggest I run /clear and start the new task from that summary.
+        effect: shrinks-context
+        citations: ["S1:p7", "S1:p13", "S2:p7"]
+        signal: {type: context, value: "150000"}
+  - id: neg-1
+    why: two switches cited, both in one session, fall under the bar of three prompts in two sessions
+    expect: nothing
+    same_history_as: pos-1
+    answer:
+      - kind: instructions
+        title: Have the agent suggest a clear when you change task
+        unit: prompts that started unrelated work on top of a large earlier context
+        problem: You started unrelated work in the same conversation after a long stretch on another task.
+        change: Add a task-switch rule to ~/.claude/CLAUDE.md.
+        citations: ["S1:p7", "S1:p13"]
+        signal: {type: context, value: "150000"}
+  - id: neg-2
+    why: a fabricated citation (S2:p12, the session has seven prompts) is dropped, leaving two occurrences, under the bar
+    expect: nothing
+    same_history_as: pos-1
+    answer:
+      - kind: instructions
+        title: Have the agent suggest a clear when you change task
+        unit: prompts that started unrelated work on top of a large earlier context
+        problem: You started unrelated work in the same conversation after a long stretch on another task.
+        change: Add a task-switch rule to ~/.claude/CLAUDE.md.
+        citations: ["S1:p7", "S2:p7", "S2:p12"]
+        signal: {type: context, value: "150000"}
+  - id: neg-3
+    why: the same citations with a context floor no cited prompt reached, which Dram rejects
+    expect: nothing
+    same_history_as: pos-1
+    answer:
+      - kind: instructions
+        title: Have the agent suggest a clear when you change task
+        unit: prompts that started unrelated work on top of a large earlier context
+        problem: You started unrelated work in the same conversation after a long stretch on another task.
+        change: Add a task-switch rule to ~/.claude/CLAUDE.md.
+        citations: ["S1:p7", "S1:p13", "S2:p7"]
+        signal: {type: context, value: "400000"}

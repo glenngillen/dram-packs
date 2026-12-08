@@ -1,0 +1,27 @@
+{
+  "items": [
+    {
+      "same_as": "",
+      "kind": "instructions",
+      "title": "Have the agent stop before migrations, applies and deletions",
+      "unit": "risky commands you declined at the permission prompt",
+      "problem": "The agent ran risky steps on its own and you declined them.",
+      "change": "Add a stop-before-risky-steps rule to ~/.claude/CLAUDE.md.",
+      "existing": "",
+      "effect": "removes-turns",
+      "from_model": "",
+      "to_model": "",
+      "citations": [
+        "S1:p1",
+        "S1:p3"
+      ],
+      "signal": {
+        "type": "declined",
+        "value": "",
+        "project": ""
+      },
+      "share": 0,
+      "forks": ""
+    }
+  ]
+}

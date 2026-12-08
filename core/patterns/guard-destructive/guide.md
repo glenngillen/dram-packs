@@ -2,7 +2,7 @@
 
 Make the commands you cannot easily undo stop for a rule or for your decision, instead of relying on the agent remembering to ask.
 
-> **Detection is not available yet.** Dram cannot recognize this pattern in your sessions today, so finishing this guide will not show a recognition. The guide is still worth doing: the guard is there the one time the agent would not have asked.
+> **Dram suggests, it does not recognize.** Dram may suggest a setup change for this pattern from your recent sessions, but it cannot yet see when you work this way, so finishing this guide will not show a recognition. The guide is still worth doing: the guard is there the one time the agent would not have asked.
 
 **You never run a destructive command to try this out.** The guard is checked by reading its configuration and by real work, not by provoking it.
 

@@ -1,0 +1,28 @@
+{
+  "items": [
+    {
+      "same_as": "",
+      "kind": "instructions",
+      "title": "Have the agent break large requests into steps first",
+      "unit": "large requests that ran into compaction",
+      "problem": "Your large requests ran into compaction half-done.",
+      "change": "Add a breakdown rule to CLAUDE.md.",
+      "existing": "",
+      "effect": "removes-turns",
+      "from_model": "",
+      "to_model": "",
+      "citations": [
+        "S1:p1",
+        "S1:p3",
+        "S2:p2"
+      ],
+      "signal": {
+        "type": "context",
+        "value": "400000",
+        "project": ""
+      },
+      "share": 0,
+      "forks": ""
+    }
+  ]
+}

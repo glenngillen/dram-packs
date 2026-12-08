@@ -1,0 +1,69 @@
+# Gate "done" (Checking the work, rung 5). Full definition: definition.md.
+#
+# Recommends through Dram's propose block. A model reads the person's
+# history with no tools and proposes setup changes that make this way of
+# working the default (judge.md, kinds.yaml); Dram keeps only items whose
+# cited prompts clear the verify bar. It does not credit the person when
+# they already work this way: Seen, Forming and Established are not
+# reported. See definition.md, Detection.
+# detection, verify, confirm, enabled and version: Generated from authoring/propose/gate-done.yaml by tools/dram_pack_tools/propose.py; edit the spec, then rebuild.
+id: glenngillen/gate-done
+version: 2
+status: preview
+group: checking-the-work
+rung: 5
+enabled: true
+opportunities: true
+
+detection:
+  model:
+    block: propose
+    prompt: judge.md
+    agents: agents.md
+    input:
+    - current
+    - setup
+    - history
+    window_days: 14
+    max_items: 2
+    kinds: kinds.yaml
+    effects: effects.yaml
+    may_cite:
+    - none
+    - project
+    - tool-error
+verify:
+  min_occurrences: 3
+  min_sessions: 2
+confirm:
+  after_sessions: 3
+  fixed_when_rate_falls_by_percent: 50
+  reopen_when: rate_not_falling
+
+seen:
+  when: >
+    In a repository with checks where the person works, a Stop hook or
+    equivalent final gate that the person or their team configured, running
+    tests, a build or type checking (not only a formatter), actually fired
+    in a session as the agent finished, and would block on failure rather
+    than silently ignore it.
+
+continuous:
+  held:
+    applies_when: >
+      The person works in a repository that has tests, a build or type
+      checks, with agent sessions ending in the window.
+    holds_when: >
+      Every applicable repository is covered by the final gate, it fired in
+      the window, and where it failed the agent was blocked and fixed the
+      failure before finishing.
+    not_holding_when: >
+      The gate was in place but a session finished with its failure
+      unresolved: the failure was bypassed, ignored, or the gate did not
+      fire.
+
+automate: >
+  Put the final gate in user-level settings so it runs each project's own
+  test or build command in every repository you work in. This is a later
+  step, offered once several patterns already happen on their own; it does
+  not replace choosing a check that actually tests the work.

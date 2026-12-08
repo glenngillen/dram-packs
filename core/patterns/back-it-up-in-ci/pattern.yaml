@@ -1,27 +1,44 @@
-# Back it up in CI (Checking the work, rung 7). Full definition: definition.md.
+# Back It Up in CI (Checking the work, rung 7). Full definition: definition.md.
 #
-# Disabled. Bound to the CI fact a block can name: the repository's GitHub
-# Actions or GitLab CI files name a test runner. In detection.code, ci_runs is
-# declared but not run by the pinned CLI (dd4ca25), so the pattern would
-# narrow to nothing even if enabled. As a continuous mechanism it does run,
-# but it reads the CI files as they are now. It cannot see a CI run, the
-# branch or pull request a change took, a direct push, a bypassed check, or
-# the workflow as it was when the change landed, and a disabled step still
-# counts. The definition needs those before it can be enabled.
+# Recommends through Dram's propose block. A model reads the person's
+# history with no tools and proposes setup changes that make this way of
+# working the default (judge.md, kinds.yaml); Dram keeps only items whose
+# cited prompts clear the verify bar. It does not credit the person when
+# they already work this way: Seen, Forming and Established are not
+# reported. See definition.md, Detection.
+# detection, verify, confirm, enabled and version: Generated from authoring/propose/back-it-up-in-ci.yaml by tools/dram_pack_tools/propose.py; edit the spec, then rebuild.
 id: glenngillen/back-it-up-in-ci
-version: 1
+version: 2
 status: preview
 group: checking-the-work
 rung: 7
-enabled: false
+enabled: true
 opportunities: true
 
 detection:
-  code:
-    - block: ci_runs
-      id: tests-in-ci
-      tools: [pytest, tox, nox, jest, vitest, mocha, 'go test', 'cargo test', 'npm test', 'pnpm test', 'yarn test', 'bun test', rspec, 'rake test', phpunit, 'dotnet test', 'mvn test', 'gradle test', 'make test']
-      where: [github_actions, gitlab_ci]
+  model:
+    block: propose
+    prompt: judge.md
+    agents: agents.md
+    input:
+    - current
+    - setup
+    - history
+    window_days: 14
+    max_items: 2
+    kinds: kinds.yaml
+    effects: effects.yaml
+    may_cite:
+    - none
+    - project
+    - shell
+verify:
+  min_occurrences: 3
+  min_sessions: 2
+confirm:
+  after_sessions: 3
+  fixed_when_rate_falls_by_percent: 50
+  reopen_when: rate_not_falling
 
 seen:
   when: >
@@ -32,11 +49,6 @@ seen:
     count.
 
 continuous:
-  mechanisms:
-    - block: ci_runs
-      id: tests-in-ci
-      tools: [pytest, tox, nox, jest, vitest, mocha, 'go test', 'cargo test', 'npm test', 'pnpm test', 'yarn test', 'bun test', rspec, 'rake test', phpunit, 'dotnet test', 'mvn test', 'gradle test', 'make test']
-      where: [github_actions, gitlab_ci]
   held:
     applies_when: >
       The person's agent work reaches the default branch of a repository in

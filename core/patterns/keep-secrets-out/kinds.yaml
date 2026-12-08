@@ -1,0 +1,14 @@
+# What a proposed item may be. Listed in the prompt in this order. Generated from authoring/propose/keep-secrets-out.yaml by tools/dram_pack_tools/propose.py; edit the spec, then rebuild.
+kinds:
+- id: deny-rule
+  tag: config
+  help: deny rules in .claude/settings.json (project) or ~/.claude/settings.json (user) for the secret
+    paths the agent actually read, covering both the Read tool and the shell commands it used
+- id: read-guard-hook
+  tag: config
+  help: a PreToolUse hook on Read and Bash that exits 2 when the call reads one of the secret paths, for
+    routes a deny rule does not reach
+- id: prompt-hook
+  tag: config
+  help: a UserPromptSubmit hook that blocks a prompt containing credential-shaped text and asks the person
+    to point the agent at where the value is configured instead

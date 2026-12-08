@@ -1,0 +1,146 @@
+pattern: harness-carries-it
+goal: >
+  in repositories where checks run on every change, routine work goes to a
+  lighter model and the checks, not the model name, decide whether it is good
+  enough.
+why: >
+  Where gates run on every change, a lighter model's routine work that passes
+  them has met the same bar as the premium model's. Routing routine work through a
+  pinned command or skill lets the harness, not the bigger model, carry
+  the quality.
+look_for:
+  - >
+    Prompts asking for routine work (a rename, docstrings, formatting, a
+    version bump, a simple fix) that ran on a premium model, changed files, and
+    whose answer ran the repository's checks (test, lint or type-check
+    commands) without a tool-error, or ran in a project whose SETUP has a
+    PostToolUse or Stop hook running those checks. Cite those prompts.
+  - >
+    The same pattern recurring across sessions while SETUP has no subagent,
+    command or skill pinned to a lighter model for routine work.
+leave_out:
+  - Routine work in a project with no checks: no check commands in the answers and no check hook in SETUP. Gates come first, through another pattern.
+  - Work a lighter model already tried and that was then redone or finished on the premium model (a model-switch to the premium model after lighter attempts, or tool-errors on the lighter model's check runs); a failed lighter trial is never a reason to propose another.
+  - Prompts whose work is not plainly routine, and people whose usual model is already a lighter one.
+  - Subagents and unattended jobs that SETUP already pins to a model.
+setup: >
+  a subagent, command or skill pinned to a lighter model ("model" in its front
+  matter) for routine work, whose instructions run the repository's checks
+  and stop on failure, alongside check hooks or check commands in an
+  instruction file.
+kinds:
+  - id: gated-command
+    tag: skill
+    help: >
+      a slash command or skill pinned to a lighter model ("model" in its front
+      matter) for routine edits, whose instructions run the repository's
+      existing check commands and report a failure rather than retrying on a
+      bigger model
+  - id: instructions
+    tag: instructions
+    help: >
+      a rule for CLAUDE.md or AGENTS.md that sends named kinds of routine work
+      to that pinned command or skill and relies on the checks to judge it
+may_cite: [model, project, none]
+signal_hint: >
+  "model" with the premium model's id counts routine, checked prompts on that
+  model and falls when they move to the pinned lighter command (a subagent
+  would not move it: the prompt that calls one still runs on the session's
+  model); give
+  "from_model" and "to_model" with the "reprices" effect.
+effects: [reprices]
+rules:
+  - With "reprices", set "from_model" to the premium model the cited prompts ran on and "to_model" to the lighter model the change pins, both as model ids from HISTORY or SETUP.
+  - Name only check commands that HISTORY or SETUP shows the repository already runs; never invent a gate.
+max_items: 2
+cases:
+  - id: pos-1
+    why: routine prompts on the premium model whose answers ran passing tests and lint, across two sessions; a lighter command gated by those checks cites all three with the model signal
+    expect: {kind: gated-command, signal: model}
+    history:
+      - cwd: /home/dana/code/heron-api
+        usage: {model: claude-opus-4-1, input_tokens: 52000}
+        turns:
+          - prompt: Add type hints to the functions in heron/payments/refunds.py.
+            calls: [{edit: heron/payments/refunds.py}, {bash: make lint}, {bash: make test}]
+            reply: Added type hints; lint and tests pass.
+          - prompt: Rename the settings key PAYMENT_TIMEOUT to PAYMENTS_TIMEOUT_SECONDS everywhere.
+            calls: [{edit: heron/settings.py}, {edit: heron/payments/client.py}, {edit: tests/test_client.py}, {bash: make lint}, {bash: make test}]
+            reply: Renamed in three files; lint and tests pass.
+      - day: 4
+        cwd: /home/dana/code/heron-api
+        usage: {model: claude-opus-4-1, input_tokens: 47000}
+        turns:
+          - prompt: Bump the version to 3.2.0 and add the changelog entry for the refunds work.
+            calls: [{edit: pyproject.toml}, {edit: CHANGELOG.md}, {bash: make lint}, {bash: make test}]
+            reply: Bumped to 3.2.0 and added the entry; checks pass.
+          - prompt: Design how partial refunds should interact with the ledger; I'm not sure the current model can represent them.
+            calls: [{read: heron/ledger/entries.py}, {read: heron/payments/refunds.py}]
+            reply: The ledger can represent them if each partial refund is its own entry linked to the original charge.
+    answer:
+      - kind: gated-command
+        title: Let your checks judge routine edits on a lighter model
+        unit: routine, checked prompts on the premium model
+        problem: >
+          You ran type hints, a settings rename and a version bump on your
+          premium model, and each time your lint and tests ran on the change
+          and passed. Those checks are what decide the work is good, whichever
+          model made it.
+        change: |
+          Create .claude/commands/routine.md:
+
+          ---
+          description: Routine edits (renames, type hints, docstrings, version bumps, changelog entries), judged by this repository's checks
+          model: claude-sonnet-4-5
+          ---
+          Make this routine change, keeping it minimal: $ARGUMENTS Then run `make lint` and `make test`. If either fails and one fix does not make it pass, stop and report the failing output; do not widen the change.
+        effect: reprices
+        from_model: claude-opus-4-1
+        to_model: claude-sonnet-4-5
+        citations: ["S1:p1", "S1:p2", "S2:p1"]
+        signal: {type: model, value: claude-opus-4-1}
+  - id: neg-1
+    why: two routine prompts in one session fall under the verify bar of three in two sessions
+    expect: nothing
+    same_history_as: pos-1
+    answer:
+      - kind: gated-command
+        title: Let your checks judge routine edits on a lighter model
+        unit: routine, checked prompts on the premium model
+        problem: You ran checked routine edits on your premium model.
+        change: Create a /routine command pinned to a lighter model that runs make lint and make test.
+        effect: reprices
+        from_model: claude-opus-4-1
+        to_model: claude-sonnet-4-5
+        citations: ["S1:p1", "S1:p2"]
+        signal: {type: model, value: claude-opus-4-1}
+  - id: neg-2
+    why: a fabricated citation (S2:p5) is dropped, leaving two occurrences, under the bar
+    expect: nothing
+    same_history_as: pos-1
+    answer:
+      - kind: gated-command
+        title: Let your checks judge routine edits on a lighter model
+        unit: routine, checked prompts on the premium model
+        problem: You ran checked routine edits on your premium model.
+        change: Create a /routine command pinned to a lighter model that runs make lint and make test.
+        effect: reprices
+        from_model: claude-opus-4-1
+        to_model: claude-sonnet-4-5
+        citations: ["S1:p1", "S2:p1", "S2:p5"]
+        signal: {type: model, value: claude-opus-4-1}
+  - id: neg-3
+    why: the same citations with the model value claude-sonnet-4-5, which served none of the cited prompts, so Dram rejects the item
+    expect: nothing
+    same_history_as: pos-1
+    answer:
+      - kind: gated-command
+        title: Let your checks judge routine edits on a lighter model
+        unit: routine, checked prompts on the premium model
+        problem: You ran checked routine edits on your premium model.
+        change: Create a /routine command pinned to a lighter model that runs make lint and make test.
+        effect: reprices
+        from_model: claude-opus-4-1
+        to_model: claude-sonnet-4-5
+        citations: ["S1:p1", "S1:p2", "S2:p1"]
+        signal: {type: model, value: claude-sonnet-4-5}

@@ -11,7 +11,7 @@ import re
 
 import pytest
 
-from tests.content.paths import PATTERNS, reference_prefix
+from tests.content.paths import PATTERNS
 
 pytestmark = pytest.mark.content
 
@@ -167,7 +167,7 @@ def test_brief_it_recognition_list_does_not_require_corroboration():
 def test_keep_it_lean_seen_on_request_with_edit_pending():
     text = (PATTERNS / "keep-it-lean" / "definition.md").read_text(encoding="utf-8")
     assert "requested and made" not in text
-    judge = (PATTERNS / "keep-it-lean" / "judge.md").read_text(encoding="utf-8")
+    judge = (PATTERNS / "keep-it-lean" / "recognition.md").read_text(encoding="utf-8")
     seen_line = next(l for l in judge.splitlines() if l.startswith("- `seen`"))
     assert "edit citation" not in seen_line
     body = _scenario("keep-it-lean", "pos-6")
@@ -185,7 +185,7 @@ def test_second_opinion_recognition_list_omits_acted_on_findings():
     text = (PATTERNS / "second-opinion" / "definition.md").read_text(encoding="utf-8")
     seen_part = _section(text, "Recognition").split("Per [stage-dependent")[0]
     assert not re.search(r"acted on|result used", seen_part, re.I)
-    judge = (PATTERNS / "second-opinion" / "judge.md").read_text(encoding="utf-8")
+    judge = (PATTERNS / "second-opinion" / "recognition.md").read_text(encoding="utf-8")
     assert re.search(r"ignored.*seen", judge, re.I | re.S)
 
 
@@ -261,7 +261,7 @@ def test_second_opinion_owned_automated_ignored_review_is_seen_not_opportunity()
         if l.strip()
     ]
     assert next(c for c in cases if c["id"] == "pos-8")["expect"] == "seen"
-    judge = (PATTERNS / "second-opinion" / "judge.md").read_text(encoding="utf-8")
+    judge = (PATTERNS / "second-opinion" / "recognition.md").read_text(encoding="utf-8")
     assert re.search(r"opportunity\*\*: an applicable change accepted without independent review", judge)
 
 
@@ -336,12 +336,12 @@ def test_opportunity_branches_cover_mechanism_present_scenarios(pid):
     scenarios, branch = OPPORTUNITY_BRANCHES[pid]
     for sid in scenarios:
         assert "expect: opportunity" in _scenario(pid, sid), f"{pid} {sid} must be an opportunity"
-    for name in ("judge.md", "definition.md"):
+    for name in ("recognition.md", "definition.md"):
         text = _opportunity_text(pid, name)
         assert re.search(branch, text, re.I), f"{pid} {name}: opportunity omits mechanism-present branch"
         assert re.search(r"insufficient", text, re.I), f"{pid} {name}: opportunity must keep insufficient evidence unassessed"
     # The original absent-mechanism branch is preserved alongside.
-    judge = _opportunity_text(pid, "judge.md")
+    judge = _opportunity_text(pid, "recognition.md")
     assert re.search(r"no saved version|without a persisted rule|no guide change", judge, re.I)
 
 
@@ -369,7 +369,7 @@ def test_back_it_up_in_ci_covers_docs_only_ci_and_timing():
 # F3: unavailable follow-up limits later-stage corroboration, not Seen.
 def test_brief_it_unavailable_follow_up_does_not_undo_seen():
     definition = (PATTERNS / "brief-it" / "definition.md").read_text(encoding="utf-8")
-    judge = (PATTERNS / "brief-it" / "judge.md").read_text(encoding="utf-8")
+    judge = (PATTERNS / "brief-it" / "recognition.md").read_text(encoding="utf-8")
     assert not re.search(r"request whose later work is unavailable", definition)
     assert re.search(r"Unavailable later work does not undo Seen", definition)
     assert re.search(r"Unavailable follow-up alone is not insufficient for Seen", judge)
@@ -394,7 +394,7 @@ def test_hand_it_off_guide_states_the_24_hour_window():
 def test_keep_it_lean_guide_states_the_strict_cost_threshold():
     assert "expect: none" in _scenario("keep-it-lean", "neg-7")
     guide = (PATTERNS / "keep-it-lean" / "guide.md").read_text(encoding="utf-8")
-    assert reference_prefix("keep-it-lean") + "parameters.md#instruction_cost_share" in guide
+    assert "../../reference/parameters.md#instruction_cost_share" in guide
     assert re.search(r"more than 12%", guide)
     assert re.search(r"exactly 12% does not", guide, re.I)
     assert "a small share" not in guide
@@ -410,12 +410,12 @@ def test_learn_from_production_owned_trigger_branches_in_judge_and_definition():
     assert "expect: seen" in _scenario("learn-from-production", "pos-3")
     assert "expect: opportunity" in _scenario("learn-from-production", "neg-9")
     judge = _section(
-        (PATTERNS / "learn-from-production" / "judge.md").read_text(encoding="utf-8"),
+        (PATTERNS / "learn-from-production" / "recognition.md").read_text(encoding="utf-8"),
         "Output expectations",
     )
     definition = (PATTERNS / "learn-from-production" / "definition.md").read_text(encoding="utf-8")
     for name, text in (
-        ("judge.md", judge),
+        ("recognition.md", judge),
         ("definition.md / Evidence", _section(definition, "Evidence")),
         ("definition.md / Opportunities", _section(definition, "Opportunities and coaching")),
     ):
@@ -546,7 +546,7 @@ def test_hand_it_off_guide_states_the_long_session_threshold():
     guide = (PATTERNS / "hand-it-off" / "guide.md").read_text(encoding="utf-8")
     step = guide.split("## 1.", 1)[1].split("## 2.", 1)[0]
     assert "very full context" not in guide
-    assert reference_prefix("hand-it-off") + "parameters.md#long_session" in step
+    assert "../../reference/parameters.md#long_session" in step
     assert re.search(r"more than 150,000", step)
     assert re.search(r"compact", step)
     assert re.search(r"unknown", step, re.I) and re.search(r"cannot (establish|show)", step)
@@ -635,7 +635,7 @@ def test_sandbox_guide_makes_no_universal_containment_promise():
 
 
 def test_two_at_once_requires_the_long_turn_for_recognition_and_guide():
-    judge = _read("two-at-once", "judge.md")
+    judge = _read("two-at-once", "recognition.md")
     decide = _section(judge, "Decide")
     assert re.search(r"at least 5 minutes", decide.split("Recognize **seen**", 1)[0])
     assert "1–6" in decide
@@ -691,9 +691,8 @@ def test_mind_the_cache_separates_required_inputs_from_pricing():
     applicable = _section(text, "Applicable work")
     assert not re.search(r"\*\*Unknown\*\* cache lifetime", applicable)
     assert re.search(r"no (cache-)?lifetime fact.*default", applicable, re.S)
-    verify = _section(text, "Verify before enabling")
-    assert "Unknown cache lifetime, context size, usage or pricing produces no recognition" not in verify
-    assert re.search(r"[Uu]nknown usage or pricing (suppresses|produces) (only )?(the )?cost", verify)
+    assert "Unknown cache lifetime, context size, usage or pricing produces no recognition" not in text
+    assert re.search(r"[Uu]nknown usage or pricing (drops|producing|suppresses|produces) (only )?(the |no )?cost", text)
 
 
 def test_right_cadence_opportunity_copy_does_not_claim_every_model():
@@ -753,7 +752,7 @@ def test_mind_the_cache_guide_uses_the_applicable_cache_lifetime():
 # prompt precede the overlap (pos-1) while requiring edits in both during it.
 def test_two_at_once_initiating_prompt_may_precede_overlap():
     assert "expect: seen" in _scenario("two-at-once", "pos-1")
-    for name in ("definition.md", "judge.md", "pattern.yaml"):
+    for name in ("definition.md", "recognition.md", "pattern.yaml"):
         flat = " ".join(_read("two-at-once", name).split())
         assert re.search(r"may (come before|precede) the overlap", flat), f"{name}: first prompt must be allowed before the overlap"
         assert not re.search(r"prompt starting work during the overlap", flat), f"{name}: still requires both prompts inside the overlap"
@@ -800,7 +799,7 @@ BRANCH_CITATIONS = {
 
 @pytest.mark.parametrize("pid", sorted(BRANCH_CITATIONS))
 def test_judge_citations_are_branch_specific(pid):
-    citations = " ".join(_section(_read(pid, "judge.md"), "Citations").split())
+    citations = " ".join(_section(_read(pid, "recognition.md"), "Citations").split())
     assert re.search(r"For an \*\*opportunity\*\*", citations), f"{pid}: no opportunity citation branch"
     for pattern in BRANCH_CITATIONS[pid]:
         assert re.search(pattern, citations), f"{pid}: missing {pattern!r}"
@@ -812,7 +811,7 @@ def test_judge_citations_are_branch_specific(pid):
 # Review F1 (size-it): citations are branch-specific; an opportunity has no
 # breakdown to quote, so it cites the prompt that started the unsized work.
 def test_size_it_judge_citations_are_branch_specific():
-    citations = " ".join(_section(_read("size-it", "judge.md"), "Citations").split())
+    citations = " ".join(_section(_read("size-it", "recognition.md"), "Citations").split())
     assert not re.search(r"Every finding cites .{0,80}breakdown request", citations)
     assert re.search(r"For \*\*seen\*\*.{0,250}breakdown.{0,200}first (sub-?task|completed task)", citations)
     assert re.search(r"For an \*\*opportunity\*\*.{0,250}started the unsized work", citations)

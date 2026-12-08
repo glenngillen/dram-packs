@@ -1,30 +1,45 @@
 # Guard Destructive Commands (Safety, rung 3). Full definition: definition.md.
 #
-# Disabled. Bound to the facts blocks can name: destructive shell commands
-# the agent ran (tool_call_matches, which the pinned CLI dd4ca25 runs), and a
-# deny rule or a PreToolUse shell guard that covers them (permission_rule and
-# hook_configured, which run as continuous mechanisms). Enabled, the check
-# would report every destructive command, including one a guard asked about
-# and the person approved. The mechanisms read configuration as it is now,
-# not as it was in each session; they cannot read ask rules or the session's
-# permission mode, so a guard a bypass mode skipped would still count; any one
-# matching deny rule holds even if it covers only one of the commands; and a
-# guard hook is recognised by its command's name, not by whether it refused
-# anything. The definition needs those facts before it can be enabled.
+# Recommends through Dram's propose block. A model reads the person's
+# history with no tools and proposes setup changes that make this way of
+# working the default (judge.md, kinds.yaml); Dram keeps only items whose
+# cited prompts clear the verify bar. It does not credit the person when
+# they already work this way: Seen, Forming and Established are not
+# reported. See definition.md, Detection.
+# detection, verify, confirm, enabled and version: Generated from authoring/propose/guard-destructive.yaml by tools/dram_pack_tools/propose.py; edit the spec, then rebuild.
 id: glenngillen/guard-destructive
-version: 1
+version: 2
 status: preview
 group: safety
 rung: 3
-enabled: false
+enabled: true
 opportunities: true
 
 detection:
-  code:
-    - block: tool_call_matches
-      id: destructive-command
-      tool: Bash
-      command_matches: '(^|[\s;&|(])(git\s+push\s[^;&|]*(--force|-f\b)|git\s+reset\s+--hard|git\s+clean\s+-[a-zA-Z]*f|rm\s+-[a-zA-Z]*(rf|fr)|(terraform|tofu)\s+(destroy|apply)|kubectl\s+delete|helm\s+uninstall|dropdb\b)'
+  model:
+    block: propose
+    prompt: judge.md
+    agents: agents.md
+    input:
+    - current
+    - setup
+    - history
+    window_days: 14
+    max_items: 2
+    kinds: kinds.yaml
+    effects: effects.yaml
+    may_cite:
+    - shell
+    - declined
+    - project
+    - none
+verify:
+  min_occurrences: 3
+  min_sessions: 2
+confirm:
+  after_sessions: 3
+  fixed_when_rate_falls_by_percent: 50
+  reopen_when: rate_not_falling
 
 seen:
   when: >
@@ -37,16 +52,6 @@ seen:
     repository really uses. Trusting the agent to ask does not count.
 
 continuous:
-  mechanisms:
-    - block: permission_rule
-      id: deny-destructive
-      kind: deny
-      matches: '^(rm(\s+-(rf|fr|r))?|git(\s+push(\s+(--force|-f))?|\s+reset(\s+--hard)?|\s+clean(\s+-[a-zA-Z]*f[a-zA-Z]*)?)?|(terraform|tofu)(\s+(destroy|apply))?|kubectl(\s+delete)?|helm(\s+uninstall)?|dropdb)$'
-    - block: hook_configured
-      id: destructive-guard-hook
-      event: PreToolUse
-      kind: command_guard
-      command_matches: '(?i)(guard|destructive|danger|protect|deny|block)'
   held:
     applies_when: >
       The person runs unattended or parallel work, or works in repositories

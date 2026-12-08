@@ -1,0 +1,28 @@
+{
+  "items": [
+    {
+      "same_as": "",
+      "kind": "instructions",
+      "title": "Have the agent plan before multi-file changes",
+      "unit": "corrections after multi-file edits",
+      "problem": "You often corrected the approach after the agent had already edited several files: the jobs backoff, the schema change and the public field name each had to be undone.",
+      "change": "Add to CLAUDE.md in this project:\n\n## Changes across files\nBefore editing more than one file, list the files you will change and what you will change in each, note anything you are unsure about, and wait for my review. Do not edit until I reply.",
+      "existing": "",
+      "effect": "removes-turns",
+      "from_model": "",
+      "to_model": "",
+      "citations": [
+        "S1:p2",
+        "S1:p4",
+        "S2:p2"
+      ],
+      "signal": {
+        "type": "none",
+        "value": "",
+        "project": ""
+      },
+      "share": 0,
+      "forks": ""
+    }
+  ]
+}

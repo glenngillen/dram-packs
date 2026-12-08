@@ -1,0 +1,129 @@
+pattern: test-behaviour
+goal: >
+  on a change to an API, output or user flow that callers or users rely on,
+  the checks cover what the change does from the caller's side, not just its
+  code.
+why: >
+  Tests the agent writes after the code tend to check what the code does, not
+  what callers need, so a change can pass all of them and still break someone
+  downstream. A check written from the caller's side, or a recorded output the
+  person has read, catches that before the change ships.
+look_for:
+  - >
+    A prompt reporting that a change the agent made broke a caller or user
+    after its tests passed: a client, consumer, export reader, email or CLI
+    user that stopped working, in the person's own words ("the mobile app
+    can't parse the response", "the finance import rejects the new CSV").
+    Cite those reporting prompts.
+  - >
+    A prompt where the person had to ask again for a check from the caller's
+    side because the agent's tests only checked the code it had just written
+    ("these tests just mirror the implementation, test what the client
+    sends and gets back"). Cite those prompts.
+  - >
+    The same kind of report or request coming back across sessions, which a
+    standing rule or command for caller-side checks would have prevented.
+leave_out:
+  - Pure refactors, documentation, and internal scripts or tooling nobody else calls.
+  - Failures of the agent's own test run inside a turn (a red test fixed in place), which are not a caller breaking.
+  - Breakages reported where the reply or calls show a caller-side check (contract, end-to-end or recorded-output test) already existed and ran, and the cause was elsewhere (data, configuration, deployment).
+  - Requests for snapshot or fixture updates the person makes on purpose.
+setup: >
+  an instruction-file rule that has the agent write or update a check from
+  the caller's side (what callers send, get back and rely on) before or with
+  any change to an API, output or user flow, and run it; a command or skill
+  that writes such a check; or a hook that runs contract or end-to-end tests
+  when those files change.
+kinds:
+  - id: instructions
+    tag: instructions
+    help: >
+      a rule for CLAUDE.md or AGENTS.md, user-level or for one project, that
+      on any change to an API, export, emitted message or user flow has the
+      agent list the callers and what they rely on, write or update one check
+      from their side, show it, and run it
+  - id: contract-command
+    tag: skill
+    help: >
+      a slash command or skill that, for the change in hand, writes a contract,
+      end-to-end or recorded-output check from the caller's side, shows the
+      recorded output for review rather than regenerating it, and runs it
+  - id: hook
+    tag: config
+    help: >
+      a PostToolUse or Stop hook that runs the project's existing contract or
+      end-to-end tests when files under the API, export or flow paths change,
+      and feeds failures back to the agent
+may_cite: [none, project]
+signal_hint: >
+  A caller breaking after tests passed has no structural test, so "none" is
+  expected; "project" fits when the reports are all in one project.
+effects: [removes-turns, reduces-work]
+max_items: 2
+cases:
+  - id: pos-1
+    why: three reports of a caller breaking after the agent's tests passed, across two sessions; the item cites all three
+    expect: {kind: instructions, signal: none}
+    history:
+      - cwd: /home/dana/code/ledgerline-api
+        turns:
+          - prompt: Add a currency field to the invoice export and update the tests.
+            calls: [{edit: src/export/invoices.ts}, {edit: test/export/invoices.test.ts}, {bash: "npm test"}]
+            reply: Added the currency column and updated the unit tests; all tests pass.
+          - prompt: The finance team's import now rejects the export. You renamed amount to amount_minor and the tests never checked the column names they read.
+            calls: [{edit: src/export/invoices.ts}, {bash: "npm test"}]
+            reply: Restored the amount column name and kept currency as an extra column.
+          - prompt: Make the refund endpoint return the refund id.
+            calls: [{edit: src/api/refunds.ts}, {edit: test/api/refunds.test.ts}, {bash: "npm test"}]
+            reply: The endpoint now returns refund_id; tests updated and passing.
+          - prompt: The mobile app crashes on refunds now. It expects the response wrapped in data like every other endpoint, and your test just checked whatever the handler returned.
+            calls: [{edit: src/api/refunds.ts}, {edit: test/api/refunds.test.ts}]
+            reply: Wrapped the response in data and updated the test.
+      - cwd: /home/dana/code/ledgerline-api
+        day: 3
+        turns:
+          - prompt: Change the overdue reminder email to include the due date.
+            calls: [{edit: src/mail/overdue.ts}, {edit: test/mail/overdue.test.ts}, {bash: "npm test"}]
+            reply: Added the due date to the template; tests pass.
+          - prompt: Support says customers got reminders with an empty subject line. The test only checked the template function, not the email that actually goes out.
+            calls: [{edit: src/mail/overdue.ts}, {bash: "npm test"}]
+            reply: Fixed the subject interpolation.
+    answer:
+      - kind: instructions
+        title: Have the agent check changes from the caller's side
+        unit: callers broken after tests passed
+        problem: >
+          Your changes to the invoice export, the refund endpoint and the
+          reminder email each passed the agent's tests and then broke the
+          people relying on them, because the tests only checked the code the
+          agent had just written.
+        change: |
+          Add to CLAUDE.md in this project:
+
+          ## Changes callers rely on
+          Before changing an API response, an export, an email or another output someone relies on, list who relies on it and what they read from it. Write or update one test from their side that asserts those fields, names and shapes, show it to me, then run it. Never regenerate a recorded output without showing me the diff.
+        effect: removes-turns
+        citations: ["S1:p2", "S1:p4", "S2:p2"]
+        signal: none
+  - id: neg-1
+    why: two reports in one session fall under the verify bar of three in two sessions
+    expect: nothing
+    same_history_as: pos-1
+    answer:
+      - kind: instructions
+        title: Have the agent check changes from the caller's side
+        unit: callers broken after tests passed
+        problem: Your changes broke callers after the agent's tests passed.
+        change: Add a caller-side testing rule to CLAUDE.md.
+        citations: ["S1:p2", "S1:p4"]
+  - id: neg-2
+    why: a fabricated citation (S4:p2) is dropped, leaving two occurrences, under the bar
+    expect: nothing
+    same_history_as: pos-1
+    answer:
+      - kind: instructions
+        title: Have the agent check changes from the caller's side
+        unit: callers broken after tests passed
+        problem: Your changes broke callers after the agent's tests passed.
+        change: Add a caller-side testing rule to CLAUDE.md.
+        citations: ["S1:p2", "S2:p2", "S4:p2"]

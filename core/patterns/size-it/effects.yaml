@@ -1,0 +1,7 @@
+# How code works out what an item saves; each names a savings block in the CLI. Generated from authoring/propose/size-it.yaml by tools/dram_pack_tools/propose.py; edit the spec, then rebuild.
+effects:
+- id: removes-turns
+  block: saved_turns
+- id: shrinks-context
+  block: trimmed_context
+  signal: context

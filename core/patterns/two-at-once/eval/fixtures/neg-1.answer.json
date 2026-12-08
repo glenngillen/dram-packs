@@ -1,0 +1,27 @@
+{
+  "items": [
+    {
+      "same_as": "",
+      "kind": "side-task-script",
+      "title": "Start side tasks in their own worktree",
+      "unit": "long agent turns with nothing else running",
+      "problem": "You waited through long turns with no other work running.",
+      "change": "Create bin/side-task to open a worktree and a second session.",
+      "existing": "",
+      "effect": "reduces-work",
+      "from_model": "",
+      "to_model": "",
+      "citations": [
+        "S1:p1",
+        "S1:p2"
+      ],
+      "signal": {
+        "type": "none",
+        "value": "",
+        "project": ""
+      },
+      "share": 0,
+      "forks": ""
+    }
+  ]
+}

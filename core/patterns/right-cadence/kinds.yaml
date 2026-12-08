@@ -1,0 +1,11 @@
+# What a proposed item may be. Listed in the prompt in this order. Generated from authoring/propose/right-cadence.yaml by tools/dram_pack_tools/propose.py; edit the spec, then rebuild.
+kinds:
+- id: instructions
+  tag: instructions
+  help: 'a rule for CLAUDE.md or AGENTS.md: after each edit run only the tests for the files changed,
+    and run the full check command once before saying the work is done; the final full run is never skipped'
+- id: hook-cadence
+  tag: config
+  help: a change to a PostToolUse hook that runs the full suite on every edit, so it runs only the targeted
+    check, while a Stop hook keeps running the full suite before the turn ends; offered only where SETUP
+    already has that Stop hook or the change adds it

@@ -1,0 +1,68 @@
+# Size It (Delegation, rung 1). Full definition: definition.md.
+#
+# Recommends through Dram's propose block. A model reads the person's
+# history with no tools and proposes setup changes that make this way of
+# working the default (judge.md, kinds.yaml); Dram keeps only items whose
+# cited prompts clear the verify bar. It does not credit the person when
+# they already work this way: Seen, Forming and Established are not
+# reported. See definition.md, Detection.
+# detection, verify, confirm, enabled and version: Generated from authoring/propose/size-it.yaml by tools/dram_pack_tools/propose.py; edit the spec, then rebuild.
+id: glenngillen/size-it
+version: 2
+status: preview
+group: delegation
+rung: 1
+enabled: true
+opportunities: true
+
+detection:
+  model:
+    block: propose
+    prompt: judge.md
+    agents: agents.md
+    input:
+    - current
+    - setup
+    - history
+    window_days: 14
+    max_items: 2
+    kinds: kinds.yaml
+    effects: effects.yaml
+    may_cite:
+    - none
+    - compaction
+    - context:
+        default_tokens: 150000
+    - project
+verify:
+  min_occurrences: 3
+  min_sessions: 2
+confirm:
+  after_sessions: 3
+  fixed_when_rate_falls_by_percent: 50
+  reopen_when: rate_not_falling
+
+seen:
+  when: >
+    Facing large work, the person asked for it to be broken into smaller
+    tasks (or wrote the breakdown themselves) and used that breakdown: work
+    began on one sub-task on its own and that first sub-task was finished.
+    A request that was simply small to begin with is not sizing.
+
+continuous:
+  held:
+    applies_when: >
+      The person starts substantial work in the window.
+    holds_when: >
+      A planning command or sub-task template the person or their team owns
+      was used to begin substantial work in the window, and the work then
+      proceeded one sub-task at a time to completion.
+    not_holding_when: >
+      The planning command or template was in place and used, but the work
+      was still done all together anyway, or its sub-tasks were abandoned.
+
+automate: >
+  Save the way you break work down as a command or template you own, so
+  substantial work starts from a plan of session-sized tasks every time.
+  This is a later step, offered once several patterns already happen on
+  their own; it does not replace finishing each piece.

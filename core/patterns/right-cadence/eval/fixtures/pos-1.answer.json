@@ -1,0 +1,28 @@
+{
+  "items": [
+    {
+      "same_as": "",
+      "kind": "instructions",
+      "title": "Run targeted tests per edit and the full suite once at the end",
+      "unit": "premium answers that ran the full suite after each edit",
+      "problem": "On your premium model, the agent ran the whole test suite after each edit in the cart selector, order history and date formatting work, and every run passed.",
+      "change": "Add to CLAUDE.md in this project:\n\n## Checks\nAfter each edit, run only the tests for the files you changed (`npx vitest related <files> --run`). Before you say the work is done, run `npm test` once in full and fix anything it finds. Never skip the final full run.",
+      "existing": "",
+      "effect": "reduces-work",
+      "from_model": "",
+      "to_model": "",
+      "citations": [
+        "S1:p1",
+        "S1:p2",
+        "S2:p1"
+      ],
+      "signal": {
+        "type": "none",
+        "value": "",
+        "project": ""
+      },
+      "share": 0,
+      "forks": ""
+    }
+  ]
+}

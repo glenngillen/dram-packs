@@ -1,0 +1,15 @@
+# What a proposed item may be. Listed in the prompt in this order. Generated from authoring/propose/write-it-down.yaml by tools/dram_pack_tools/propose.py; edit the spec, then rebuild.
+kinds:
+- id: instructions
+  tag: instructions
+  help: a rule added to the project's or the user-level CLAUDE.md or AGENTS.md stating the convention
+    the person kept correcting, quoted exactly, with the file path
+- id: enforcing-hook
+  tag: config
+  help: a hook in the agent's settings that blocks the breach (for example a PreToolUse hook that refuses
+    a forbidden command and says what to use instead), for a convention SETUP already states and the agent
+    still breaks
+- id: remember-command
+  tag: skill
+  help: a slash command or skill that writes a convention the person states into the project's instruction
+    file, for someone whose "remember this" requests changed no file

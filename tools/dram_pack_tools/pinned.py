@@ -14,7 +14,7 @@ from typing import Any
 
 from .diagnostics import Diagnostic, PackContentError
 
-PINNED_REVISION = "dd4ca256e16bb9a9ef83e7debe1aa0a7744ba92f"
+PINNED_REVISION = "80ec856498367fe1b3fe450c79e57031e50f4643"
 DEFAULT_CHECKOUT = Path("/Volumes/Development/infracost/dram")
 CHECKOUT_ENV = "DRAM_CLI_CHECKOUT"
 SCHEMA_PATH = "internal/pack/schema.json"

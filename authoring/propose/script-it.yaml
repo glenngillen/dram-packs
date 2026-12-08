@@ -1,0 +1,130 @@
+pattern: script-it
+goal: >
+  for mechanical changes across many files, the agent uses or builds a
+  deterministic tool (a codemod, a scaffolding script, a language server's
+  rename, a formatter) instead of editing each file by hand.
+why: >
+  An agent editing many files one by one is slow and can drift between files.
+  A script makes the same change everywhere, is easy to review once, and can be
+  run again the next time the same kind of change comes up.
+look_for:
+  - >
+    A request for a mechanical change across many files (a rename, an API
+    migration, an import rewrite, the same boilerplate added in several
+    places) whose answer was a long run of Edit calls, one file at a time,
+    with no script, codemod or rename tool run. Cite the requesting prompts.
+  - >
+    The same kind of mechanical change coming back across sessions, or the
+    same scaffolding steps (the same shell commands to name, copy and register
+    a new file) repeated each time a new one is added, which a saved script
+    would make one step.
+leave_out:
+  - Changes where each file needed different judgement (a refactor whose edits differ in substance), however many files they touched.
+  - Changes to a few files, where a script would cost more than it saves.
+  - Answers that already ran a script, codemod, formatter or rename tool to make the change (shown as a shell command or tool call doing the edit).
+  - Edits made by subagents or unattended jobs.
+setup: >
+  an instruction-file rule that has the agent write and run a codemod or script
+  for mechanical changes across many files, saved scripts in the repository for
+  recurring changes (a scaffold or rename script), or a configured language
+  server or code-intelligence tool the agent uses for renames.
+kinds:
+  - id: instructions
+    tag: instructions
+    help: >
+      a rule for CLAUDE.md or AGENTS.md, user-level or for one project, that for
+      a mechanical change across many files has the agent write a codemod or
+      script, show it for review, and run it, rather than editing each file
+  - id: saved-script
+    tag: script
+    help: >
+      a script saved in the repository, given in full with its path, for a kind
+      of mechanical change the history shows coming back (a scaffold for a new
+      endpoint or migration, a symbol rename), plus the instruction line that
+      tells the agent to use it
+  - id: code-tool
+    tag: config
+    help: >
+      the exact configuration of a language server or code-intelligence tool
+      (an MCP server or plugin) the agent can use for renames and moves across
+      files, for a language the history shows renamed by hand
+may_cite: [none, project, redo, shell]
+signal_hint: >
+  File-by-file editing has no structural test, so "none" is expected. When the
+  same scaffolding commands are run again each time (the same shell command
+  within a few prompts, or in every scaffold), "redo" or "shell" with that
+  command counts it and should fall once a script does the steps.
+effects: [reduces-work, removes-turns]
+max_items: 2
+cases:
+  - id: pos-1
+    why: three mechanical changes made by editing file after file, across two sessions; the item cites the three requests
+    expect: {kind: instructions, signal: none}
+    history:
+      - cwd: /home/dana/code/harbor-ui
+        turns:
+          - prompt: Rename fetchUser to getUser everywhere in src.
+            calls: [{edit: src/api/users.ts}, {edit: src/pages/Profile.tsx}, {edit: src/pages/Settings.tsx}, {edit: src/hooks/useUser.ts}, {edit: src/components/Avatar.tsx}, {edit: src/components/Header.tsx}, {edit: src/pages/Admin.tsx}, {edit: src/api/users.test.ts}, {edit: src/hooks/useUser.test.ts}]
+            reply: Renamed fetchUser to getUser in nine files.
+          - prompt: Switch all lodash imports to lodash-es named imports.
+            calls: [{edit: src/utils/format.ts}, {edit: src/utils/dates.ts}, {edit: src/pages/Reports.tsx}, {edit: src/components/Table.tsx}, {edit: src/components/Filters.tsx}, {edit: src/hooks/useDebounce.ts}, {edit: src/pages/Admin.tsx}, {edit: src/utils/sort.ts}]
+            reply: Updated the lodash imports in eight files.
+      - day: 3
+        cwd: /home/dana/code/harbor-ui
+        turns:
+          - prompt: Replace every logger.warn(message) call with log.warn({ msg }) from the new logging module.
+            calls: [{edit: src/api/client.ts}, {edit: src/api/users.ts}, {edit: src/api/billing.ts}, {edit: src/pages/Checkout.tsx}, {edit: src/pages/Reports.tsx}, {edit: src/hooks/useSession.ts}, {edit: src/components/ErrorBoundary.tsx}, {edit: src/utils/retry.ts}, {edit: src/utils/storage.ts}, {edit: src/pages/Admin.tsx}]
+            reply: Replaced the warn calls in ten files.
+    answer:
+      - kind: instructions
+        title: Have the agent script mechanical changes across files
+        unit: mechanical changes made by editing each file by hand
+        problem: >
+          The fetchUser rename, the lodash-es imports and the logger change
+          were each made by editing file after file, when one script would have
+          made the same change everywhere and could be reviewed once.
+        change: |
+          Add to CLAUDE.md in harbor-ui:
+
+          ## Mechanical changes
+          For a rename, import rewrite or API migration that touches more than a handful of files, write a codemod (ts-morph or jscodeshift, under scripts/codemods/), show it to me, then run it over src and run the type check. Do not edit the files one by one.
+        effect: reduces-work
+        share: 40
+        citations: ["S1:p1", "S1:p2", "S2:p1"]
+        signal: none
+  - id: neg-1
+    why: two changes in one session fall under the verify bar of three in two sessions
+    expect: nothing
+    same_history_as: pos-1
+    answer:
+      - kind: instructions
+        title: Have the agent script mechanical changes across files
+        unit: mechanical changes made by editing each file by hand
+        problem: Mechanical changes were made file by file.
+        change: Add a codemod rule to CLAUDE.md.
+        effect: reduces-work
+        citations: ["S1:p1", "S1:p2"]
+  - id: neg-2
+    why: a fabricated citation (S2:p4) is dropped, leaving two occurrences, under the bar
+    expect: nothing
+    same_history_as: pos-1
+    answer:
+      - kind: instructions
+        title: Have the agent script mechanical changes across files
+        unit: mechanical changes made by editing each file by hand
+        problem: Mechanical changes were made file by file.
+        change: Add a codemod rule to CLAUDE.md.
+        effect: reduces-work
+        citations: ["S1:p1", "S2:p1", "S2:p4"]
+  - id: neg-3
+    why: an item that grades the person is rejected and not shown, whatever its evidence
+    expect: nothing
+    same_history_as: pos-1
+    answer:
+      - kind: instructions
+        title: Your scripting score is low
+        unit: mechanical changes made by editing each file by hand
+        problem: Mechanical changes were made file by file.
+        change: Add a codemod rule to CLAUDE.md.
+        effect: reduces-work
+        citations: ["S1:p1", "S1:p2", "S2:p1"]

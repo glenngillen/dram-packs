@@ -1,0 +1,28 @@
+{
+  "items": [
+    {
+      "same_as": "",
+      "kind": "feedback-hook",
+      "title": "Send lint failures back to the agent with the rule named",
+      "unit": "prompts that reran the same failing lint check",
+      "problem": "Lint failed without naming the rule, so you named it yourself.",
+      "change": "Add a PostToolUse hook that returns eslint output to the agent.",
+      "existing": "",
+      "effect": "removes-turns",
+      "from_model": "",
+      "to_model": "",
+      "citations": [
+        "S1:p2",
+        "S2:p2",
+        "S6:p2"
+      ],
+      "signal": {
+        "type": "redo",
+        "value": "npm run lint",
+        "project": ""
+      },
+      "share": 0,
+      "forks": ""
+    }
+  ]
+}

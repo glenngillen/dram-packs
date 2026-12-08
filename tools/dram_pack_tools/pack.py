@@ -32,7 +32,7 @@ PATTERN_DEFS = {"pattern": "patternFile", "text": "textFile", "kinds": "kindsFil
 INDEX_NAME = "dram.yaml"
 INDEX_VERSION = 1
 
-# Pinned at dd4ca25: internal/blocks/checks/checks.go ``Implemented`` and
+# Pinned at 80ec856 (unchanged since dd4ca25): internal/blocks/checks/checks.go ``Implemented`` and
 # ``GateImplemented``, and mechanism.go ``MechanismImplemented``. Every other
 # registry block validates but does not run in that slot.
 IMPLEMENTED_CHECKS = frozenset({"tool_call_matches", "tool_call_sequence"})
@@ -43,6 +43,11 @@ IMPLEMENTED_MECHANISMS = frozenset({"permission_rule", "hook_configured", "ci_ru
 # say. fix_prompt is written for an agent and is exempt.
 GRADE_WORDS = re.compile(r"(?i)\b(grade|score|rank)\b|%")
 GRADED_SLOTS = ("summary", "next_step", "advice", "interrupt")
+
+# internal/pack/pack.go ``placeholders``: what a judge prompt must carry, or
+# the pack is refused. {{agents}} is required too when the block names an
+# agents file.
+JUDGE_PLACEHOLDERS = ("{{inputs}}", "{{effects}}", "{{kinds}}", "{{signals}}", "{{max}}", "{{min_occurrences}}", "{{min_sessions}}")
 
 # docs/pack-schema.md, text.yaml: the placeholders code fills, per field.
 # Every other text field takes none.
@@ -308,6 +313,7 @@ def validate_pack(pack_dir: Path, pinned: Pinned) -> list[Diagnostic]:
             ref = model.get(key)
             if isinstance(ref, str) and f"{name}/{ref}" not in a.prose:
                 out.append(Diagnostic(src, "ref-prose", f"detection.model.{key} names {ref}, which is not in the pattern"))
+        out += _check_model(model, name, one, a.prose, src, pdir)
         out += _check_blocks(pinned, pattern, src)
         # set.go ``checkExecutable``: a pattern with neither detection.code nor
         # detection.model is refused, enabled or not.
@@ -323,6 +329,33 @@ def validate_pack(pack_dir: Path, pinned: Pinned) -> list[Diagnostic]:
     announcement = _dict(a.data["pack"]).get("announcement")
     if announcement and announcement not in a.prose:
         out.append(Diagnostic(str(pack_dir / "pack.yaml"), "ref-prose", f"announcement names {announcement}, which is not in the pack"))
+    return out
+
+
+def _check_model(model: dict[str, Any], name: str, one: dict[str, Any], prose: dict[str, str], src: str, pdir: Path) -> list[Diagnostic]:
+    """internal/pack/pack.go: the judge prompt's placeholders, the kinds and
+    effects files it names, and writes.yaml drawing only from lists the
+    pattern has."""
+    if not model:
+        return []
+    out: list[Diagnostic] = []
+    body = prose.get(f"{name}/{model.get('prompt')}", "")
+    if isinstance(model.get("prompt"), str):
+        for ph in JUDGE_PLACEHOLDERS:
+            if ph not in body:
+                out.append(Diagnostic(src, "judge-placeholder", f"detection.model.prompt {model['prompt']} leaves out {ph}, which the CLI fills in"))
+        if isinstance(model.get("agents"), str) and "{{agents}}" not in body:
+            out.append(Diagnostic(src, "judge-placeholder", f"detection.model names agents {model['agents']}, but the prompt has no {{{{agents}}}} to put it in"))
+    for key in ("kinds", "effects"):
+        ref = model.get(key)
+        if isinstance(ref, str) and (ref != f"{key}.yaml" or key not in one):
+            out.append(Diagnostic(src, "ref-model-file", f"detection.model.{key} names {ref}, which is not a file in the pattern"))
+    fields = _dict(_dict(_dict(one.get("writes")).get("items")).get("fields"))
+    for field, f in fields.items():
+        source = _dict(f).get("one_of")
+        if not source or (source == "may_cite" and model.get("may_cite") is not None) or (source != "may_cite" and source in one):
+            continue
+        out.append(Diagnostic(str(pdir / "writes.yaml"), "writes-source", f"{field} draws from {source}, which this pattern does not have"))
     return out
 
 

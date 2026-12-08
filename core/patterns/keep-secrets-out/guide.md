@@ -2,7 +2,7 @@
 
 Keep the files that hold your secrets out of your agent's reach, using a rule rather than its good behaviour, and keep credentials out of what you type.
 
-> **Detection is not available yet.** Dram cannot recognize this pattern in your sessions today, so finishing this guide will not show a recognition. The guide is still worth doing: a rule stops a read that a careful-sounding agent might still make.
+> **Dram suggests, it does not recognize.** Dram may suggest a setup change for this pattern from your recent sessions, but it cannot yet see when you work this way, so finishing this guide will not show a recognition. The guide is still worth doing: a rule stops a read that a careful-sounding agent might still make.
 
 **Throughout this guide, nobody opens a secret file.** You and your agent work with file names and locations only, never contents.
 
@@ -33,7 +33,7 @@ Review the proposal before it is saved. Keep the values where they are; the rule
 
 Do your next real task in that repository.
 
-**Done:** a session in that repository ran with your rule in effect, covering where its secrets really live. That is what this pattern recognizes once detection is available.
+**Done:** a session in that repository ran with your rule in effect, covering where its secrets really live. That is what this pattern recognizes once recognition is available.
 
 **Not done yet:** if you discussed rules but saved none, or the rule covers `.env` while the secrets sit somewhere else, or you have not had a session in that repository since, the pattern has not happened yet. That is fine. Nothing is recorded against you; finish the rule and use the repository on real work.
 

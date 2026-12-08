@@ -1,0 +1,11 @@
+# What a proposed item may be. Listed in the prompt in this order. Generated from authoring/propose/steer.yaml by tools/dram_pack_tools/propose.py; edit the spec, then rebuild.
+kinds:
+- id: instructions
+  tag: instructions
+  help: 'a rule for CLAUDE.md or AGENTS.md, user-level or for one project: after a failed attempt, or
+    when told "no", "try again" or "still failing" with no reason, do not retry the same approach; say
+    what you think went wrong, propose a different approach, and wait for my reason'
+- id: redirect-command
+  tag: skill
+  help: a slash command or skill the person runs to stop the agent, which has it state its current approach
+    and best guess at what is wrong, then asks the person what is actually wrong before it changes course

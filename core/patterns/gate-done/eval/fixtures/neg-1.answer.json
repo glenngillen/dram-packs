@@ -1,0 +1,27 @@
+{
+  "items": [
+    {
+      "same_as": "",
+      "kind": "stop-hook",
+      "title": "Run make test before the agent can finish",
+      "unit": "prompts where make test failed after the agent said done",
+      "problem": "make test failed after the agent said the work was done.",
+      "change": "Add a Stop hook that runs make test.",
+      "existing": "",
+      "effect": "removes-turns",
+      "from_model": "",
+      "to_model": "",
+      "citations": [
+        "S1:p2",
+        "S1:p4"
+      ],
+      "signal": {
+        "type": "tool-error",
+        "value": "make test",
+        "project": ""
+      },
+      "share": 0,
+      "forks": ""
+    }
+  ]
+}

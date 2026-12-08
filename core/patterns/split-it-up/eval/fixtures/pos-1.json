@@ -1,0 +1,434 @@
+{
+  "activity": {
+    "window": {
+      "start": "2026-11-06T00:00:00Z",
+      "end": "2026-11-20T00:00:00Z"
+    },
+    "sessions": [
+      {
+        "meta": {
+          "session_id": "s1",
+          "source": "claude",
+          "cwd": "/home/dana/code/quayside-search",
+          "root": "/home/dana/.claude",
+          "git_branches": [
+            "main"
+          ]
+        },
+        "title": "Session 1",
+        "tokens": {},
+        "work_records": [
+          {
+            "id": "s1-w",
+            "intent": "",
+            "tokens": null,
+            "evidence_ids": [
+              "s1-p1",
+              "s1-p1-c1",
+              "s1-p1-c2",
+              "s1-p1-c3",
+              "s1-p1-a",
+              "s1-p2",
+              "s1-p2-c1",
+              "s1-p2-c2",
+              "s1-p2-c3",
+              "s1-p2-c4",
+              "s1-p2-c5",
+              "s1-p2-a",
+              "s1-p3",
+              "s1-p3-c1",
+              "s1-p3-a",
+              "s1-p4",
+              "s1-p4-c1",
+              "s1-p4-c2",
+              "s1-p4-c3",
+              "s1-p4-a"
+            ]
+          }
+        ]
+      },
+      {
+        "meta": {
+          "session_id": "s2",
+          "source": "claude",
+          "cwd": "/home/dana/code/quayside-search",
+          "root": "/home/dana/.claude",
+          "git_branches": [
+            "main"
+          ]
+        },
+        "title": "Session 2",
+        "tokens": {},
+        "work_records": [
+          {
+            "id": "s2-w",
+            "intent": "",
+            "tokens": null,
+            "evidence_ids": [
+              "s2-p1",
+              "s2-p1-c1",
+              "s2-p1-c2",
+              "s2-p1-a",
+              "s2-p2",
+              "s2-p2-c1",
+              "s2-p2-c2",
+              "s2-p2-c3",
+              "s2-p2-c4",
+              "s2-p2-c5",
+              "s2-p2-a",
+              "s2-p3",
+              "s2-p3-a"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "evidence": [
+    {
+      "id": "s1-p1",
+      "role": "user",
+      "prompt": true,
+      "ref": null,
+      "text": "Add cursor pagination to the search endpoint.",
+      "timestamp": "2026-11-10T09:00:00Z"
+    },
+    {
+      "id": "s1-p1-c1",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Read {\"file_path\": \"src/search/handler.ts\"}",
+      "timestamp": "2026-11-10T09:00:20Z"
+    },
+    {
+      "id": "s1-p1-c2",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Edit {\"file_path\": \"src/search/handler.ts\"}",
+      "timestamp": "2026-11-10T09:00:40Z"
+    },
+    {
+      "id": "s1-p1-c3",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Edit {\"file_path\": \"src/search/cursor.ts\"}",
+      "timestamp": "2026-11-10T09:01:00Z"
+    },
+    {
+      "id": "s1-p1-a",
+      "role": "assistant",
+      "ref": null,
+      "text": "Added a cursor type and wired it into the handler.",
+      "timestamp": "2026-11-10T09:01:10Z"
+    },
+    {
+      "id": "s1-p2",
+      "role": "user",
+      "prompt": true,
+      "ref": null,
+      "text": "Before we go on, the snapshot tests for the result cards are out of date, update them.",
+      "timestamp": "2026-11-10T09:30:00Z"
+    },
+    {
+      "id": "s1-p2-c1",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Bash {\"command\": \"npm test -- results\"}",
+      "timestamp": "2026-11-10T09:30:20Z"
+    },
+    {
+      "id": "s1-p2-c2",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Read {\"file_path\": \"test/__snapshots__/cards.snap\"}",
+      "timestamp": "2026-11-10T09:30:40Z"
+    },
+    {
+      "id": "s1-p2-c3",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Read {\"file_path\": \"src/ui/ResultCard.tsx\"}",
+      "timestamp": "2026-11-10T09:31:00Z"
+    },
+    {
+      "id": "s1-p2-c4",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Bash {\"command\": \"npm test -- results -u\"}",
+      "timestamp": "2026-11-10T09:31:20Z"
+    },
+    {
+      "id": "s1-p2-c5",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Read {\"file_path\": \"test/__snapshots__/cards.snap\"}",
+      "timestamp": "2026-11-10T09:31:40Z"
+    },
+    {
+      "id": "s1-p2-a",
+      "role": "assistant",
+      "ref": null,
+      "text": "Updated the result card snapshots.",
+      "timestamp": "2026-11-10T09:31:50Z"
+    },
+    {
+      "id": "s1-p3",
+      "role": "user",
+      "prompt": true,
+      "ref": null,
+      "text": "Back to pagination. Where were we? The cursor has to be opaque, I said that at the start.",
+      "timestamp": "2026-11-10T10:00:00Z"
+    },
+    {
+      "id": "s1-p3-c1",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Edit {\"file_path\": \"src/search/cursor.ts\"}",
+      "timestamp": "2026-11-10T10:00:20Z"
+    },
+    {
+      "id": "s1-p3-a",
+      "role": "assistant",
+      "ref": null,
+      "text": "Made the cursor an opaque base64 token.",
+      "timestamp": "2026-11-10T10:00:30Z"
+    },
+    {
+      "id": "s1-p4",
+      "role": "user",
+      "prompt": true,
+      "ref": null,
+      "text": "Also, check how the elastic client library handles search_after so we use it correctly.",
+      "timestamp": "2026-11-10T10:30:00Z"
+    },
+    {
+      "id": "s1-p4-c1",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Bash {\"command\": \"ls node_modules/@elastic/elasticsearch/lib\"}",
+      "timestamp": "2026-11-10T10:30:20Z"
+    },
+    {
+      "id": "s1-p4-c2",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Read {\"file_path\": \"node_modules/@elastic/elasticsearch/lib/api/types.d.ts\"}",
+      "timestamp": "2026-11-10T10:30:40Z"
+    },
+    {
+      "id": "s1-p4-c3",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Bash {\"command\": \"grep -rn search_after node_modules/@elastic/elasticsearch\"}",
+      "timestamp": "2026-11-10T10:31:00Z"
+    },
+    {
+      "id": "s1-p4-a",
+      "role": "assistant",
+      "ref": null,
+      "text": "The client passes search_after through as an array of sort values.",
+      "timestamp": "2026-11-10T10:31:10Z"
+    },
+    {
+      "id": "s2-p1",
+      "role": "user",
+      "prompt": true,
+      "ref": null,
+      "text": "Add synonym support to the query builder.",
+      "timestamp": "2026-11-12T09:00:00Z"
+    },
+    {
+      "id": "s2-p1-c1",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Read {\"file_path\": \"src/search/query.ts\"}",
+      "timestamp": "2026-11-12T09:00:20Z"
+    },
+    {
+      "id": "s2-p1-c2",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Edit {\"file_path\": \"src/search/query.ts\"}",
+      "timestamp": "2026-11-12T09:00:40Z"
+    },
+    {
+      "id": "s2-p1-a",
+      "role": "assistant",
+      "ref": null,
+      "text": "Added a synonyms option to the query builder.",
+      "timestamp": "2026-11-12T09:00:50Z"
+    },
+    {
+      "id": "s2-p2",
+      "role": "user",
+      "prompt": true,
+      "ref": null,
+      "text": "The facets test is flaky again, find out why and fix it.",
+      "timestamp": "2026-11-12T09:30:00Z"
+    },
+    {
+      "id": "s2-p2-c1",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Bash {\"command\": \"npm test -- facets\"}",
+      "timestamp": "2026-11-12T09:30:20Z"
+    },
+    {
+      "id": "s2-p2-c2",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Bash {\"command\": \"npm test -- facets\"}",
+      "timestamp": "2026-11-12T09:30:40Z"
+    },
+    {
+      "id": "s2-p2-c3",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Read {\"file_path\": \"test/facets.test.ts\"}",
+      "timestamp": "2026-11-12T09:31:00Z"
+    },
+    {
+      "id": "s2-p2-c4",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Read {\"file_path\": \"src/search/facets.ts\"}",
+      "timestamp": "2026-11-12T09:31:20Z"
+    },
+    {
+      "id": "s2-p2-c5",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Edit {\"file_path\": \"test/facets.test.ts\"}",
+      "timestamp": "2026-11-12T09:31:40Z"
+    },
+    {
+      "id": "s2-p2-a",
+      "role": "assistant",
+      "ref": null,
+      "text": "The test depended on result order; it now sorts before comparing.",
+      "timestamp": "2026-11-12T09:31:50Z"
+    },
+    {
+      "id": "s2-p3",
+      "role": "user",
+      "prompt": true,
+      "ref": null,
+      "text": "OK, back to synonyms. Remind me what you changed in the query builder?",
+      "timestamp": "2026-11-12T10:00:00Z"
+    },
+    {
+      "id": "s2-p3-a",
+      "role": "assistant",
+      "ref": null,
+      "text": "I added a synonyms option that expands terms before the match clause.",
+      "timestamp": "2026-11-12T10:00:10Z"
+    }
+  ],
+  "usage": [
+    {
+      "basis": "reported",
+      "id": "s1-p1-u",
+      "model": "claude-sonnet-4-5",
+      "native": {},
+      "ref": null,
+      "session_id": "s1",
+      "source": "claude",
+      "timestamp": "2026-11-10T09:00:10Z",
+      "tokens": {
+        "input_tokens": 70000,
+        "output_tokens": 800,
+        "total_tokens": 70800
+      }
+    },
+    {
+      "basis": "reported",
+      "id": "s1-p2-u",
+      "model": "claude-sonnet-4-5",
+      "native": {},
+      "ref": null,
+      "session_id": "s1",
+      "source": "claude",
+      "timestamp": "2026-11-10T09:30:10Z",
+      "tokens": {
+        "input_tokens": 168000,
+        "output_tokens": 800,
+        "total_tokens": 168800
+      }
+    },
+    {
+      "basis": "reported",
+      "id": "s1-p3-u",
+      "model": "claude-sonnet-4-5",
+      "native": {},
+      "ref": null,
+      "session_id": "s1",
+      "source": "claude",
+      "timestamp": "2026-11-10T10:00:10Z",
+      "tokens": {
+        "input_tokens": 70000,
+        "output_tokens": 800,
+        "total_tokens": 70800
+      }
+    },
+    {
+      "basis": "reported",
+      "id": "s1-p4-u",
+      "model": "claude-sonnet-4-5",
+      "native": {},
+      "ref": null,
+      "session_id": "s1",
+      "source": "claude",
+      "timestamp": "2026-11-10T10:30:10Z",
+      "tokens": {
+        "input_tokens": 185000,
+        "output_tokens": 800,
+        "total_tokens": 185800
+      }
+    },
+    {
+      "basis": "reported",
+      "id": "s2-p1-u",
+      "model": "claude-sonnet-4-5",
+      "native": {},
+      "ref": null,
+      "session_id": "s2",
+      "source": "claude",
+      "timestamp": "2026-11-12T09:00:10Z",
+      "tokens": {
+        "input_tokens": 70000,
+        "output_tokens": 800,
+        "total_tokens": 70800
+      }
+    },
+    {
+      "basis": "reported",
+      "id": "s2-p2-u",
+      "model": "claude-sonnet-4-5",
+      "native": {},
+      "ref": null,
+      "session_id": "s2",
+      "source": "claude",
+      "timestamp": "2026-11-12T09:30:10Z",
+      "tokens": {
+        "input_tokens": 172000,
+        "output_tokens": 800,
+        "total_tokens": 172800
+      }
+    },
+    {
+      "basis": "reported",
+      "id": "s2-p3-u",
+      "model": "claude-sonnet-4-5",
+      "native": {},
+      "ref": null,
+      "session_id": "s2",
+      "source": "claude",
+      "timestamp": "2026-11-12T10:00:10Z",
+      "tokens": {
+        "input_tokens": 70000,
+        "output_tokens": 800,
+        "total_tokens": 70800
+      }
+    }
+  ]
+}

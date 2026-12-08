@@ -39,7 +39,7 @@ The `core/` files follow the current Dram conventions recorded in [requirements 
 
 - Readers reject duplicate YAML keys, multiple documents, unsafe tags, invalid UTF-8, blank or non-object JSONL lines, duplicate JSON keys and non-standard JSON constants, reporting file, line and column.
 - References must be non-empty relative POSIX paths that stay inside the pack root, pass through no symlink and name an existing file. Packaged trees may contain no symlinks and no executable files.
-- Catalogue coverage counts a pattern as authored once `core/patterns/<id>/pattern.yaml` or `drafts/patterns/<id>/pattern.yaml` exists (never both). Only `core/` is packaged; `drafts/` holds patterns no block at the pinned CLI can honestly name. While `require_complete` is `false`, pending IDs are printed at the end of every test run; unknown pattern directories always fail. The complete-catalogue slice sets `require_complete: true`, making all 41 mandatory.
+- Catalogue coverage counts a pattern as authored once `core/patterns/<id>/pattern.yaml` exists. While `require_complete` is `false`, pending IDs are printed at the end of every test run; unknown pattern directories always fail. The complete-catalogue slice sets `require_complete: true`, making all 41 mandatory.
 - Content tests also confirm that each catalogue ID has a matching spec with the same source ID, group and rung.
 
 ## Shared requirements

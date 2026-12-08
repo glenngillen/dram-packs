@@ -1,0 +1,155 @@
+pattern: keep-it-lean
+goal: >
+  the person's instruction files stay consistent and worth what they cost: no
+  rules that contradict each other, and a size whose cost to every session is
+  justified, without losing any rule they still want.
+why: >
+  Two instructions that disagree make the agent guess which one was meant, and
+  instruction files that take a large share of the context leave less room
+  for the work in every session. A rule that rarely applies can still be the
+  one that matters most, so the fix is to reconcile or reorganise, never to
+  delete what the person wants.
+look_for:
+  - >
+    Two lines in SETUP's instruction files that conflict (two different test
+    commands, opposite style rules, a user-level rule a project file
+    overrides without saying so), together with prompts where the person hit
+    the conflict: asked why the agent followed the other line, or corrected it
+    to the other one. Quote both lines in the problem; cite the prompts that hit
+    the conflict.
+  - >
+    Large instruction files in SETUP (long sections that apply only to some
+    work, such as a release checklist or one service's conventions) together
+    with sessions whose first prompts already carry a large context size
+    before any work, across several sessions. Cite those opening prompts; a
+    "context" signal with a floor they all reach counts them.
+leave_out:
+  - Rules flagged only because they look old or rarely used; age or infrequent use never justifies trimming.
+  - Size where the opening prompts' context is not large, and large context that comes from the work itself (big files read, long sessions) rather than from the start of the session.
+  - Lines that only seem to differ (a general rule and a stated exception to it).
+  - Any change that removes a rule the person still wants; propose moving it, not deleting it.
+setup: >
+  instruction files with no conflicting lines, with work-specific sections kept
+  in files loaded on demand (skills, nested or path-scoped rules files), or a
+  command or scheduled review that reports conflicting lines and loading size.
+kinds:
+  - id: reconcile
+    tag: instructions
+    help: >
+      an edit to an instruction file that replaces two conflicting lines with
+      one, quoting both lines and the replacement, keeping the rule the
+      history shows the person wants
+  - id: split
+    tag: instructions
+    help: >
+      a reorganisation that moves a section of an instruction file that applies
+      only to some work into a file loaded on demand (a skill, or a nested or
+      path-scoped rules file), keeping every rule, with the new file's full
+      content and the lines removed from the original
+  - id: lean-check
+    tag: skill
+    help: >
+      a slash command or skill that reads the instruction files, lists
+      conflicting lines with both quoted and the sections that apply only to
+      some work, and suggests a review without deleting anything
+may_cite: [none, project, context: {default_tokens: 150000}]
+signal_hint: >
+  A size problem fits "context" with a token floor the cited opening prompts
+  all reach; it should fall once sections load on demand. A contradiction has
+  no structural test: use "none".
+effects: [shrinks-context, removes-turns]
+max_items: 2
+cases:
+  - id: pos-1
+    why: three sessions whose opening prompts, small requests, already carry a large context; the item proposes moving a work-specific section to a skill and cites the openers with a context signal
+    expect: {kind: split, signal: context}
+    history:
+      - cwd: /home/dana/code/basalt-sdk
+        usage: {model: claude-sonnet-4-5, input_tokens: 96000}
+        turns:
+          - prompt: Fix the typo in the README's install section.
+            calls: [{edit: README.md}]
+            reply: Fixed "intall" to "install".
+            tokens: 92000
+          - prompt: Bump the lint config to the new preset.
+            calls: [{edit: .eslintrc.json}]
+            reply: Updated the preset.
+      - day: 2
+        cwd: /home/dana/code/basalt-sdk
+        usage: {model: claude-sonnet-4-5, input_tokens: 97000}
+        turns:
+          - prompt: Add a default timeout option to the HTTP client.
+            calls: [{edit: src/http/client.ts}]
+            reply: Added a timeoutMs option defaulting to 30 seconds.
+            tokens: 92500
+      - day: 3
+        cwd: /home/dana/code/basalt-sdk
+        usage: {model: claude-sonnet-4-5, input_tokens: 98000}
+        turns:
+          - prompt: Rename the retries option to maxRetries in the docs.
+            calls: [{edit: docs/options.md}]
+            reply: Renamed it in the options docs.
+            tokens: 93000
+    answer:
+      - kind: split
+        title: Move the release checklist out of CLAUDE.md into a skill
+        unit: session openings that start with a large context
+        problem: >
+          Your sessions in basalt-sdk start with a large context even for a
+          one-line fix, because CLAUDE.md carries the full release checklist
+          and the per-platform publishing notes in every session.
+        change: |
+          Create .claude/skills/release/SKILL.md:
+
+          ---
+          name: release
+          description: Use when cutting or publishing a basalt-sdk release.
+          ---
+          (Move the "## Release checklist" and "## Publishing per platform" sections of CLAUDE.md here unchanged.)
+
+          In CLAUDE.md, replace those two sections with:
+
+          ## Releases
+          For anything about cutting or publishing a release, use the release skill.
+        effect: shrinks-context
+        citations: ["S1:p1", "S2:p1", "S3:p1"]
+        signal: {type: context, value: "90000"}
+  - id: neg-1
+    why: citing two openers, though from two sessions, falls under the verify bar of three
+    expect: nothing
+    same_history_as: pos-1
+    answer:
+      - kind: split
+        title: Move the release checklist out of CLAUDE.md into a skill
+        unit: session openings that start with a large context
+        problem: Your sessions start with a large context.
+        change: Move the release sections of CLAUDE.md into a skill.
+        effect: shrinks-context
+        citations: ["S1:p1", "S2:p1"]
+        signal: {type: context, value: "90000"}
+  - id: neg-2
+    why: a fabricated citation (S8:p1) is dropped, leaving two occurrences, under the bar
+    expect: nothing
+    same_history_as: pos-1
+    answer:
+      - kind: split
+        title: Move the release checklist out of CLAUDE.md into a skill
+        unit: session openings that start with a large context
+        problem: Your sessions start with a large context.
+        change: Move the release sections of CLAUDE.md into a skill.
+        effect: shrinks-context
+        citations: ["S1:p1", "S3:p1", "S8:p1"]
+        signal: {type: context, value: "90000"}
+  - id: neg-3
+    why: the same citations with a context floor none of them reaches (180000) are rejected
+    expect: nothing
+    same_history_as: pos-1
+    answer:
+      - kind: split
+        title: Move the release checklist out of CLAUDE.md into a skill
+        unit: session openings that start with a large context
+        problem: Your sessions start with a large context.
+        change: Move the release sections of CLAUDE.md into a skill.
+        effect: shrinks-context
+        citations: ["S1:p1", "S2:p1", "S3:p1"]
+        signal: {type: context, value: "180000"}

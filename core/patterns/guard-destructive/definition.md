@@ -1,6 +1,6 @@
 # Guard destructive commands
 
-Source ID `guard-destructive`; pattern `glenngillen/guard-destructive`; Safety, rung 3. Require effective protection around hard-to-undo commands. Intended detection: a code check.
+Source ID `guard-destructive`; pattern `glenngillen/guard-destructive`; Safety, rung 3. Require effective protection around hard-to-undo commands. Intended recognition: a code check. Today it recommends through Dram's `propose` block instead; see [Detection](#detection).
 
 Shared rules: [evidence](../../reference/evidence.md), [parameters](../../reference/parameters.md), [progression](../../reference/progression.md), [authoring and readiness](../../reference/authoring.md). This file states only what is specific to this pattern.
 
@@ -24,7 +24,7 @@ Shared rules: [evidence](../../reference/evidence.md), [parameters](../../refere
 
 ## Status
 
-**Disabled** (`enabled: false`). Readiness: authored; structurally valid on the pinned CLI (`dd4ca25`); **not evaluable**. It names blocks (see [why disabled](#why-disabled)), but every case in `eval/cases.jsonl` carries its own unevaluable reason, because no named block can tell the cases apart. Named as one of the first activation candidates; it still needs the capabilities below.
+**Enabled, preview** (`enabled: true`, `status: preview`), checked at Dram `80ec856`. The pattern recommends; it does not recognize. See [Detection](#detection).
 
 ## Applicable work
 
@@ -57,7 +57,7 @@ Completing evidence: the effective configuration and the relevant session. An ac
 
 - **Cite** the effective configuration and the relevant session (with its permission mode). Where the guard fired, cite the block or the ask and the person's decision. A person-authored citation can be supplied by configuration attribution where the [evidence contract](../../reference/evidence.md#attribution-and-citations) allows, plus the person's prompt in the session.
 - **Historical**: the guard and mode must be those in force when the session ran.
-- **Evidence the pinned CLI (`dd4ca25`) does not supply**: effective deny, ask and hook enforcement per session; permission mode; which destructive commands the repository uses; how commands were actually spelled and invoked; block, ask and approval records; configuration history and attribution.
+- **Evidence the pinned CLI (`80ec856`) does not supply**: effective deny, ask and hook enforcement per session; permission mode; which destructive commands the repository uses; how commands were actually spelled and invoked; block, ask and approval records; configuration history and attribution.
 
 ## Progression
 
@@ -90,26 +90,31 @@ The mechanism is the guard itself.
 - **Coaching**: the [guide](guide.md) helps the person guard their most dangerous relevant command. It never runs that command, or any destructive command, to produce evidence.
 - `automate` advice is offered only after the [automation gate](../../reference/progression.md#automation-gate). Guard destructive commands is a [safety prerequisite](../../reference/progression.md#safety-prerequisites) for broader autonomy.
 
-## Why disabled
+## Detection
 
-The pinned CLI (revision `dd4ca25`) runs `tool_call_matches` and `tool_call_sequence` as checks, and `permission_rule`, `hook_configured` and `ci_runs` as `continuous` mechanisms. The pattern is bound to all three that apply: `tool_call_matches` on destructive shell commands, a `permission_rule` deny covering them, and a PreToolUse `hook_configured` shell guard. Enabled, the check would report every destructive command, including one a guard asked about and the person approved. The mechanisms read configuration as it is when Dram runs, not as it was in each session; they cannot read ask rules or the session's permission mode, so a guard a bypass mode skipped would still count; one matching deny rule holds even if it covers only one of the commands the repository uses; and a guard hook is recognised by its command's name, not by whether it refused anything. Enabling on them would accept guards the mode skips or that cover irrelevant commands.
+Dram's `propose` block runs [judge.md](judge.md) through the person's agent CLI with every tool turned off. The model reads SETUP and HISTORY (per prompt: the prompt text, the start of the reply, tool and command names, and flags such as changes-files) and proposes setup changes. Dram keeps an item only when its citations name at least 3 prompts across 2 sessions in the last 14 days, and a structural signal, when one is named, matches those prompts. Generated from `authoring/propose/guard-destructive.yaml`.
+
+- **Looks for**: hard-to-undo shell commands in HISTORY (force pushes, hard resets, `git clean -f`, `rm -rf`, Terraform or OpenTofu apply and destroy, `kubectl delete`, `helm uninstall`, `dropdb`, deploy scripts) with no deny rule, ask rule or PreToolUse hook in SETUP covering them as spelled, or an allow rule that approves them; and the person declining such a command or correcting the agent right after one ran. The earlier bindings (a `tool_call_matches` check on destructive shell commands, a `permission_rule` deny and a PreToolUse `hook_configured` guard as mechanisms) are dropped, since a model-only pattern runs no code checks or mechanisms, but the same facts reach the model: shell commands in HISTORY, and permission rules (ask and allow as well as deny) and hooks in SETUP.
+- **Proposes** ([kinds.yaml](kinds.yaml)): ask or deny rules for the destructive commands the agent actually ran, spelled as run; a PreToolUse hook on Bash that blocks destructive forms a prefix rule misses; or an instruction rule naming them, only together with a rule or hook. A rule forbids proposing an allow rule, a permission bypass or a test run of a destructive command. Each item is sent to the agent as a setup change, so a habit on its own is never proposed.
+- **Leaves out**: commands that only look destructive, commands SETUP already covers, commands the person asked for by name where a rule would still have stopped them, and subagent or unattended work.
+- **Signal**: `shell` with the command as its prefix (for example `git push --force`), which counts the agent's runs. An ask rule the person approves, or a denied attempt, may still appear as a call in HISTORY, so the rate falls only as the agent stops reaching for the command; an item can be reopened even though the guard works. `declined` fits when the evidence is the person declining the command at a permission prompt; `project` narrows either.
+- **Narrower than the definition**: the model sees SETUP as it is now, with no permission mode and no configuration history, so it cannot tell whether a bypass mode skipped a guard, and it sees no ask decisions the person approved. It judges which commands are destructive from their names. Effective guards are never credited: Seen, Forming, Established and Continuous are not reported.
+- **Evaluation**: cases `pos-101` on in `eval/cases.jsonl` replay a hand-recorded model answer against a fixture, so they test Dram's verification (citations, evidence bar, signal, vocabulary, no-grade rule), never the model's judgement. The recognition cases stay unevaluable.
 
 ## Missing capabilities
+
+For recognition, which this pattern does not do yet:
 
 - **Effective enforcement**: deny, ask and pre-tool-use guard behaviour per session, given its permission mode.
 - **Command coverage**: the repository's destructive commands and whether each invocation, as actually spelled, was covered.
 - **Invocation and approval records**: blocks, asks and the person's decisions.
 - **Run-type attribution**: unattended and parallel runs.
 - **Configuration history and attribution**.
-- **Mechanism evaluation over history**: `permission_rule` and `hook_configured` run as mechanisms, but over configuration as it is now, deny rules only (no ask rules), and hook names rather than hook behaviour.
+- **Mechanism evaluation over history**: Dram's `permission_rule` and `hook_configured` mechanisms read configuration as it is now, deny rules only (no ask rules), and hook names rather than hook behaviour.
 
-**Already computed by Dram, but not usable for detection** (rechecked at `dd4ca25`): the current permission rules (ask and allow as well as deny) and hooks; declined permission prompts (`declined` signal). Ask decisions that were approved and permission mode are not recorded. These reach only the `propose` recommendation block, as signals it may cite or as text in its no-tools HISTORY and SETUP input. A pattern's `detection.code` and `applies_to` accept only check blocks, so none of this can drive recognition yet.
+## Verify before relying on it
 
-## Verify before enabling
-
-- An effective pre-tool-use guard for force pushes and recursive removal is recognized; an unguarded agent force push is an opportunity.
-- An effective ask rule on `terraform apply` is recognized; a guard skipped by permission bypass is rejected and reported as not holding.
-- Guard text unrelated to the actual command or repository does not prove coverage.
-- Guided setup with no applicable session stays untested and never prompts a destructive trial.
-- A command that evaded a pattern-matching guard is reported as not holding, never as covered.
-- Every case in `eval/cases.jsonl` runs (none unevaluable) and passes on the enabling CLI build.
+- On real history, items cite prompts whose answers ran a genuinely hard-to-undo command, never `git push` without force, `terraform plan` or a single named temporary file.
+- No item cites a command SETUP already covers by a deny or ask rule or a hook, and no item proposes an allow rule, a bypass mode or running a destructive command to test the guard.
+- Each proposed rule or hook names the commands as the agent spelled them and says which spellings it would miss.
+- Recognition still needs every capability above; until then the recognition cases stay unevaluable.

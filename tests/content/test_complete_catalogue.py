@@ -1,8 +1,8 @@
 """Complete-catalogue gate over the real pack (structural only).
 
 From the integration slice on, every one of the 41 catalogue patterns must be
-present, in order, explicitly disabled and free of runtime bindings. Passing
-here is content lint, never an evaluation verdict.
+present, in order, and recommending through propose. Passing here is content
+lint, never an evaluation verdict.
 """
 
 from __future__ import annotations
@@ -15,7 +15,7 @@ from dram_pack_tools.catalogue import coverage, load_catalogue
 from dram_pack_tools.pack import block_refs
 from dram_pack_tools.readers import load_jsonl, load_yaml
 from dram_pack_tools.references import find_code_files, find_executables, find_symlinks
-from tests.content.paths import CATALOGUE, CORE_PATTERNS, DRAFT_PATTERNS, PACK, PATTERNS, shipped
+from tests.content.paths import CATALOGUE, PACK, PATTERNS
 
 pytestmark = pytest.mark.content
 
@@ -38,7 +38,7 @@ def catalogue():
 
 def test_completeness_is_now_required_and_nothing_is_pending(catalogue):
     assert catalogue.require_complete is True
-    report = coverage(catalogue, CORE_PATTERNS, DRAFT_PATTERNS)
+    report = coverage(catalogue, PATTERNS)
     assert report.pending == () and report.unknown == ()
     assert report.problems() == []
 
@@ -47,34 +47,30 @@ def test_catalogue_holds_exactly_41_unique_qualified_ids_in_catalogue_order(cata
     ids = [load_yaml(PATTERNS / pid / "pattern.yaml")["id"] for pid in catalogue.ids]
     assert len(ids) == len(set(ids)) == 41
     assert ids == [f"glenngillen/{pid}" for pid in catalogue.ids]
-    core = {p.name for p in CORE_PATTERNS.iterdir() if p.is_dir()}
-    drafts = {p.name for p in DRAFT_PATTERNS.iterdir() if p.is_dir()}
-    assert core.isdisjoint(drafts)
-    assert sorted(core | drafts) == sorted(catalogue.ids)
+    assert sorted(p.name for p in PATTERNS.iterdir() if p.is_dir()) == sorted(catalogue.ids)
 
 
-def test_groups_yaml_lists_only_the_shipped_patterns_in_source_order(catalogue):
+def test_groups_yaml_lists_every_pattern_in_source_order(catalogue):
     groups = load_yaml(PACK / "groups.yaml")["groups"]
-    expected = [(g.name, [pid for pid in g.patterns if shipped(pid)]) for g in catalogue.groups]
-    assert [(g["name"], g.get("patterns", [])) for g in groups] == expected
+    assert [(g["name"], g.get("patterns", [])) for g in groups] == [(g.name, list(g.patterns)) for g in catalogue.groups]
 
 
-def test_shipped_patterns_bind_detection_and_drafts_bind_nothing(catalogue):
-    """dd4ca25 refuses a pattern with no detection block, enabled or not, so
-    every shipped pattern names one; drafts stay unbound until a block can
-    express them. Every pattern stays disabled and every case unevaluable."""
+def test_every_pattern_recommends_through_propose_and_nothing_else(catalogue):
+    """Each pattern is enabled with one propose block. A model-only pattern
+    runs no code check or mechanism, so none is named. Recognition cases stay
+    unevaluable; propose cases run against recorded answers."""
     for pid in catalogue.ids:
         pattern = load_yaml(PATTERNS / pid / "pattern.yaml")
-        assert pattern.get("enabled") is False, pid
-        detection = [r for r in block_refs(pattern) if r.field.startswith("detection.")]
-        if shipped(pid):
-            assert detection, f"{pid}: a shipped pattern must name a detection block"
-        else:
-            assert block_refs(pattern) == [], pid
+        assert pattern.get("enabled") is True and pattern.get("status") == "preview", pid
+        refs = block_refs(pattern)
+        assert [r.name for r in refs if r.kind in ("model", "check")] == ["propose"], pid
         cases = load_jsonl(PATTERNS / pid / "eval" / "cases.jsonl")
-        assert all(c.get("unevaluable") for c in cases), pid
-        if shipped(pid):
-            assert all("dd4ca25" in c["unevaluable"] for c in cases), f"{pid}: reasons must name the pinned revision"
+        propose = [c for c in cases if isinstance(c["expect"], dict)]
+        recognition = [c for c in cases if not isinstance(c["expect"], dict)]
+        assert all(c.get("unevaluable") for c in recognition), pid
+        assert not any(c.get("unevaluable") for c in propose), pid
+        assert any(c["id"].startswith("pos-") for c in propose), f"{pid}: needs a positive propose case"
+        assert sum(c["id"].startswith("neg-") for c in propose) >= 2, f"{pid}: needs the under-bar and fabricated-citation negatives"
 
 
 def test_packaged_tree_is_declarative_only():
@@ -102,7 +98,7 @@ def test_verification_rejections_are_preserved_as_unevaluable_scenarios():
     for sid, s in scenarios.items():
         assert s.get("expect") == "rejected", sid
         reason = s.get("unevaluable", "")
-        assert "dd4ca25" in reason and len(reason) > 80, f"{sid}: unevaluable reason must name the pinned gap"
+        assert "80ec856" in reason and len(reason) > 80, f"{sid}: unevaluable reason must name the pinned gap"
 
 
 def test_evidence_contract_links_the_verification_scenarios():
@@ -136,7 +132,7 @@ def test_guides_and_copy_offer_no_destructive_copy_paste_commands(catalogue):
             assert not DESTRUCTIVE.search(text), f"{pid}/{name}: {DESTRUCTIVE.search(text).group(0)!r}"
 
 
-def test_no_copy_promises_recognition_while_detection_is_unavailable(catalogue):
+def test_no_copy_promises_recognition_while_recognition_is_unavailable(catalogue):
     promise = re.compile(r"you will (?:be recognized|see a recognition|earn seen)|will show a recognition", re.I)
     for pid in catalogue.ids:
         guide = (PATTERNS / pid / "guide.md").read_text(encoding="utf-8")

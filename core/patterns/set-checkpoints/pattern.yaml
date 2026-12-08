@@ -1,0 +1,74 @@
+# Set Checkpoints (Correcting course, rung 2). Full definition: definition.md.
+#
+# Recommends through Dram's propose block. A model reads the person's
+# history with no tools and proposes setup changes that make this way of
+# working the default (judge.md, kinds.yaml); Dram keeps only items whose
+# cited prompts clear the verify bar. It does not credit the person when
+# they already work this way: Seen, Forming and Established are not
+# reported. See definition.md, Detection.
+# detection, verify, confirm, enabled and version: Generated from authoring/propose/set-checkpoints.yaml by tools/dram_pack_tools/propose.py; edit the spec, then rebuild.
+id: glenngillen/set-checkpoints
+version: 2
+status: preview
+group: correcting-course
+rung: 2
+enabled: true
+opportunities: true
+
+detection:
+  model:
+    block: propose
+    prompt: judge.md
+    agents: agents.md
+    input:
+    - current
+    - setup
+    - history
+    window_days: 14
+    max_items: 2
+    kinds: kinds.yaml
+    effects: effects.yaml
+    may_cite:
+    - none
+    - project
+    - declined
+    - shell
+verify:
+  min_occurrences: 3
+  min_sessions: 2
+confirm:
+  after_sessions: 3
+  fixed_when_rate_falls_by_percent: 50
+  reopen_when: rate_not_falling
+
+seen:
+  when: >
+    Before a risky or hard-to-undo step (a migration, a deploy, a deletion,
+    a public API change), the person asked the agent to stop and check with
+    them first (for example "draft the migration and ask before running
+    it"), the agent actually stopped at that point, and the person made the
+    decision (for example "run it, skip the backfill"). A question the agent
+    asked on its own, or a checkpoint nobody answered, is not this pattern.
+
+continuous:
+  held:
+    applies_when: >
+      The person's main sessions in the window reached a risky step
+      (migration, deploy, deletion or public API change) covered by an
+      instruction or ask-permission rule that the person or their team
+      configured.
+    holds_when: >
+      The instruction or ask rule actually stopped the agent before each
+      covered risky step in the window, and the person made the decision
+      each time.
+    not_holding_when: >
+      The rule or instruction was in place but the agent went ahead with a
+      covered risky step without stopping, or the stop was bypassed by
+      automatic approval or a permission-skipping mode.
+
+automate: >
+  Once you checkpoint risky steps by habit, have them stop the agent every
+  time: an instruction rule saying which steps need your decision, or an
+  ask-permission rule on the commands that run them (for example your
+  migration command). This is a later step, offered once several patterns
+  already happen on their own; the decision itself stays yours.

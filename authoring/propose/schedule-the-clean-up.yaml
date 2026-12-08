@@ -1,0 +1,150 @@
+pattern: schedule-the-clean-up
+goal: >
+  recurring maintenance (dependency updates, flaky-test sweeps, lint debt,
+  broken docs, stale branches) runs as a scheduled headless agent job whose
+  output someone then uses, instead of waiting to be done by hand.
+why: >
+  Maintenance chores come back every week, and done by hand they wait until
+  someone notices. A headless agent run on a schedule can do the first pass
+  without anyone remembering, and its pull request or issue is ready to use.
+look_for:
+  - >
+    The same maintenance chore started by hand in one project in three or
+    more prompts across at least two sessions on different days: the same
+    slash command or skill run each time (for example /deps-update), the
+    same shell commands for it (npm outdated, pip list --outdated, a flaky-test
+    rerun loop), or prompts asking for the same upkeep in words ("bump the
+    outdated dependencies again", "rerun the flaky tests and quarantine the
+    ones that fail"). Cite the prompts that started the chore.
+  - >
+    A slash command or skill in SETUP made for a maintenance chore that the
+    person keeps running by hand, which already has what a headless run needs.
+leave_out:
+  - Feature work, bug fixes and one-off investigations, even when they touch dependencies or tests.
+  - A chore done once, or only within one session.
+  - Chores in a project where an unattended job (J1, J2, ...) already runs the same chore; that job is the schedule.
+  - Upkeep caused by the person's own change in that session (fixing the lint errors the change just introduced).
+setup: >
+  an unattended job for the chore already in HISTORY (a J label running the
+  same request), a command or skill for the chore together with a script or
+  schedule entry that runs it headless, or an instruction rule that names the
+  scheduled job.
+kinds:
+  - id: scheduled-job
+    tag: script
+    help: >
+      a script that runs the chore headless (for example claude -p "/deps-update"
+      with an allowlist of only the tools the chore needs, never with
+      permission checks skipped) and opens a pull request or issue with what
+      it found, plus the cron line or CI schedule for the person to install;
+      give the full file content and the schedule line
+  - id: chore-command
+    tag: skill
+    help: >
+      a slash command or skill that does the chore in one step and ends by
+      opening a pull request or issue, so a scheduled headless run can call
+      it; for a chore that is still typed out by hand each time
+  - id: permissions
+    tag: config
+    help: >
+      a permission allowlist in .claude/settings.json scoped to the chore's
+      commands (for example Bash(npm outdated:*), Bash(gh pr create:*)) so the
+      scheduled run can work unattended without bypassing permission checks
+may_cite: [none, skill, shell, project]
+signal_hint: >
+  "skill" fits when the same maintenance command or skill was run by hand
+  each time, and "shell" when the same maintenance shell command was; after a
+  schedule takes the chore over, those hand runs fall. Use "none" when the
+  chore was asked for in words with no shared command.
+rules:
+  - Every scheduled job you propose runs with permissions scoped to the chore; never propose skipping or bypassing permission checks.
+effects: [removes-turns]
+max_items: 2
+cases:
+  - id: pos-1
+    why: the person ran their /deps-update command by hand in three sessions on different days; the item proposes a scheduled job and the skill signal matches all three
+    expect: {kind: scheduled-job, signal: skill}
+    history:
+      - cwd: /home/dana/code/parcel-relay
+        turns:
+          - prompt: /deps-update
+            invocation: deps-update
+            calls: [{bash: "npm outdated"}, {edit: package.json}, {bash: "npm install"}, {bash: "npm test"}]
+            reply: Bumped seven minor versions; tests pass. Ready for a PR.
+          - prompt: Open the PR for that.
+            calls: [{bash: "gh pr create --fill"}]
+            reply: Opened the dependency update PR.
+      - cwd: /home/dana/code/parcel-relay
+        day: 4
+        turns:
+          - prompt: /deps-update
+            invocation: deps-update
+            calls: [{bash: "npm outdated"}, {edit: package.json}, {bash: "npm install"}, {bash: "npm test"}]
+            reply: Bumped four packages; tests pass.
+          - prompt: Open the PR.
+            calls: [{bash: "gh pr create --fill"}]
+            reply: Opened the PR.
+      - cwd: /home/dana/code/parcel-relay
+        day: 8
+        turns:
+          - prompt: /deps-update
+            invocation: deps-update
+            calls: [{bash: "npm outdated"}, {edit: package.json}, {bash: "npm install"}, {bash: "npm test"}]
+            reply: Bumped five packages; one test needed a fixture update.
+    answer:
+      - kind: scheduled-job
+        title: Run your dependency update on a schedule
+        unit: dependency updates run by hand
+        problem: >
+          You started /deps-update by hand in parcel-relay every few days and
+          then asked for the pull request yourself, so the update waited until
+          you remembered it.
+        change: |
+          Create scripts/deps-update.sh in parcel-relay:
+
+          #!/usr/bin/env bash
+          set -euo pipefail
+          cd "$(dirname "$0")/.."
+          claude -p "/deps-update, then open a pull request with gh pr create --fill" \
+            --allowedTools "Bash(npm outdated:*)" "Bash(npm install:*)" "Bash(npm test:*)" "Bash(gh pr create:*)" "Edit(package.json)" "Edit(package-lock.json)"
+
+          Schedule it weekly with this crontab line: 0 7 * * 1 /home/dana/code/parcel-relay/scripts/deps-update.sh
+        effect: removes-turns
+        citations: ["S1:p1", "S2:p1", "S3:p1"]
+        signal: {type: skill, value: deps-update}
+  - id: neg-1
+    why: two sessions' runs cited fall under the verify bar of three occurrences
+    expect: nothing
+    same_history_as: pos-1
+    answer:
+      - kind: scheduled-job
+        title: Run your dependency update on a schedule
+        unit: dependency updates run by hand
+        problem: You ran /deps-update by hand.
+        change: Add a scheduled headless run of /deps-update.
+        citations: ["S1:p1", "S2:p1"]
+        signal: {type: skill, value: deps-update}
+  - id: neg-2
+    why: a fabricated citation (S5:p1) is dropped, leaving two occurrences, under the bar
+    expect: nothing
+    same_history_as: pos-1
+    answer:
+      - kind: scheduled-job
+        title: Run your dependency update on a schedule
+        unit: dependency updates run by hand
+        problem: You ran /deps-update by hand.
+        change: Add a scheduled headless run of /deps-update.
+        citations: ["S1:p1", "S3:p1", "S5:p1"]
+        signal: {type: skill, value: deps-update}
+  - id: neg-3
+    why: the same citations with a skill signal naming a command the person never ran (flaky-sweep) match none of them, so Dram rejects the item
+    expect: nothing
+    same_history_as: pos-1
+    answer:
+      - kind: scheduled-job
+        title: Run your dependency update on a schedule
+        unit: dependency updates run by hand
+        problem: You ran /deps-update by hand.
+        change: Add a scheduled headless run of /deps-update.
+        citations: ["S1:p1", "S2:p1", "S3:p1"]
+        signal: {type: skill, value: flaky-sweep}

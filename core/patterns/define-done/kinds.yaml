@@ -1,0 +1,11 @@
+# What a proposed item may be. Listed in the prompt in this order. Generated from authoring/propose/define-done.yaml by tools/dram_pack_tools/propose.py; edit the spec, then rebuild.
+kinds:
+- id: done-when-command
+  tag: skill
+  help: 'a slash command or skill to start a feature or fix with: it asks for two or three "done when"
+    lines before any edit, implements against them, and ends by reporting each line as checked, with how'
+- id: instructions
+  tag: instructions
+  help: a rule for CLAUDE.md or AGENTS.md, user-level or for one project, that has the agent ask for acceptance
+    criteria before implementing a feature or fix that states none, and report each criterion against
+    the result before calling the work done

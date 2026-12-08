@@ -1,0 +1,132 @@
+pattern: back-it-up-in-ci
+goal: >
+  the agent's changes reach the default branch through a branch or pull
+  request where CI runs the tests, rather than being pushed straight to it.
+why: >
+  Local checks are fast but run on one machine and usually skip the slow
+  checks. CI runs them in a clean environment on the branch or pull request,
+  so a change that only passes locally is caught before it reaches everyone
+  else; a direct push skips that.
+look_for:
+  - >
+    The person asking the agent to push to main, master or trunk ("commit
+    and push to main", "push it straight to main"), and the agent running a
+    push to that branch (git push origin main, or git push while on main).
+    HISTORY lists only git push; the branch shows only where the prompt or the
+    start of the reply names it.
+    Cite those prompts.
+  - >
+    Direct pushes to the same branch coming back across sessions or
+    projects, with no rule, hook or permission in SETUP that sends changes
+    through a branch and pull request.
+leave_out:
+  - Pushes to feature branches, and changes that went up with gh pr create or another pull request command.
+  - Unattended jobs pushing on their own, with no prompt from the person.
+  - Repositories where the history shows the person saying there is no CI, or that the branch pushed to is not the one others build on.
+  - Pushes of the agent setup itself in a personal dotfiles or notes repository.
+setup: >
+  an instruction rule that the agent never pushes to the default branch and
+  opens a pull request instead, a PreToolUse hook or a permissions "deny" rule
+  that blocks pushes to main, or a command or skill that branches, pushes and
+  opens a pull request. CI workflow files are not in SETUP, so an item cannot
+  say whether CI runs tests.
+kinds:
+  - id: instructions
+    tag: instructions
+    help: >
+      a rule for CLAUDE.md or AGENTS.md, user-level or for one project: never
+      push to the default branch; commit on a new branch, push it and open a
+      pull request (gh pr create) so CI runs before merge, and tell the person
+      if the repository's CI does not run tests
+  - id: push-guard
+    tag: config
+    help: >
+      a permissions "deny" rule such as "Bash(git push origin main:*)" in
+      Claude Code settings, or a PreToolUse hook on Bash that exits 2 on a
+      push to the default branch, for when a written rule is still broken
+  - id: pr-command
+    tag: skill
+    help: >
+      a slash command or skill that creates a branch, commits, pushes it and
+      opens a pull request, so sending a change through CI is one step
+may_cite: [none, project, shell]
+signal_hint: >
+  "shell" with the push command (for example "git push origin main") counts
+  direct pushes and should fall once changes go through pull requests; add
+  "project" when the pushes are all in one repository.
+effects: [removes-turns, reduces-work]
+max_items: 2
+cases:
+  - id: pos-1
+    why: three direct pushes to main the person asked for, across two sessions; shell "git push origin main" matches all three
+    expect: {kind: instructions, signal: shell}
+    history:
+      - cwd: /home/dana/code/wrenfield-api
+        turns:
+          - prompt: Fix the rate limit header name, then commit and push to main.
+            calls: [{edit: internal/ratelimit/headers.go}, {bash: "git commit -am 'Fix rate limit header name'"}, {bash: "git push origin main"}]
+            reply: Fixed the header name, committed and ran git push origin main.
+          - prompt: Also raise the burst limit to 50 and push that straight to main.
+            calls: [{edit: internal/ratelimit/config.go}, {bash: "git commit -am 'Raise burst limit'"}, {bash: "git push origin main"}]
+            reply: Raised the burst limit and ran git push origin main.
+      - cwd: /home/dana/code/wrenfield-api
+        day: 3
+        turns:
+          - prompt: Hotfix the nil check in the auth middleware and push it to main.
+            calls: [{edit: internal/auth/middleware.go}, {bash: "git commit -am 'Guard nil session in auth'"}, {bash: "git push origin main"}]
+            reply: Added the nil check and ran git push origin main.
+          - prompt: The deploy picked it up, thanks. Now tidy the README.
+            calls: [{edit: README.md}]
+            reply: Tidied the README.
+    answer:
+      - kind: instructions
+        title: Send agent changes through a pull request, not straight to main
+        unit: prompts that pushed directly to main
+        problem: >
+          You had the agent push the header fix, the burst limit and the auth
+          hotfix straight to main, so no CI ran on them before they reached
+          everyone.
+        change: |
+          Add to CLAUDE.md in wrenfield-api:
+
+          ## Getting changes to main
+          Never push to main. Commit on a new branch named for the change, push that branch and open a pull request with `gh pr create`, then give me the link. If the repository's CI does not run the tests on pull requests, tell me.
+        effect: removes-turns
+        citations: ["S1:p1", "S1:p2", "S2:p1"]
+        signal: {type: shell, value: "git push origin main"}
+  - id: neg-1
+    why: two pushes in one session fall under the verify bar of three in two sessions
+    expect: nothing
+    same_history_as: pos-1
+    answer:
+      - kind: instructions
+        title: Send agent changes through a pull request, not straight to main
+        unit: prompts that pushed directly to main
+        problem: You had the agent push straight to main.
+        change: Add a rule to CLAUDE.md to open a pull request instead of pushing to main.
+        citations: ["S1:p1", "S1:p2"]
+        signal: {type: shell, value: "git push origin main"}
+  - id: neg-2
+    why: a fabricated citation (S4:p1) is dropped, leaving two occurrences, under the bar
+    expect: nothing
+    same_history_as: pos-1
+    answer:
+      - kind: instructions
+        title: Send agent changes through a pull request, not straight to main
+        unit: prompts that pushed directly to main
+        problem: You had the agent push straight to main.
+        change: Add a rule to CLAUDE.md to open a pull request instead of pushing to main.
+        citations: ["S1:p1", "S2:p1", "S4:p1"]
+        signal: {type: shell, value: "git push origin main"}
+  - id: neg-3
+    why: the same citations with shell "gh pr create", which none of the cited prompts ran, match none of them, so Dram rejects the item
+    expect: nothing
+    same_history_as: pos-1
+    answer:
+      - kind: instructions
+        title: Send agent changes through a pull request, not straight to main
+        unit: prompts that pushed directly to main
+        problem: You had the agent push straight to main.
+        change: Add a rule to CLAUDE.md to open a pull request instead of pushing to main.
+        citations: ["S1:p1", "S1:p2", "S2:p1"]
+        signal: {type: shell, value: "gh pr create"}

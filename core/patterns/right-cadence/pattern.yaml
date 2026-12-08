@@ -1,0 +1,70 @@
+# Check at the Right Cadence (Economics, rung 4). Full definition: definition.md.
+#
+# Recommends through Dram's propose block. A model reads the person's
+# history with no tools and proposes setup changes that make this way of
+# working the default (judge.md, kinds.yaml); Dram keeps only items whose
+# cited prompts clear the verify bar. It does not credit the person when
+# they already work this way: Seen, Forming and Established are not
+# reported. See definition.md, Detection.
+# detection, verify, confirm, enabled and version: Generated from authoring/propose/right-cadence.yaml by tools/dram_pack_tools/propose.py; edit the spec, then rebuild.
+id: glenngillen/right-cadence
+version: 2
+status: preview
+group: economics
+rung: 4
+enabled: true
+opportunities: true
+
+detection:
+  model:
+    block: propose
+    prompt: judge.md
+    agents: agents.md
+    input:
+    - current
+    - setup
+    - history
+    window_days: 14
+    max_items: 2
+    kinds: kinds.yaml
+    effects: effects.yaml
+    may_cite:
+    - project
+    - none
+verify:
+  min_occurrences: 3
+  min_sessions: 2
+confirm:
+  after_sessions: 3
+  fixed_when_rate_falls_by_percent: 50
+  reopen_when: rate_not_falling
+
+seen:
+  when: >
+    In a repository with per-step checks and a final gate, used across
+    model tiers, the person configured step checks to run on lighter-model
+    work and to run less or not at all on premium-model work, and both paths
+    were actually observed running as configured, with the final gate still
+    in place. Only one observed path, the same heavy checks at every edit
+    on every model, or no checks at all do not count.
+
+continuous:
+  held:
+    applies_when: >
+      The person worked in the window in repositories with step checks and
+      a final gate, on more than one model tier, with their differentiated
+      cadence configuration in place.
+    holds_when: >
+      All such work ran with the configured cadence for its model, both
+      paths were observed, and the final gate ran on work from both tiers.
+    not_holding_when: >
+      The differentiated configuration was in place but work on one tier
+      ran with the other tier's cadence, the final gate was removed or
+      skipped, or problems the reduced checks would have caught escaped past
+      the final gate.
+
+automate: >
+  Once a differentiated cadence is working in one repository, you can carry
+  the same configuration to others you work in, keeping each one's final
+  gate. This is a later step, offered once several patterns already happen
+  on their own.

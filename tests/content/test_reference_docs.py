@@ -69,11 +69,11 @@ def test_references_cover_their_contract(doc, headings):
         assert h in found, f"{doc}: missing section {h}"
 
 
-def test_readiness_vocabulary_separates_the_five_terms():
+def test_readiness_vocabulary_separates_the_six_terms():
     text = (REF / "authoring.md").read_text(encoding="utf-8")
     vocab = text.split("## Readiness vocabulary", 1)[1]
     terms = re.findall(r"^\| \*\*([A-Za-z ]+)\*\* \|", vocab, re.M)
-    assert terms == ["Authored", "Structurally valid", "Evaluable", "Preview", "Stable"]
+    assert terms == ["Authored", "Structurally valid", "Evaluable", "Recommending", "Preview", "Stable"]
 
 
 def test_progression_records_the_automation_gate_and_completion_rules():

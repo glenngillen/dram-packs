@@ -1,0 +1,17 @@
+# What a proposed item may be. Listed in the prompt in this order. Generated from authoring/propose/actionable-failures.yaml by tools/dram_pack_tools/propose.py; edit the spec, then rebuild.
+kinds:
+- id: feedback-hook
+  tag: config
+  help: a PostToolUse hook in the project's .claude/settings.json, matcher "Edit|Write", that runs the
+    failing check and exits 2 with its full output on stderr, so the rule, file and line reach the agent
+    instead of a terminal or log file
+- id: check-script
+  tag: script
+  help: a change to the project's check script (for example the "lint" script in package.json) so failures
+    print the rule, file, line and a fix hint rather than an exit status alone, such as dropping a quiet
+    flag or choosing a formatter that lists each finding
+- id: instructions
+  tag: instructions
+  help: 'a rule for the project''s CLAUDE.md or AGENTS.md naming the fix for a failure that keeps recurring
+    (for example "no-raw-button: use the shared Button from components/Button") and telling the agent
+    to read the failing rule from the output before changing code'

@@ -1,0 +1,28 @@
+{
+  "items": [
+    {
+      "same_as": "",
+      "kind": "instructions",
+      "title": "Have the agent show proof before it says done",
+      "unit": "requests for proof after a change was reported done",
+      "problem": "You often had to ask for proof after the agent said a change was done: it had reported the cart fixes and the new button as finished without running npm test after its last edit.",
+      "change": "Add to CLAUDE.md in this project:\n\n## Before saying done\nAfter your last edit to code, run `npm test` (and any other check that covers the files you changed). Show the command and the summary lines of its output in your reply. If anything fails, say so first and do not describe the change as done.",
+      "existing": "",
+      "effect": "removes-turns",
+      "from_model": "",
+      "to_model": "",
+      "citations": [
+        "S1:p2",
+        "S1:p4",
+        "S2:p2"
+      ],
+      "signal": {
+        "type": "none",
+        "value": "",
+        "project": ""
+      },
+      "share": 0,
+      "forks": ""
+    }
+  ]
+}

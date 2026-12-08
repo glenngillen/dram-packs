@@ -1,0 +1,28 @@
+{
+  "items": [
+    {
+      "same_as": "",
+      "kind": "scoped-permissions",
+      "title": "Deny web fetches",
+      "unit": "permission prompts you declined",
+      "problem": "You declined the agent's web fetches.",
+      "change": "Add a deny rule for WebFetch to .claude/settings.json.",
+      "existing": "",
+      "effect": "removes-turns",
+      "from_model": "",
+      "to_model": "",
+      "citations": [
+        "S1:p1",
+        "S1:p3",
+        "S2:p1"
+      ],
+      "signal": {
+        "type": "declined",
+        "value": "WebFetch",
+        "project": ""
+      },
+      "share": 0,
+      "forks": ""
+    }
+  ]
+}

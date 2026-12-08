@@ -2,7 +2,7 @@
 
 Give your agent the build commands and conventions for a project you actually work in, in a file it loads at the start of every session.
 
-> **Detection is not available yet.** Dram cannot recognize this pattern in your sessions today, so finishing this guide will not show a recognition. The guide is still worth doing: the file helps from the next session on.
+> **Dram suggests, it does not recognize.** Dram may suggest a setup change for this pattern from your recent sessions, but it cannot yet see when you work this way, so finishing this guide will not show a recognition. The guide is still worth doing: the file helps from the next session on.
 
 ## 1. Pick a real repository
 
@@ -39,7 +39,7 @@ Start a **new session** in that repository and do a real task. Early on, ask som
 
 > How do I run this project's tests?
 
-**Done:** the agent answers from the file in a fresh session, in a repository with at least three of your main sessions in the last few weeks. That loaded, reviewed file in such a repository is what this pattern recognizes once detection is available.
+**Done:** the agent answers from the file in a fresh session, in a repository with at least three of your main sessions in the last few weeks. That loaded, reviewed file in such a repository is what this pattern recognizes once recognition is available.
 
 **Not done yet:** if you stopped after reading this guide or answering its questions, or the file was generated but not reviewed, or no new session loaded it, the pattern has not happened yet. That is fine. Nothing is recorded against you; the next step is still to review the file and use it in a new session. If the repository has fewer than three of your sessions, the loaded file is still useful, but it does not yet meet this pattern's boundary; it would once you work there regularly.
 

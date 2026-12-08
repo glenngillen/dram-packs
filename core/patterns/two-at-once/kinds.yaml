@@ -1,0 +1,11 @@
+# What a proposed item may be. Listed in the prompt in this order. Generated from authoring/propose/two-at-once.yaml by tools/dram_pack_tools/propose.py; edit the spec, then rebuild.
+kinds:
+- id: side-task-script
+  tag: script
+  help: a script (for example bin/side-task) that creates a git worktree on a new branch beside the repository
+    and starts a new agent session in it, refusing to reuse a directory another session is using
+- id: worktree-command
+  tag: skill
+  help: a slash command or skill that creates a separate worktree for a named side task and prints the
+    exact command to open a second session there, without touching the current session's directory or
+    uncommitted changes

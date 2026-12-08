@@ -1,0 +1,145 @@
+pattern: reuse-your-harness
+goal: >
+  the person's own commands, hooks, rules and settings live in one place that
+  every repository they work in picks up, instead of a copy in each one.
+why: >
+  Separate copies of the same command drift apart, and fixes made in one
+  repository never reach the other. One maintained copy that every repository
+  picks up keeps them the same.
+look_for:
+  - >
+    The person running a command or skill of their own by the same name in
+    two or more projects, where SETUP shows it defined separately in each of
+    those projects rather than once at user level or in a plugin of their
+    own. Cite the prompts that ran it in each project.
+  - >
+    A prompt asking the agent to copy or recreate a command, hook, rule or
+    setting from another repository ("copy the pr-description command from
+    lanternfish-api", "add the same format hook we have in quillmark"), or to
+    make the same fix to a project's copy that was already made in another.
+    Cite those prompts.
+  - >
+    The same rule repeated in several projects' instruction files in SETUP,
+    with prompts in those projects that rely on or restate it. Cite the
+    prompts.
+leave_out:
+  - Work in a single project, however much setup it has.
+  - Built-in commands, and commands or hooks from plugins or marketplaces the person did not write.
+  - Commands, hooks or rules already defined once at user level or in the person's own plugin and used from there.
+  - Same-named items whose content is meant to differ by project (a deploy command for each project's own target), as far as SETUP and the prompts show it.
+setup: >
+  user-level commands, skills, hooks, rules and settings (for Claude Code,
+  ~/.claude/commands, ~/.claude/skills, ~/.claude/CLAUDE.md and
+  ~/.claude/settings.json; for other agents, their user-level equivalents),
+  or a plugin the person maintains. A project-level copy of a user-level
+  item is a second copy, not sharing.
+kinds:
+  - id: user-command
+    tag: skill
+    help: >
+      one user-level command or skill made from the project copies, with the
+      project copies it replaces named for removal once the person agrees
+  - id: user-rules
+    tag: instructions
+    help: >
+      a rule moved from several projects' instruction files into the user's
+      own instruction file (such as ~/.claude/CLAUDE.md), with the project
+      lines it replaces
+  - id: user-settings
+    tag: config
+    help: >
+      a hook or permission moved from several projects' settings into the
+      user's settings (such as ~/.claude/settings.json), with the project
+      entries it replaces
+may_cite: [none, skill]
+signal_hint: >
+  Moving a copy to user level does not change how often it runs, so "none"
+  is expected; the item is closed by hand.
+effects: [removes-turns]
+rules:
+  - Name every project copy the change replaces, and say that none is deleted until the person has compared them and agreed.
+max_items: 2
+cases:
+  - id: pos-1
+    why: >
+      the person ran their own pr-description command in two repositories and
+      then had a third repository's copy made from one of them; the item cites
+      all three prompts across three sessions and proposes one user-level
+      command
+    expect: {kind: user-command, signal: none}
+    history:
+      - cwd: /home/dana/code/lanternfish-api
+        turns:
+          - prompt: Add pagination to the search endpoint.
+            calls: [{edit: src/search/handler.go}, {edit: src/search/handler_test.go}, {bash: "go test ./src/search/..."}]
+            reply: Added cursor pagination and tests.
+          - prompt: /pr-description
+            invocation: pr-description
+            calls: [{bash: "git diff main...HEAD"}]
+            reply: "## Summary\nAdds cursor pagination to the search endpoint."
+      - cwd: /home/dana/code/quillmark
+        day: 2
+        turns:
+          - prompt: Fix the footnote numbering when a section is deleted.
+            calls: [{edit: lib/footnotes.rb}, {bash: "bundle exec rspec spec/footnotes_spec.rb"}]
+            reply: Renumbering now runs after a section is removed.
+          - prompt: /pr-description
+            invocation: pr-description
+            calls: [{bash: "git diff main...HEAD"}]
+            reply: "## What changed\nFootnotes are renumbered after deletes."
+          - prompt: This repo's pr-description still has the old section order. Put Testing before Risks like the lanternfish one.
+            calls: [{edit: .claude/commands/pr-description.md}]
+            reply: Reordered the sections to match.
+      - cwd: /home/dana/code/orchard-jobs
+        day: 5
+        turns:
+          - prompt: Copy the pr-description command from lanternfish-api into this repo so I can use it here too.
+            calls: [{read: /home/dana/code/lanternfish-api/.claude/commands/pr-description.md}, {write: .claude/commands/pr-description.md}]
+            reply: Copied it to .claude/commands/pr-description.md.
+    answer:
+      - kind: user-command
+        title: Keep one pr-description command for every repository
+        unit: prompts that used or copied a project's own pr-description
+        problem: >
+          You have a separate pr-description command in lanternfish-api,
+          quillmark and now orchard-jobs. You fixed the section order in one
+          copy by hand to match another, and copied it again for a new
+          repository.
+        change: |
+          Create ~/.claude/commands/pr-description.md from the lanternfish-api copy (with Testing before Risks). Then compare it with .claude/commands/pr-description.md in quillmark and orchard-jobs, show me any differences, and once I agree remove the three project copies so every repository uses the user-level command.
+        effect: removes-turns
+        citations: ["S1:p2", "S2:p3", "S3:p1"]
+        signal: none
+  - id: neg-1
+    why: two prompts cited, each in a different session, fall under the bar of three
+    expect: nothing
+    same_history_as: pos-1
+    answer:
+      - kind: user-command
+        title: Keep one pr-description command for every repository
+        unit: prompts that used or copied a project's own pr-description
+        problem: You keep a separate pr-description command in each repository.
+        change: Move pr-description into ~/.claude/commands.
+        citations: ["S1:p2", "S3:p1"]
+  - id: neg-2
+    why: a fabricated citation (S4:p1) is dropped, leaving two occurrences, under the bar
+    expect: nothing
+    same_history_as: pos-1
+    answer:
+      - kind: user-command
+        title: Keep one pr-description command for every repository
+        unit: prompts that used or copied a project's own pr-description
+        problem: You keep a separate pr-description command in each repository.
+        change: Move pr-description into ~/.claude/commands.
+        citations: ["S1:p2", "S2:p3", "S4:p1"]
+  - id: neg-3
+    why: an item whose problem states a figure as a percentage is rejected, whatever its evidence
+    expect: nothing
+    same_history_as: pos-1
+    answer:
+      - kind: user-command
+        title: Keep one pr-description command for every repository
+        unit: prompts that used or copied a project's own pr-description
+        problem: 100% of your repositories carry their own pr-description copy.
+        change: Move pr-description into ~/.claude/commands.
+        citations: ["S1:p2", "S2:p3", "S3:p1"]

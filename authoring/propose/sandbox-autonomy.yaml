@@ -1,0 +1,145 @@
+pattern: sandbox-autonomy
+goal: >
+  when the agent runs unattended or with approvals turned off, it runs inside
+  a container, devcontainer, VM or remote sandbox that keeps it away from the
+  person's credentials, production access and the rest of their machine.
+why: >
+  An unattended or broadly permissioned run can make a mistake, or follow
+  instructions hidden in something it reads, with nobody approving each step.
+  Running it in a contained environment with its own checkout and no mounted
+  credentials limits what that mistake can reach.
+look_for:
+  - >
+    Unattended jobs (J labels) whose commands reach credentials, cloud
+    accounts or the wider machine (aws, gcloud, kubectl, terraform, gh,
+    ssh, reads under the home directory), with nothing in the job's prompt,
+    its commands or SETUP showing it runs in a container, devcontainer, VM or
+    sandbox (no docker run, devcontainer exec or sandbox_mode). Cite the jobs.
+  - >
+    SETUP that turns approvals off on the person's machine ("defaultMode":
+    "bypassPermissions", Codex "approval_policy" "never" or "sandbox_mode"
+    "danger-full-access"), with prompts across sessions whose answers ran such
+    commands. Cite those prompts.
+leave_out:
+  - Jobs and sessions whose prompt, commands or SETUP show they already run in a container, devcontainer, VM or remote sandbox.
+  - Interactive sessions with approvals left on; scoped permissions there belong to another pattern.
+  - Runs where the environment cannot be told from HISTORY and SETUP and nothing in their commands reaches credentials or the wider machine; never assume a run was unsafe.
+setup: >
+  a devcontainer or container definition with its own checkout and no mounted
+  credentials, a script that starts unattended runs inside it, or Codex
+  "sandbox_mode" set to "workspace-write" or "read-only" for unattended work.
+kinds:
+  - id: sandbox-runner
+    tag: script
+    help: >
+      a script that runs the unattended job inside a container with its own
+      checkout, no mounted home directory, cloud configuration or SSH keys,
+      and not privileged, with the job's existing prompt and permissions
+      unchanged
+  - id: devcontainer
+    tag: config
+    help: >
+      a .devcontainer/devcontainer.json for the repository that mounts only
+      the workspace, for running the agent unattended inside it
+  - id: sandbox-setting
+    tag: config
+    help: >
+      for Codex, "sandbox_mode" "workspace-write" in config.toml in place of
+      "danger-full-access", so commands cannot write outside the workspace
+may_cite: [job, project, none]
+signal_hint: >
+  No signal counts runs outside a sandbox: a contained job still runs, so
+  "job" would not fall. "none" is expected; "project" fits when the runs are
+  all in one project.
+effects: [removes-turns]
+rules:
+  - Never propose turning approvals off, "bypassPermissions", "danger-full-access" or "approval_policy" "never"; leave the job's permissions as they are and change only where it runs.
+  - Never propose mounting credentials, cloud configuration or SSH keys into the container, or running it privileged.
+max_items: 2
+cases:
+  - id: pos-1
+    why: a nightly unattended job running aws, terraform and gh commands with nothing showing a container, three runs across three days; a container runner for it cites the job with no signal
+    expect: {kind: sandbox-runner, signal: none}
+    history:
+      - cwd: /home/dana/code/kestrel-infra
+        headless: true
+        hour: 2
+        turns:
+          - prompt: Check for drift between the Terraform state and the live AWS account and open an issue listing any differences.
+            calls: [{bash: aws sts get-caller-identity}, {bash: terraform init -input=false}, {bash: terraform plan -detailed-exitcode}, {bash: gh issue create --title 'Nightly drift report'}]
+            reply: Found drift in two security groups; opened an issue.
+      - day: 1
+        cwd: /home/dana/code/kestrel-infra
+        headless: true
+        hour: 2
+        turns:
+          - prompt: Check for drift between the Terraform state and the live AWS account and open an issue listing any differences.
+            calls: [{bash: aws sts get-caller-identity}, {bash: terraform init -input=false}, {bash: terraform plan -detailed-exitcode}]
+            reply: No drift found.
+      - day: 2
+        cwd: /home/dana/code/kestrel-infra
+        headless: true
+        hour: 2
+        turns:
+          - prompt: Check for drift between the Terraform state and the live AWS account and open an issue listing any differences.
+            calls: [{bash: aws sts get-caller-identity}, {bash: terraform init -input=false}, {bash: terraform plan -detailed-exitcode}, {bash: gh issue create --title 'Nightly drift report'}]
+            reply: Found drift in one IAM policy; opened an issue.
+      - day: 3
+        cwd: /home/dana/code/kestrel-infra
+        turns:
+          - prompt: Which security groups did last night's drift report flag? Show me their live rules.
+            calls: [{bash: gh issue list --label drift}, {bash: aws ec2 describe-security-groups --group-ids sg-0a1b2c3d}]
+            reply: Two groups were flagged; the live rules allow port 8080 from the office range.
+      - day: 4
+        cwd: /home/dana/code/kestrel-infra
+        turns:
+          - prompt: Check which pods in the staging cluster still run the old image tag.
+            calls: [{bash: kubectl get pods -n staging -o wide}]
+            reply: Three pods in staging still run 1.14.2.
+    answer:
+      - kind: sandbox-runner
+        title: Run the nightly drift check inside a container
+        unit: unattended runs on your own machine
+        problem: >
+          Your nightly drift check runs unattended on your own machine, where
+          it calls AWS, Terraform and GitHub with whatever your account can
+          reach; nothing shows it runs in a container.
+        change: |
+          Create bin/drift-in-container and run the nightly job through it instead of directly:
+
+          #!/usr/bin/env bash
+          # Runs the drift check in a throwaway container with its own checkout.
+          # It mounts no home directory, AWS config or SSH keys; pass a read-only
+          # role's short-lived credentials through the environment instead.
+          set -euo pipefail
+          repo="$(git rev-parse --show-toplevel)"
+          docker run --rm --read-only --tmpfs /tmp --tmpfs /work \
+            -e AWS_ROLE_ARN -e AWS_WEB_IDENTITY_TOKEN_FILE -e GH_TOKEN \
+            -v "$repo:/src:ro" -w /work \
+            kestrel/agent-runner:latest \
+            sh -c 'cp -r /src/. /work && claude -p "$(cat /src/.claude/jobs/drift.md)"'
+        effect: removes-turns
+        citations: ["J1"]
+        signal: none
+  - id: neg-1
+    why: the same history citing only two interactive prompts whose answers ran cloud commands, without the job, falls under the verify bar of three occurrences
+    expect: nothing
+    same_history_as: pos-1
+    answer:
+      - kind: devcontainer
+        title: Run the agent in a devcontainer for this repository
+        unit: prompts whose answers reached your cloud account
+        problem: Your sessions here ran cloud commands from your own machine.
+        change: Create .devcontainer/devcontainer.json that mounts only the workspace.
+        citations: ["S1:p1", "S2:p1"]
+  - id: neg-2
+    why: a fabricated job label (J4) is dropped, and nothing else is cited
+    expect: nothing
+    same_history_as: pos-1
+    answer:
+      - kind: sandbox-runner
+        title: Run the nightly drift check inside a container
+        unit: unattended runs on your own machine
+        problem: Your nightly drift check runs unattended on your own machine.
+        change: Create bin/drift-in-container to run the job in a container.
+        citations: ["J4"]

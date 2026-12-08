@@ -1,0 +1,28 @@
+{
+  "items": [
+    {
+      "same_as": "",
+      "kind": "stop-hook",
+      "title": "Run make test before the agent can finish",
+      "unit": "prompts where make test failed after the agent said done",
+      "problem": "The agent said the pagination fix, the invoices cursor and the unknown-customer change were done, and each time make test failed when you ran it next.",
+      "change": "Add to .claude/settings.json in cormorant-api:\n\n{\n  \"hooks\": {\n    \"Stop\": [\n      {\n        \"hooks\": [\n          { \"type\": \"command\", \"command\": \"make test 1>&2 || exit 2\" }\n        ]\n      }\n    ]\n  }\n}",
+      "existing": "",
+      "effect": "removes-turns",
+      "from_model": "",
+      "to_model": "",
+      "citations": [
+        "S1:p2",
+        "S1:p4",
+        "S2:p2"
+      ],
+      "signal": {
+        "type": "tool-error",
+        "value": "make test",
+        "project": ""
+      },
+      "share": 0,
+      "forks": ""
+    }
+  ]
+}

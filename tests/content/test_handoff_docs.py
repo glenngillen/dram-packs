@@ -11,7 +11,7 @@ import re
 import pytest
 
 from dram_pack_tools.catalogue import load_catalogue
-from dram_pack_tools.readers import load_yaml
+from dram_pack_tools.readers import load_jsonl, load_yaml
 from tests.content.paths import CATALOGUE, PACK, PATTERNS, REPO
 
 pytestmark = pytest.mark.content
@@ -55,7 +55,7 @@ def section(text, heading):
 
 def test_readme_gives_verified_and_unverified_installation_separately():
     text = README.read_text(encoding="utf-8")
-    assert "glenngillen/core" in text and "dd4ca25" in text and "drafts/" in text
+    assert "glenngillen/core" in text and "80ec856" in text and "drafts/" not in text
     for cmd in ("dram pack validate .", "dram pack show --dir core", "dram pack eval core"):
         assert cmd in text, cmd
     install = section(text, "Install from the registry")
@@ -70,7 +70,7 @@ def test_readme_separates_availability_validation_evaluability_and_activation():
     body = section(text, "What installing gives you")
     for term in ("Content available", "Structurally valid", "Evaluable", "Active"):
         assert f"**{term}**" in body, term
-    assert "disabled" in body and "red" in body
+    assert "enabled: true" in body and "green" in body and "not** whether the model" in body
 
 
 def test_hand_off_docs_make_no_release_overclaims():
@@ -82,7 +82,7 @@ def test_hand_off_docs_make_no_release_overclaims():
 
 def test_readiness_records_versions_and_one_row_per_pattern_with_its_version():
     text = READINESS.read_text(encoding="utf-8")
-    assert "glenngillen/core` 0.1.0" in text and "dd4ca25" in text and "2026-12-04" in text
+    assert "glenngillen/core` 0.2.0" in text and "80ec856" in text and "2026-12-08" in text
     rows = re.findall(r"^\| `([a-z-]+)` \|.*\| (\d+) \| [^|]+ \|$", text, re.M)
     catalogue = load_catalogue(CATALOGUE)
     assert [r[0] for r in rows] == list(catalogue.ids)
@@ -114,6 +114,8 @@ def test_compatibility_records_the_integration_and_eval_results():
     text = COMPAT.read_text(encoding="utf-8")
     checks = section(text, "Checks run")
     assert "--state-dir" in checks and "pack trust glenngillen/core" in checks and "unverified" in checks
-    assert "75 unevaluable" in checks and "exit 1" in checks
-    assert "5 patterns" in checks
+    cases = [c for pid in load_catalogue(CATALOGUE).ids for c in load_jsonl(PATTERNS / pid / "eval" / "cases.jsonl")]
+    runs = sum(isinstance(c["expect"], dict) for c in cases)
+    assert f"{runs} passed" in checks and f"{len(cases) - runs} unevaluable" in checks and "exit 0" in checks
+    assert "41 patterns" in checks
     assert "verification.md" in checks

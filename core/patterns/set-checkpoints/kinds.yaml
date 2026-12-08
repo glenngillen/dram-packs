@@ -1,0 +1,15 @@
+# What a proposed item may be. Listed in the prompt in this order. Generated from authoring/propose/set-checkpoints.yaml by tools/dram_pack_tools/propose.py; edit the spec, then rebuild.
+kinds:
+- id: instructions
+  tag: instructions
+  help: a rule for CLAUDE.md or AGENTS.md, user-level or for one project, that names the risky steps seen
+    in the history and has the agent stop before each, say what it is about to do and what it affects,
+    and wait for the person's decision
+- id: ask-rule
+  tag: config
+  help: ask rules in Claude Code permissions (settings.json, user-level or for one project) for the risky
+    commands seen in the history, so the agent cannot run them without the person approving
+- id: gate-hook
+  tag: config
+  help: a PreToolUse hook that blocks a risky command and tells the agent to describe the step and wait,
+    for a step that ran without a stop although a rule was already in place

@@ -1,0 +1,28 @@
+{
+  "items": [
+    {
+      "same_as": "",
+      "kind": "routine-command",
+      "title": "Send routine edits to a lighter model",
+      "unit": "routine prompts on the premium model",
+      "problem": "You asked for docstrings, a version bump and a rename on your premium model, work a lighter model handles; the premium model stayed busy with edits that needed no design.",
+      "change": "Create .claude/commands/routine.md:\n\n---\ndescription: Routine edits (docstrings, renames, version bumps) on a lighter model\nmodel: claude-sonnet-4-5\n---\nMake this routine change: $ARGUMENTS\nKeep the change minimal and run the project's tests afterwards. If the task turns out to need design decisions, stop and say so.",
+      "existing": "",
+      "effect": "reprices",
+      "from_model": "claude-opus-4-1",
+      "to_model": "claude-sonnet-4-5",
+      "citations": [
+        "S1:p2",
+        "S1:p3",
+        "S2:p1"
+      ],
+      "signal": {
+        "type": "model",
+        "value": "claude-opus-4-1",
+        "project": ""
+      },
+      "share": 0,
+      "forks": ""
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+# What a proposed item may be. Listed in the prompt in this order. Generated from authoring/propose/reuse-your-harness.yaml by tools/dram_pack_tools/propose.py; edit the spec, then rebuild.
+kinds:
+- id: user-command
+  tag: skill
+  help: one user-level command or skill made from the project copies, with the project copies it replaces
+    named for removal once the person agrees
+- id: user-rules
+  tag: instructions
+  help: a rule moved from several projects' instruction files into the user's own instruction file (such
+    as ~/.claude/CLAUDE.md), with the project lines it replaces
+- id: user-settings
+  tag: config
+  help: a hook or permission moved from several projects' settings into the user's settings (such as ~/.claude/settings.json),
+    with the project entries it replaces

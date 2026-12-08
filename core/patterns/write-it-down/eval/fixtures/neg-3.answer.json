@@ -1,0 +1,28 @@
+{
+  "items": [
+    {
+      "same_as": "",
+      "kind": "instructions",
+      "title": "Write down that migrations run through make migrate-docker",
+      "unit": "prompts where the agent ran migrations locally",
+      "problem": "The agent ran migrations locally after you said not to.",
+      "change": "Add a migrations rule to CLAUDE.md.",
+      "existing": "",
+      "effect": "removes-turns",
+      "from_model": "",
+      "to_model": "",
+      "citations": [
+        "S1:p1",
+        "S2:p1",
+        "S2:p3"
+      ],
+      "signal": {
+        "type": "shell",
+        "value": "bin/rails db:rollback",
+        "project": ""
+      },
+      "share": 0,
+      "forks": ""
+    }
+  ]
+}

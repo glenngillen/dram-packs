@@ -1,0 +1,131 @@
+pattern: own-the-expectations
+goal: >
+  the tests or examples the work is checked against are written or reviewed by
+  the person before the agent implements, not written by the same agent
+  afterwards to match what it built.
+why: >
+  Tests written alongside or after the code tend to describe what the code
+  does, bugs included, so they pass straight away and prove little.
+  Expectations the person wrote or read before the implementation are
+  independent of it, so a pass then means something.
+look_for:
+  - >
+    A request for code and its tests together ("add X with tests", "and test
+    it") or tests after the fact ("now add tests"), whose answer edited source
+    and test files in the same step (Edit or Write calls, with the reply or
+    prompt saying tests were written, since HISTORY shows no file paths; often
+    followed by a test run), and a later prompt where the person reports a bug
+    in that code that the new tests passed over or asserted. Cite the
+    bug-reporting prompts.
+  - >
+    The same thing coming back across sessions: the person keeps finding
+    wrong behaviour the agent's own tests had locked in, which tests read
+    before the implementation would have caught.
+leave_out:
+  - Work where the person wrote the tests or cases, or asked for failing tests first and answered them before implementation began (only test files changed in that answer).
+  - Bug reports about code whose tests the person supplied or reviewed, and bugs in code the work did not touch.
+  - Work that changed no test files, which belongs to criteria in general, not to tests.
+  - Prompts whose answer only ran tests without editing.
+setup: >
+  a test-first rule in an instruction file (write or update failing tests
+  first, show them and wait for review before editing implementation files),
+  or a command or skill that writes failing tests from the person's cases and
+  stops for review (for example /repro or /tdd).
+kinds:
+  - id: instructions
+    tag: instructions
+    help: >
+      a rule for CLAUDE.md or AGENTS.md, user-level or for one project, that on
+      a feature or fix has the agent write the failing tests first, run them to
+      show they fail, and wait for the person's review before editing any
+      implementation file
+  - id: test-first-command
+    tag: skill
+    help: >
+      a slash command or skill that turns the person's cases into failing
+      tests, runs them, shows the tests and the failures, and stops; a second
+      step implements only after the person replies
+may_cite: [none, project]
+signal_hint: >
+  Tests mirroring a bug have no structural test, so "none" is expected;
+  "project" fits when the bug reports are all in one project.
+effects: [removes-turns]
+max_items: 2
+cases:
+  - id: pos-1
+    why: three changes where the agent wrote code and tests in one step and the person later found a bug the tests asserted, across two sessions; the item cites the three bug reports
+    expect: {kind: instructions, signal: none}
+    history:
+      - cwd: /home/dana/code/quillmark
+        turns:
+          - prompt: Add a parseDuration helper that accepts strings like 90s, 5m and 2h, with tests.
+            calls: [{write: src/util/duration.ts}, {write: src/util/duration.test.ts}, {bash: "npm test -- duration"}]
+            reply: Added parseDuration with tests; all pass.
+          - prompt: parseDuration('90s') returns 90 minutes, and your test expects exactly that. Seconds must be seconds.
+            calls: [{edit: src/util/duration.ts}, {edit: src/util/duration.test.ts}, {bash: "npm test -- duration"}]
+            reply: Fixed the seconds unit and the test.
+          - prompt: Add pagination to listOrders and test it.
+            calls: [{edit: src/orders/list.ts}, {write: src/orders/list.test.ts}, {bash: "npm test -- orders"}]
+            reply: listOrders now pages; the tests cover first, middle and last page.
+          - prompt: When the total is a multiple of the page size there's an extra empty last page, and the test asserts that empty page exists.
+            calls: [{edit: src/orders/list.ts}, {edit: src/orders/list.test.ts}, {bash: "npm test -- orders"}]
+            reply: Fixed the page count and the test.
+      - day: 3
+        cwd: /home/dana/code/quillmark
+        turns:
+          - prompt: Add the annual plan discount to the price calculator, with tests.
+            calls: [{edit: src/billing/price.ts}, {edit: src/billing/price.test.ts}, {bash: "npm test -- price"}]
+            reply: Added the 15 percent annual discount; tests pass.
+          - prompt: The discount gets applied twice on annual plans, and the test's expected price is the doubled discount. It should apply once.
+            calls: [{edit: src/billing/price.ts}, {edit: src/billing/price.test.ts}, {bash: "npm test -- price"}]
+            reply: The discount now applies once; updated the expected price.
+    answer:
+      - kind: instructions
+        title: Have the agent write failing tests first, for your review
+        unit: bugs found that the agent's own tests had asserted
+        problem: >
+          You asked for code and tests together, and the agent's tests matched
+          its bugs: seconds read as minutes, an empty last page, a discount
+          applied twice. Each passed straight away and you found the bug
+          yourself.
+        change: |
+          Add to CLAUDE.md in this project:
+
+          ## Tests first
+          For a feature or fix, write or update the tests first and run them to show they fail. Show me the test cases and wait for my reply before editing any file outside the test files. Then implement until those tests pass, without changing their expected values unless I agree.
+        effect: removes-turns
+        citations: ["S1:p2", "S1:p4", "S2:p2"]
+        signal: none
+  - id: neg-1
+    why: two bug reports in one session fall under the verify bar of three in two sessions
+    expect: nothing
+    same_history_as: pos-1
+    answer:
+      - kind: instructions
+        title: Have the agent write failing tests first, for your review
+        unit: bugs found that the agent's own tests had asserted
+        problem: The agent's tests matched its bugs.
+        change: Add a tests-first rule to CLAUDE.md.
+        citations: ["S1:p2", "S1:p4"]
+  - id: neg-2
+    why: a fabricated citation (S2:p7) is dropped, leaving two occurrences, under the bar
+    expect: nothing
+    same_history_as: pos-1
+    answer:
+      - kind: instructions
+        title: Have the agent write failing tests first, for your review
+        unit: bugs found that the agent's own tests had asserted
+        problem: The agent's tests matched its bugs.
+        change: Add a tests-first rule to CLAUDE.md.
+        citations: ["S1:p2", "S2:p2", "S2:p7"]
+  - id: neg-3
+    why: an item that grades the person is rejected and not shown, whatever its evidence
+    expect: nothing
+    same_history_as: pos-1
+    answer:
+      - kind: instructions
+        title: Raise your testing grade with tests first
+        unit: bugs found that the agent's own tests had asserted
+        problem: The agent's tests matched its bugs.
+        change: Add a tests-first rule to CLAUDE.md.
+        citations: ["S1:p2", "S1:p4", "S2:p2"]
