@@ -1,0 +1,268 @@
+{
+  "activity": {
+    "window": {
+      "start": "2026-11-06T00:00:00Z",
+      "end": "2026-11-20T00:00:00Z"
+    },
+    "sessions": [
+      {
+        "meta": {
+          "session_id": "s1",
+          "source": "claude",
+          "cwd": "/home/dana/code/marlow-booking",
+          "root": "/home/dana/.claude",
+          "git_branches": [
+            "main"
+          ]
+        },
+        "title": "Session 1",
+        "tokens": {},
+        "work_records": [
+          {
+            "id": "s1-w",
+            "intent": "",
+            "tokens": null,
+            "evidence_ids": [
+              "s1-p1",
+              "s1-p1-c1",
+              "s1-p1-c2",
+              "s1-p1-a",
+              "s1-p2",
+              "s1-p2-c1",
+              "s1-p2-c2",
+              "s1-p2-a"
+            ]
+          }
+        ]
+      },
+      {
+        "meta": {
+          "session_id": "s2",
+          "source": "claude",
+          "cwd": "/home/dana/code/marlow-booking",
+          "root": "/home/dana/.claude",
+          "git_branches": [
+            "main"
+          ]
+        },
+        "title": "Session 2",
+        "tokens": {},
+        "work_records": [
+          {
+            "id": "s2-w",
+            "intent": "",
+            "tokens": null,
+            "evidence_ids": [
+              "s2-p1",
+              "s2-p1-c1",
+              "s2-p1-c2",
+              "s2-p1-c3",
+              "s2-p1-a",
+              "s2-p2",
+              "s2-p2-c1",
+              "s2-p2-c2",
+              "s2-p2-c3",
+              "s2-p2-a"
+            ]
+          }
+        ]
+      },
+      {
+        "meta": {
+          "session_id": "s3",
+          "source": "claude",
+          "cwd": "/home/dana/code/marlow-booking",
+          "root": "/home/dana/.claude",
+          "git_branches": [
+            "main"
+          ]
+        },
+        "title": "Session 3",
+        "tokens": {},
+        "work_records": [
+          {
+            "id": "s3-w",
+            "intent": "",
+            "tokens": null,
+            "evidence_ids": [
+              "s3-p1",
+              "s3-p1-c1",
+              "s3-p1-c2",
+              "s3-p1-c3",
+              "s3-p1-a"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "evidence": [
+    {
+      "id": "s1-p1",
+      "role": "user",
+      "prompt": true,
+      "ref": null,
+      "text": "Add the cancellation fee to the booking summary.",
+      "timestamp": "2026-11-10T09:00:00Z"
+    },
+    {
+      "id": "s1-p1-c1",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Edit {\"file_path\": \"src/booking/summary.ts\"}",
+      "timestamp": "2026-11-10T09:00:20Z"
+    },
+    {
+      "id": "s1-p1-c2",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Edit {\"file_path\": \"src/booking/fees.ts\"}",
+      "timestamp": "2026-11-10T09:00:40Z"
+    },
+    {
+      "id": "s1-p1-a",
+      "role": "assistant",
+      "ref": null,
+      "text": "Added the fee line to the summary.",
+      "timestamp": "2026-11-10T09:00:50Z"
+    },
+    {
+      "id": "s1-p2",
+      "role": "user",
+      "prompt": true,
+      "ref": null,
+      "text": "My edits to fees.ts are gone. The other session switched to its own branch in this directory while you were working, and now your change is on the wrong branch.",
+      "timestamp": "2026-11-10T09:30:00Z"
+    },
+    {
+      "id": "s1-p2-c1",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Bash {\"command\": \"git status\"}",
+      "timestamp": "2026-11-10T09:30:20Z"
+    },
+    {
+      "id": "s1-p2-c2",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Bash {\"command\": \"git log --oneline -3\"}",
+      "timestamp": "2026-11-10T09:30:40Z"
+    },
+    {
+      "id": "s1-p2-a",
+      "role": "assistant",
+      "ref": null,
+      "text": "The working copy is on feature/reminders now; your fee edits are not in it.",
+      "timestamp": "2026-11-10T09:30:50Z"
+    },
+    {
+      "id": "s2-p1",
+      "role": "user",
+      "prompt": true,
+      "ref": null,
+      "text": "Add SMS reminders for bookings tomorrow.",
+      "timestamp": "2026-11-10T10:00:00Z"
+    },
+    {
+      "id": "s2-p1-c1",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Bash {\"command\": \"git switch -c feature/reminders\"}",
+      "timestamp": "2026-11-10T10:00:20Z"
+    },
+    {
+      "id": "s2-p1-c2",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Edit {\"file_path\": \"src/reminders/sms.ts\"}",
+      "timestamp": "2026-11-10T10:00:40Z"
+    },
+    {
+      "id": "s2-p1-c3",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Edit {\"file_path\": \"db/migrations/0042_reminders.sql\"}",
+      "timestamp": "2026-11-10T10:01:00Z"
+    },
+    {
+      "id": "s2-p1-a",
+      "role": "assistant",
+      "ref": null,
+      "text": "Created feature/reminders and added the SMS sender and a migration.",
+      "timestamp": "2026-11-10T10:01:10Z"
+    },
+    {
+      "id": "s2-p2",
+      "role": "user",
+      "prompt": true,
+      "ref": null,
+      "text": "You committed my half-finished summary.ts changes from the other session along with the reminders. Take them out of that commit.",
+      "timestamp": "2026-11-10T10:30:00Z"
+    },
+    {
+      "id": "s2-p2-c1",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Bash {\"command\": \"git reset --soft HEAD~1\"}",
+      "timestamp": "2026-11-10T10:30:20Z"
+    },
+    {
+      "id": "s2-p2-c2",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Bash {\"command\": \"git restore --staged src/booking/summary.ts\"}",
+      "timestamp": "2026-11-10T10:30:40Z"
+    },
+    {
+      "id": "s2-p2-c3",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Bash {\"command\": \"git commit -m reminders\"}",
+      "timestamp": "2026-11-10T10:31:00Z"
+    },
+    {
+      "id": "s2-p2-a",
+      "role": "assistant",
+      "ref": null,
+      "text": "The commit now holds only the reminder files.",
+      "timestamp": "2026-11-10T10:31:10Z"
+    },
+    {
+      "id": "s3-p1",
+      "role": "user",
+      "prompt": true,
+      "ref": null,
+      "text": "Both sessions added a migration numbered 0043 in the same folder and they overwrote each other. Sort out which one is which.",
+      "timestamp": "2026-11-13T09:00:00Z"
+    },
+    {
+      "id": "s3-p1-c1",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Bash {\"command\": \"ls db/migrations\"}",
+      "timestamp": "2026-11-13T09:00:20Z"
+    },
+    {
+      "id": "s3-p1-c2",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Read {\"file_path\": \"db/migrations/0043_waitlist.sql\"}",
+      "timestamp": "2026-11-13T09:00:40Z"
+    },
+    {
+      "id": "s3-p1-c3",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Edit {\"file_path\": \"db/migrations/0044_deposits.sql\"}",
+      "timestamp": "2026-11-13T09:01:00Z"
+    },
+    {
+      "id": "s3-p1-a",
+      "role": "assistant",
+      "ref": null,
+      "text": "Renumbered the deposits migration to 0044 and restored the waitlist one.",
+      "timestamp": "2026-11-13T09:01:10Z"
+    }
+  ],
+  "usage": []
+}

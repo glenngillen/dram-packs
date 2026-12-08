@@ -1,0 +1,134 @@
+pattern: save-it
+goal: >
+  a request the person keeps making is saved as their own command or skill,
+  and they run that instead of typing it again.
+why: >
+  Typing the same request again means rewording it each time and getting
+  slightly different results. A saved command or skill keeps the wording the
+  person settled on and starts the task in one line.
+look_for:
+  - >
+    The same request typed nearly word for word in two or more sessions (same
+    intent, substantially the same wording, often with the same steps listed),
+    where SETUP has no command or skill of the person's own that does it. Cite
+    every prompt that retypes it, and quote the wording they share in the
+    problem.
+  - >
+    A request SETUP already has a command or skill of the person's own for,
+    typed out by hand in two or more sessions instead of run: propose changing
+    that command if the retyped prompts add something it lacks.
+leave_out:
+  - Prompts that only share a topic ("fix the tests" on different failures, "review this" on different code) without the same intent and wording.
+  - Requests already run through a command or skill (shown as a skill run on the prompt), and built-in or plugin commands, which are not the person's own.
+  - Short continuations ("continue", "go ahead", "run the tests") that carry no wording worth saving.
+  - Repeated prompts from unattended jobs.
+setup: >
+  a command or skill of the person's own (user-level or in the project, for
+  example .claude/commands/pr-description.md) that carries the repeated
+  request's wording and steps. Built-in and plugin commands do not.
+kinds:
+  - id: new-command
+    tag: skill
+    help: >
+      a new slash command or skill of the person's own, with its full content
+      and file path, carrying the wording and steps the retyped prompts share,
+      with $ARGUMENTS for the part that changes
+  - id: extend-command
+    tag: skill
+    help: >
+      an edit to a command or skill SETUP already has, quoting what to add, so
+      it covers what the person keeps typing out by hand instead of running it
+may_cite: [none, project]
+signal_hint: >
+  A retyped request has no structural test (the steps it sets off still run
+  once it is saved), so "none" is expected; "project" fits when the repeats
+  are all in one project.
+effects: [removes-turns]
+max_items: 2
+cases:
+  - id: pos-1
+    why: the same pull request description request typed nearly word for word in three sessions with no saved command; the item cites the three prompts
+    expect: {kind: new-command, signal: none}
+    history:
+      - cwd: /home/dana/code/marlin-cli
+        turns:
+          - prompt: Add a --quiet flag to the sync command.
+            calls: [{edit: cmd/sync.go}]
+            reply: Added --quiet.
+          - prompt: Write the PR description for this branch. Summary of the change, how you tested it, and link the Linear ticket from the branch name. Then update the PR with gh.
+            calls: [{bash: "git log --oneline main..HEAD"}, {bash: "gh pr edit --body-file /tmp/pr.md"}]
+            reply: Updated the PR description with summary, testing and the MAR-212 link.
+      - day: 2
+        cwd: /home/dana/code/marlin-cli
+        turns:
+          - prompt: Make the config loader accept XDG_CONFIG_HOME.
+            calls: [{edit: internal/config/load.go}]
+            reply: The loader now checks XDG_CONFIG_HOME first.
+          - prompt: Fix the help text typo for --dry-run.
+            calls: [{edit: cmd/root.go}]
+            reply: Fixed.
+          - prompt: Write the PR description for this branch, summary, how it was tested, link the Linear ticket from the branch name, and update the PR with gh.
+            calls: [{bash: "git log --oneline main..HEAD"}, {bash: "gh pr edit --body-file /tmp/pr.md"}]
+            reply: Updated the PR with the MAR-219 link.
+      - day: 4
+        cwd: /home/dana/code/marlin-cli
+        turns:
+          - prompt: Write the PR description for this branch. Summary, testing notes, the Linear ticket link from the branch name. Update the PR with gh when done.
+            calls: [{bash: "git log --oneline main..HEAD"}, {bash: "gh pr edit --body-file /tmp/pr.md"}]
+            reply: PR description updated, linked MAR-224.
+    answer:
+      - kind: new-command
+        title: Save your PR description request as a command
+        unit: prompts that retyped the PR description request
+        problem: >
+          You typed out the same request in three sessions: write the PR
+          description with a summary, how it was tested and the Linear ticket
+          from the branch name, then update the PR with gh.
+        change: |
+          Create .claude/commands/pr-description.md:
+
+          ---
+          description: Write and update this branch's PR description
+          ---
+          Write the PR description for this branch:
+          - Summary of the change, from `git log --oneline main..HEAD` and the diff.
+          - How it was tested.
+          - A link to the Linear ticket named in the branch.
+          $ARGUMENTS
+          Then update the PR with `gh pr edit --body-file`.
+        effect: removes-turns
+        citations: ["S1:p2", "S2:p3", "S3:p1"]
+        signal: none
+  - id: neg-1
+    why: citing two of the retyped prompts, though from two sessions, falls under the verify bar of three
+    expect: nothing
+    same_history_as: pos-1
+    answer:
+      - kind: new-command
+        title: Save your PR description request as a command
+        unit: prompts that retyped the PR description request
+        problem: You retyped the PR description request.
+        change: Create a /pr-description command.
+        citations: ["S1:p2", "S3:p1"]
+  - id: neg-2
+    why: a fabricated citation (S3:p4) is dropped, leaving two occurrences, under the bar
+    expect: nothing
+    same_history_as: pos-1
+    answer:
+      - kind: new-command
+        title: Save your PR description request as a command
+        unit: prompts that retyped the PR description request
+        problem: You retyped the PR description request.
+        change: Create a /pr-description command.
+        citations: ["S1:p2", "S2:p3", "S3:p4"]
+  - id: neg-3
+    why: an item that grades the person is rejected and not shown, whatever its evidence
+    expect: nothing
+    same_history_as: pos-1
+    answer:
+      - kind: new-command
+        title: Improve your reuse grade with a command
+        unit: prompts that retyped the PR description request
+        problem: You retyped the PR description request.
+        change: Create a /pr-description command.
+        citations: ["S1:p2", "S2:p3", "S3:p1"]

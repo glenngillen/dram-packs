@@ -1,0 +1,28 @@
+{
+  "items": [
+    {
+      "same_as": "",
+      "kind": "new-command",
+      "title": "Save your PR description request as a command",
+      "unit": "prompts that retyped the PR description request",
+      "problem": "You typed out the same request in three sessions: write the PR description with a summary, how it was tested and the Linear ticket from the branch name, then update the PR with gh.",
+      "change": "Create .claude/commands/pr-description.md:\n\n---\ndescription: Write and update this branch's PR description\n---\nWrite the PR description for this branch:\n- Summary of the change, from `git log --oneline main..HEAD` and the diff.\n- How it was tested.\n- A link to the Linear ticket named in the branch.\n$ARGUMENTS\nThen update the PR with `gh pr edit --body-file`.",
+      "existing": "",
+      "effect": "removes-turns",
+      "from_model": "",
+      "to_model": "",
+      "citations": [
+        "S1:p2",
+        "S2:p3",
+        "S3:p1"
+      ],
+      "signal": {
+        "type": "none",
+        "value": "",
+        "project": ""
+      },
+      "share": 0,
+      "forks": ""
+    }
+  ]
+}

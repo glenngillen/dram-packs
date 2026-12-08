@@ -1,0 +1,28 @@
+{
+  "items": [
+    {
+      "same_as": "",
+      "kind": "handoff-command",
+      "title": "Write a handoff before long breaks and start fresh from it",
+      "unit": "large contexts resumed after the cache expired",
+      "problem": "You came back to a large session after a long break and carried on in it, so its whole context was sent again each time: after the dead-letter work, before the dead-letter tests and after lunch on the worker bootstrap.",
+      "change": "Create .claude/commands/handoff.md:\n\n---\ndescription: Write a short handoff before a break\n---\nWrite HANDOFF.md in the repository root: the goal, the decisions made and why, what is done, what is next, and anything that must not be lost. Keep it under forty lines. Then tell me to start a fresh session with \"Read HANDOFF.md and continue\".",
+      "existing": "",
+      "effect": "avoids-rebuilds",
+      "from_model": "",
+      "to_model": "",
+      "citations": [
+        "S1:p2",
+        "S1:p4",
+        "S2:p2"
+      ],
+      "signal": {
+        "type": "cache-rebuild",
+        "value": "idle",
+        "project": ""
+      },
+      "share": 0,
+      "forks": ""
+    }
+  ]
+}

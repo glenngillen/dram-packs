@@ -1,0 +1,279 @@
+{
+  "activity": {
+    "window": {
+      "start": "2026-11-06T00:00:00Z",
+      "end": "2026-11-20T00:00:00Z"
+    },
+    "sessions": [
+      {
+        "meta": {
+          "session_id": "s1",
+          "source": "claude",
+          "cwd": "/home/dana/code/parcel-relay",
+          "root": "/home/dana/.claude",
+          "git_branches": [
+            "main"
+          ]
+        },
+        "title": "Session 1",
+        "tokens": {},
+        "work_records": [
+          {
+            "id": "s1-w",
+            "intent": "",
+            "tokens": null,
+            "evidence_ids": [
+              "s1-p1",
+              "s1-p1-c1",
+              "s1-p1-c2",
+              "s1-p1-c3",
+              "s1-p1-c4",
+              "s1-p1-a",
+              "s1-p2",
+              "s1-p2-c1",
+              "s1-p2-a"
+            ]
+          }
+        ]
+      },
+      {
+        "meta": {
+          "session_id": "s2",
+          "source": "claude",
+          "cwd": "/home/dana/code/parcel-relay",
+          "root": "/home/dana/.claude",
+          "git_branches": [
+            "main"
+          ]
+        },
+        "title": "Session 2",
+        "tokens": {},
+        "work_records": [
+          {
+            "id": "s2-w",
+            "intent": "",
+            "tokens": null,
+            "evidence_ids": [
+              "s2-p1",
+              "s2-p1-c1",
+              "s2-p1-c2",
+              "s2-p1-c3",
+              "s2-p1-c4",
+              "s2-p1-a",
+              "s2-p2",
+              "s2-p2-c1",
+              "s2-p2-a"
+            ]
+          }
+        ]
+      },
+      {
+        "meta": {
+          "session_id": "s3",
+          "source": "claude",
+          "cwd": "/home/dana/code/parcel-relay",
+          "root": "/home/dana/.claude",
+          "git_branches": [
+            "main"
+          ]
+        },
+        "title": "Session 3",
+        "tokens": {},
+        "work_records": [
+          {
+            "id": "s3-w",
+            "intent": "",
+            "tokens": null,
+            "evidence_ids": [
+              "s3-p1",
+              "s3-p1-c1",
+              "s3-p1-c2",
+              "s3-p1-c3",
+              "s3-p1-c4",
+              "s3-p1-a"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "evidence": [
+    {
+      "id": "s1-p1",
+      "role": "user",
+      "prompt": true,
+      "ref": null,
+      "text": "/deps-update",
+      "timestamp": "2026-11-10T09:00:00Z",
+      "invocation": "deps-update"
+    },
+    {
+      "id": "s1-p1-c1",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Bash {\"command\": \"npm outdated\"}",
+      "timestamp": "2026-11-10T09:00:20Z"
+    },
+    {
+      "id": "s1-p1-c2",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Edit {\"file_path\": \"package.json\"}",
+      "timestamp": "2026-11-10T09:00:40Z"
+    },
+    {
+      "id": "s1-p1-c3",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Bash {\"command\": \"npm install\"}",
+      "timestamp": "2026-11-10T09:01:00Z"
+    },
+    {
+      "id": "s1-p1-c4",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Bash {\"command\": \"npm test\"}",
+      "timestamp": "2026-11-10T09:01:20Z"
+    },
+    {
+      "id": "s1-p1-a",
+      "role": "assistant",
+      "ref": null,
+      "text": "Bumped seven minor versions; tests pass. Ready for a PR.",
+      "timestamp": "2026-11-10T09:01:30Z"
+    },
+    {
+      "id": "s1-p2",
+      "role": "user",
+      "prompt": true,
+      "ref": null,
+      "text": "Open the PR for that.",
+      "timestamp": "2026-11-10T09:30:00Z"
+    },
+    {
+      "id": "s1-p2-c1",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Bash {\"command\": \"gh pr create --fill\"}",
+      "timestamp": "2026-11-10T09:30:20Z"
+    },
+    {
+      "id": "s1-p2-a",
+      "role": "assistant",
+      "ref": null,
+      "text": "Opened the dependency update PR.",
+      "timestamp": "2026-11-10T09:30:30Z"
+    },
+    {
+      "id": "s2-p1",
+      "role": "user",
+      "prompt": true,
+      "ref": null,
+      "text": "/deps-update",
+      "timestamp": "2026-11-14T09:00:00Z",
+      "invocation": "deps-update"
+    },
+    {
+      "id": "s2-p1-c1",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Bash {\"command\": \"npm outdated\"}",
+      "timestamp": "2026-11-14T09:00:20Z"
+    },
+    {
+      "id": "s2-p1-c2",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Edit {\"file_path\": \"package.json\"}",
+      "timestamp": "2026-11-14T09:00:40Z"
+    },
+    {
+      "id": "s2-p1-c3",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Bash {\"command\": \"npm install\"}",
+      "timestamp": "2026-11-14T09:01:00Z"
+    },
+    {
+      "id": "s2-p1-c4",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Bash {\"command\": \"npm test\"}",
+      "timestamp": "2026-11-14T09:01:20Z"
+    },
+    {
+      "id": "s2-p1-a",
+      "role": "assistant",
+      "ref": null,
+      "text": "Bumped four packages; tests pass.",
+      "timestamp": "2026-11-14T09:01:30Z"
+    },
+    {
+      "id": "s2-p2",
+      "role": "user",
+      "prompt": true,
+      "ref": null,
+      "text": "Open the PR.",
+      "timestamp": "2026-11-14T09:30:00Z"
+    },
+    {
+      "id": "s2-p2-c1",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Bash {\"command\": \"gh pr create --fill\"}",
+      "timestamp": "2026-11-14T09:30:20Z"
+    },
+    {
+      "id": "s2-p2-a",
+      "role": "assistant",
+      "ref": null,
+      "text": "Opened the PR.",
+      "timestamp": "2026-11-14T09:30:30Z"
+    },
+    {
+      "id": "s3-p1",
+      "role": "user",
+      "prompt": true,
+      "ref": null,
+      "text": "/deps-update",
+      "timestamp": "2026-11-18T09:00:00Z",
+      "invocation": "deps-update"
+    },
+    {
+      "id": "s3-p1-c1",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Bash {\"command\": \"npm outdated\"}",
+      "timestamp": "2026-11-18T09:00:20Z"
+    },
+    {
+      "id": "s3-p1-c2",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Edit {\"file_path\": \"package.json\"}",
+      "timestamp": "2026-11-18T09:00:40Z"
+    },
+    {
+      "id": "s3-p1-c3",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Bash {\"command\": \"npm install\"}",
+      "timestamp": "2026-11-18T09:01:00Z"
+    },
+    {
+      "id": "s3-p1-c4",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Bash {\"command\": \"npm test\"}",
+      "timestamp": "2026-11-18T09:01:20Z"
+    },
+    {
+      "id": "s3-p1-a",
+      "role": "assistant",
+      "ref": null,
+      "text": "Bumped five packages; one test needed a fixture update.",
+      "timestamp": "2026-11-18T09:01:30Z"
+    }
+  ],
+  "usage": []
+}

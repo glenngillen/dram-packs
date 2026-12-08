@@ -1,0 +1,28 @@
+{
+  "items": [
+    {
+      "same_as": "",
+      "kind": "instructions",
+      "title": "Send agent changes through a pull request, not straight to main",
+      "unit": "prompts that pushed directly to main",
+      "problem": "You had the agent push straight to main.",
+      "change": "Add a rule to CLAUDE.md to open a pull request instead of pushing to main.",
+      "existing": "",
+      "effect": "removes-turns",
+      "from_model": "",
+      "to_model": "",
+      "citations": [
+        "S1:p1",
+        "S1:p2",
+        "S2:p1"
+      ],
+      "signal": {
+        "type": "shell",
+        "value": "gh pr create",
+        "project": ""
+      },
+      "share": 0,
+      "forks": ""
+    }
+  ]
+}

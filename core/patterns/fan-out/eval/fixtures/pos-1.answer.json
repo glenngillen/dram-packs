@@ -1,0 +1,28 @@
+{
+  "items": [
+    {
+      "same_as": "",
+      "kind": "fan-out-command",
+      "title": "Add a command that runs one subagent per service",
+      "unit": "per-service changes done one service at a time",
+      "problem": "You asked for the same logging bump, secret audit and health check across the harbourline services, and the agent worked through the services one after another in your session.",
+      "change": "Create .claude/commands/each-service.md in harbourline:\n\n---\ndescription: Run the same task in each listed service with one subagent per service, then combine the results.\n---\nThe services are the first words of $ARGUMENTS, before the colon; the task is the rest.\nStart one subagent per service in the same turn. Brief each with the task, its service directory, and what to return: files changed, test result, anything it could not do.\nWait for all of them, then reply with one combined summary listing each service's result and every failure.",
+      "existing": "",
+      "effect": "removes-turns",
+      "from_model": "",
+      "to_model": "",
+      "citations": [
+        "S1:p1",
+        "S1:p2",
+        "S2:p1"
+      ],
+      "signal": {
+        "type": "none",
+        "value": "",
+        "project": ""
+      },
+      "share": 0,
+      "forks": ""
+    }
+  ]
+}

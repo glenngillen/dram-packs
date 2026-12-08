@@ -1,0 +1,142 @@
+pattern: size-it
+goal: >
+  large work is handed to the agent in pieces it can finish well, one goal per
+  session or task, with the breakdown made first and the pieces done one at a
+  time.
+why: >
+  An agent given one huge goal tends to spread itself thin and finish nothing
+  cleanly. Breaking the work into session-sized steps, and finishing them one
+  at a time, gives the person a checkable result at each step.
+look_for:
+  - >
+    A prompt that hands the agent one large goal or several large goals at
+    once (a migration across many modules, a multi-part feature, "do all of
+    these"), whose turn ran long enough that the context was compacted or
+    grew very large, and after which the person had to restate the goal,
+    take over a half-done piece, or start again ("you lost the second part",
+    "start over and just do the API first"). Cite the prompts that handed
+    over the combined work.
+  - >
+    The same shape coming back across sessions: large combined requests that
+    were left half-done or redone, which a standing breakdown step would
+    have sized.
+leave_out:
+  - Small requests that happen to run long (a slow test suite, a big file read once).
+  - Large work the person already broke down (they asked for steps, or picked one step from a list), and prompts that take up one step of an agreed list.
+  - Long sessions made of many separate small requests, where no one request was large.
+setup: >
+  an instruction-file rule that has the agent break large or multi-goal
+  requests into session-sized steps, list them with what "finished" means for
+  each, and stop after the first; or a command or skill that produces such a
+  breakdown before any edit.
+kinds:
+  - id: instructions
+    tag: instructions
+    help: >
+      a rule for CLAUDE.md or AGENTS.md, user-level or for one project, that
+      when a request holds several goals or work too large to finish and
+      check in one session, the agent first lists session-sized steps with
+      what "finished" means for each, does only the first, and stops
+  - id: breakdown-command
+    tag: skill
+    help: >
+      a slash command or skill (for example /breakdown) that turns a large
+      request into ordered, session-sized steps, writes them to a plan file
+      the next sessions can pick up, and makes no edits
+may_cite: [none, compaction, {context: {default_tokens: 150000}}, project]
+signal_hint: >
+  "compaction" fits when the turns of the cited large requests were compacted,
+  and "context" with a token floor when they grew very large without
+  compacting; after a breakdown each step fits in a session and these fall.
+  Use "none" when neither happened on the cited prompts.
+effects: [removes-turns, shrinks-context]
+max_items: 2
+cases:
+  - id: pos-1
+    why: three large combined requests whose turns were compacted and which the person had to restate or restart, across two sessions; the compaction signal matches all three cited prompts
+    expect: {kind: instructions, signal: compaction}
+    history:
+      - cwd: /home/dana/code/fernhill-web
+        usage: {model: claude-sonnet-4-5, input_tokens: 60000}
+        turns:
+          - prompt: Migrate every page under src/pages from the old data hooks to React Query, update the tests, and remove the old hooks package.
+            calls: [{edit: src/pages/orders.tsx}, {edit: src/pages/customers.tsx}, {edit: src/pages/invoices.tsx}, {edit: src/pages/settings.tsx}, {bash: "npm test"}]
+            errors: [5]
+            compaction: true
+            tokens: 170000
+            reply: I've migrated four pages so far; several tests are failing and the hooks package is still referenced.
+          - prompt: You lost track of half of this. Revert settings.tsx and let's just finish orders and customers first.
+            calls: [{edit: src/pages/settings.tsx}, {bash: "npm test"}]
+            reply: Reverted settings and the orders and customers tests pass.
+          - prompt: Add CSV export, PDF export and scheduled email reports to the reporting screen.
+            calls: [{edit: src/reports/export.ts}, {edit: src/reports/pdf.ts}, {edit: src/reports/schedule.ts}, {edit: src/reports/ReportScreen.tsx}]
+            compaction: true
+            tokens: 160000
+            reply: CSV export is done; PDF and scheduling are partly wired up.
+      - cwd: /home/dana/code/fernhill-web
+        day: 3
+        usage: {model: claude-sonnet-4-5, input_tokens: 60000}
+        turns:
+          - prompt: The PDF and schedule code from last time is half-finished. Rip it out and leave only CSV.
+            calls: [{edit: src/reports/pdf.ts}, {edit: src/reports/schedule.ts}]
+            reply: Removed the partial PDF and scheduling code.
+          - prompt: Rename the account settings routes, add two-factor setup and move the profile form to the new design system.
+            calls: [{edit: src/routes.ts}, {edit: src/pages/settings.tsx}, {edit: src/auth/twoFactor.ts}, {edit: src/pages/profile.tsx}]
+            compaction: true
+            tokens: 175000
+            reply: Routes renamed and two-factor setup started; the profile form is not moved yet.
+          - prompt: Start again with just the route rename, nothing else.
+            calls: [{edit: src/routes.ts}]
+            reply: Only the routes are renamed now.
+    answer:
+      - kind: instructions
+        title: Have the agent break large requests into steps first
+        unit: large requests that ran into compaction
+        problem: >
+          You handed over the page migration, the three report exports and the
+          account settings work each in one request; each ran into compaction
+          half-done and you had to cut it back or start again.
+        change: |
+          Add to CLAUDE.md in this project:
+
+          ## Large requests
+          When a request holds more than one goal, or work you could not finish and test in one session, do not start editing. List the steps in order, each small enough to finish and test in one session, with what "finished" means for each. Then do only the first step and stop for me.
+        effect: removes-turns
+        citations: ["S1:p1", "S1:p3", "S2:p2"]
+        signal: compaction
+  - id: neg-1
+    why: two requests in one session fall under the verify bar of three in two sessions
+    expect: nothing
+    same_history_as: pos-1
+    answer:
+      - kind: instructions
+        title: Have the agent break large requests into steps first
+        unit: large requests that ran into compaction
+        problem: Your large requests ran into compaction half-done.
+        change: Add a breakdown rule to CLAUDE.md.
+        citations: ["S1:p1", "S1:p3"]
+        signal: compaction
+  - id: neg-2
+    why: a fabricated citation (S3:p1) is dropped, leaving two occurrences, under the bar
+    expect: nothing
+    same_history_as: pos-1
+    answer:
+      - kind: instructions
+        title: Have the agent break large requests into steps first
+        unit: large requests that ran into compaction
+        problem: Your large requests ran into compaction half-done.
+        change: Add a breakdown rule to CLAUDE.md.
+        citations: ["S1:p1", "S2:p2", "S3:p1"]
+        signal: compaction
+  - id: neg-3
+    why: the same citations with a context floor above any cited turn's size match none of them, so Dram rejects the item
+    expect: nothing
+    same_history_as: pos-1
+    answer:
+      - kind: instructions
+        title: Have the agent break large requests into steps first
+        unit: large requests that ran into compaction
+        problem: Your large requests ran into compaction half-done.
+        change: Add a breakdown rule to CLAUDE.md.
+        citations: ["S1:p1", "S1:p3", "S2:p2"]
+        signal: {type: context, value: 400000}

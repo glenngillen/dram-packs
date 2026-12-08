@@ -1,0 +1,28 @@
+{
+  "items": [
+    {
+      "same_as": "",
+      "kind": "headless-run",
+      "title": "Run your triage command unattended",
+      "unit": "triage runs started by hand",
+      "problem": "You ran /triage by hand in kestrel-cli every few days and each time only told the agent to apply the labels it proposed.",
+      "change": "Create scripts/triage.sh in kestrel-cli:\n\n#!/usr/bin/env bash\nset -euo pipefail\ncd \"$(dirname \"$0\")/..\"\nclaude -p \"/triage, then apply the labels you propose\" \\\n  --allowedTools \"Bash(gh issue list:*)\" \"Bash(gh issue edit:*)\"\n\nSchedule it each weekday morning with this crontab line: 0 8 * * 1-5 /home/dana/code/kestrel-cli/scripts/triage.sh",
+      "existing": "",
+      "effect": "removes-turns",
+      "from_model": "",
+      "to_model": "",
+      "citations": [
+        "S1:p1",
+        "S2:p1",
+        "S3:p1"
+      ],
+      "signal": {
+        "type": "skill",
+        "value": "triage",
+        "project": ""
+      },
+      "share": 0,
+      "forks": ""
+    }
+  ]
+}

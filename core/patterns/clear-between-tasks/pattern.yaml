@@ -1,0 +1,69 @@
+# Clear Between Tasks (Context, rung 1). Full definition: definition.md.
+#
+# Recommends through Dram's propose block. A model reads the person's
+# history with no tools and proposes setup changes that make this way of
+# working the default (judge.md, kinds.yaml); Dram keeps only items whose
+# cited prompts clear the verify bar. It does not credit the person when
+# they already work this way: Seen, Forming and Established are not
+# reported. See definition.md, Detection.
+# detection, verify, confirm, enabled and version: Generated from authoring/propose/clear-between-tasks.yaml by tools/dram_pack_tools/propose.py; edit the spec, then rebuild.
+id: glenngillen/clear-between-tasks
+version: 2
+status: preview
+group: context
+rung: 1
+enabled: true
+opportunities: true
+
+detection:
+  model:
+    block: propose
+    prompt: judge.md
+    agents: agents.md
+    input:
+    - current
+    - setup
+    - history
+    window_days: 14
+    max_items: 2
+    kinds: kinds.yaml
+    effects: effects.yaml
+    may_cite:
+    - none
+    - project
+    - context:
+        default_tokens: 150000
+    - compaction
+verify:
+  min_occurrences: 3
+  min_sessions: 2
+confirm:
+  after_sessions: 3
+  fixed_when_rate_falls_by_percent: 50
+  reopen_when: rate_not_falling
+
+seen:
+  when: >
+    After at least six of the person's own prompts on one task, the person
+    ran /clear and their next prompt started unrelated work. Compaction,
+    resuming a session and simply opening a new session are not a clear; a
+    clear after fewer prompts, or one followed by more of the same task, does
+    not count.
+
+continuous:
+  held:
+    applies_when: >
+      A session moves from substantial work on one task to unrelated work.
+    holds_when: >
+      A command or instruction rule the person owns that scopes each session
+      to one task was followed: the switch to unrelated work started from a
+      cleared or fresh context as the rule asks.
+    not_holding_when: >
+      While that rule was in place, an unrelated task still started on top of
+      the earlier task's context.
+
+automate: >
+  Add an instruction or saved command that keeps each session to one task and
+  starts the next task from a clean context. This is a later step, offered
+  once several patterns already happen on their own; it does not replace
+  clearing yourself when you switch work.

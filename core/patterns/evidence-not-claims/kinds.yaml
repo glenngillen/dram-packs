@@ -1,0 +1,12 @@
+# What a proposed item may be. Listed in the prompt in this order. Generated from authoring/propose/evidence-not-claims.yaml by tools/dram_pack_tools/propose.py; edit the spec, then rebuild.
+kinds:
+- id: instructions
+  tag: instructions
+  help: 'a rule for CLAUDE.md or AGENTS.md, user-level or for one project, that the agent reports check
+    results only from their output: quote the summary line of the last run of each check, lead with any
+    failure, error or skipped case, and never describe a failing or unfinished run as passing'
+- id: stop-hook
+  tag: config
+  help: a Stop hook in Claude Code settings that re-runs the project's check when the agent finishes and,
+    if it fails, exits 2 with the failure on stderr, so the agent cannot finish on a claim the output
+    contradicts; for when a written rule is already being broken

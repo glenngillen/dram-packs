@@ -121,10 +121,7 @@ class CoverageReport:
 def coverage(catalogue: Catalogue, patterns_dir: Path, *more_dirs: Path) -> CoverageReport:
     """A pattern counts as authored once ``<id>/pattern.yaml`` exists in any of the dirs.
 
-    The packaged pack holds only the patterns the pinned CLI can bind; the
-    rest are authored in a drafts directory. Pass both to cover the catalogue.
-    A pattern found in more than one dir is reported as unknown, so it cannot
-    ship and be drafted at once.
+    A pattern found in more than one dir is reported as unknown.
     """
     dirs = [Path(patterns_dir), *map(Path, more_dirs)]
     present: set[str] = set()

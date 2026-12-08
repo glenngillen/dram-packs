@@ -1,0 +1,382 @@
+{
+  "activity": {
+    "window": {
+      "start": "2026-11-06T00:00:00Z",
+      "end": "2026-11-20T00:00:00Z"
+    },
+    "sessions": [
+      {
+        "meta": {
+          "session_id": "s1",
+          "source": "claude",
+          "cwd": "/home/dana/code/osprey-dashboard",
+          "root": "/home/dana/.claude",
+          "git_branches": [
+            "main"
+          ]
+        },
+        "title": "Session 1",
+        "tokens": {},
+        "work_records": [
+          {
+            "id": "s1-w",
+            "intent": "",
+            "tokens": null,
+            "evidence_ids": [
+              "s1-p1",
+              "s1-p1-c1",
+              "s1-p1-c2",
+              "s1-p1-a",
+              "s1-p2",
+              "s1-p2-c1",
+              "s1-p2-a",
+              "s1-p3",
+              "s1-p3-c1",
+              "s1-p3-c1-r",
+              "s1-p3-a",
+              "s1-p4",
+              "s1-p4-c1",
+              "s1-p4-c2",
+              "s1-p4-a",
+              "s1-p5",
+              "s1-p5-c1",
+              "s1-p5-c2",
+              "s1-p5-a",
+              "s1-p6",
+              "s1-p6-c1",
+              "s1-p6-c2",
+              "s1-p6-c2-r",
+              "s1-p6-a"
+            ]
+          }
+        ]
+      },
+      {
+        "meta": {
+          "session_id": "s2",
+          "source": "claude",
+          "cwd": "/home/dana/code/osprey-dashboard",
+          "root": "/home/dana/.claude",
+          "git_branches": [
+            "main"
+          ]
+        },
+        "title": "Session 2",
+        "tokens": {},
+        "work_records": [
+          {
+            "id": "s2-w",
+            "intent": "",
+            "tokens": null,
+            "evidence_ids": [
+              "s2-p1",
+              "s2-p1-c1",
+              "s2-p1-c2",
+              "s2-p1-a",
+              "s2-p2",
+              "s2-p2-c1",
+              "s2-p2-a",
+              "s2-p3",
+              "s2-p3-c1",
+              "s2-p3-c1-r",
+              "s2-p3-a",
+              "s2-p4",
+              "s2-p4-c1",
+              "s2-p4-c2",
+              "s2-p4-a"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "evidence": [
+    {
+      "id": "s1-p1",
+      "role": "user",
+      "prompt": true,
+      "ref": null,
+      "text": "Add a label to each chart series.",
+      "timestamp": "2026-11-10T09:00:00Z"
+    },
+    {
+      "id": "s1-p1-c1",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Edit {\"file_path\": \"src/chart.ts\"}",
+      "timestamp": "2026-11-10T09:00:20Z"
+    },
+    {
+      "id": "s1-p1-c2",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Edit {\"file_path\": \"src/series.ts\"}",
+      "timestamp": "2026-11-10T09:00:40Z"
+    },
+    {
+      "id": "s1-p1-a",
+      "role": "assistant",
+      "ref": null,
+      "text": "Each series now carries a label.",
+      "timestamp": "2026-11-10T09:00:50Z"
+    },
+    {
+      "id": "s1-p2",
+      "role": "user",
+      "prompt": true,
+      "ref": null,
+      "text": "Show the label in the legend too.",
+      "timestamp": "2026-11-10T09:30:00Z"
+    },
+    {
+      "id": "s1-p2-c1",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Edit {\"file_path\": \"src/legend.ts\"}",
+      "timestamp": "2026-11-10T09:30:20Z"
+    },
+    {
+      "id": "s1-p2-a",
+      "role": "assistant",
+      "ref": null,
+      "text": "The legend shows each series label.",
+      "timestamp": "2026-11-10T09:30:30Z"
+    },
+    {
+      "id": "s1-p3",
+      "role": "user",
+      "prompt": true,
+      "ref": null,
+      "text": "Run the typecheck before I push.",
+      "timestamp": "2026-11-10T10:00:00Z"
+    },
+    {
+      "id": "s1-p3-c1",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Bash {\"command\": \"npm run typecheck\"}",
+      "timestamp": "2026-11-10T10:00:20Z"
+    },
+    {
+      "id": "s1-p3-c1-r",
+      "role": "tool_result",
+      "ref": null,
+      "text": "CALL: Bash {\"command\": \"npm run typecheck\"}\nRESULT: command failed",
+      "timestamp": "2026-11-10T10:00:25Z",
+      "tool_error": true
+    },
+    {
+      "id": "s1-p3-a",
+      "role": "assistant",
+      "ref": null,
+      "text": "npm run typecheck fails in chart.ts, from the first change: Property 'label' does not exist on type 'Series'.",
+      "timestamp": "2026-11-10T10:00:30Z"
+    },
+    {
+      "id": "s1-p4",
+      "role": "user",
+      "prompt": true,
+      "ref": null,
+      "text": "Fix it.",
+      "timestamp": "2026-11-10T10:30:00Z"
+    },
+    {
+      "id": "s1-p4-c1",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Edit {\"file_path\": \"src/types.ts\"}",
+      "timestamp": "2026-11-10T10:30:20Z"
+    },
+    {
+      "id": "s1-p4-c2",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Bash {\"command\": \"npm run typecheck\"}",
+      "timestamp": "2026-11-10T10:30:40Z"
+    },
+    {
+      "id": "s1-p4-a",
+      "role": "assistant",
+      "ref": null,
+      "text": "Added label to the Series type; the typecheck passes.",
+      "timestamp": "2026-11-10T10:30:50Z"
+    },
+    {
+      "id": "s1-p5",
+      "role": "user",
+      "prompt": true,
+      "ref": null,
+      "text": "Make the legend collapsible.",
+      "timestamp": "2026-11-10T11:00:00Z"
+    },
+    {
+      "id": "s1-p5-c1",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Edit {\"file_path\": \"src/legend.ts\"}",
+      "timestamp": "2026-11-10T11:00:20Z"
+    },
+    {
+      "id": "s1-p5-c2",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Edit {\"file_path\": \"src/legend.css\"}",
+      "timestamp": "2026-11-10T11:00:40Z"
+    },
+    {
+      "id": "s1-p5-a",
+      "role": "assistant",
+      "ref": null,
+      "text": "The legend collapses when its header is clicked.",
+      "timestamp": "2026-11-10T11:00:50Z"
+    },
+    {
+      "id": "s1-p6",
+      "role": "user",
+      "prompt": true,
+      "ref": null,
+      "text": "Add a keyboard shortcut for collapsing it, then typecheck.",
+      "timestamp": "2026-11-10T11:30:00Z"
+    },
+    {
+      "id": "s1-p6-c1",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Edit {\"file_path\": \"src/shortcuts.ts\"}",
+      "timestamp": "2026-11-10T11:30:20Z"
+    },
+    {
+      "id": "s1-p6-c2",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Bash {\"command\": \"npm run typecheck\"}",
+      "timestamp": "2026-11-10T11:30:40Z"
+    },
+    {
+      "id": "s1-p6-c2-r",
+      "role": "tool_result",
+      "ref": null,
+      "text": "CALL: Bash {\"command\": \"npm run typecheck\"}\nRESULT: command failed",
+      "timestamp": "2026-11-10T11:30:45Z",
+      "tool_error": true
+    },
+    {
+      "id": "s1-p6-a",
+      "role": "assistant",
+      "ref": null,
+      "text": "The shortcut works, but npm run typecheck fails in legend.ts from the collapsible change, where open is possibly undefined.",
+      "timestamp": "2026-11-10T11:30:50Z"
+    },
+    {
+      "id": "s2-p1",
+      "role": "user",
+      "prompt": true,
+      "ref": null,
+      "text": "Switch the tooltip to the new number formatter.",
+      "timestamp": "2026-11-12T09:00:00Z"
+    },
+    {
+      "id": "s2-p1-c1",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Edit {\"file_path\": \"src/tooltip.ts\"}",
+      "timestamp": "2026-11-12T09:00:20Z"
+    },
+    {
+      "id": "s2-p1-c2",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Edit {\"file_path\": \"src/format.ts\"}",
+      "timestamp": "2026-11-12T09:00:40Z"
+    },
+    {
+      "id": "s2-p1-a",
+      "role": "assistant",
+      "ref": null,
+      "text": "The tooltip uses the new formatter.",
+      "timestamp": "2026-11-12T09:00:50Z"
+    },
+    {
+      "id": "s2-p2",
+      "role": "user",
+      "prompt": true,
+      "ref": null,
+      "text": "Use it in the axis labels as well.",
+      "timestamp": "2026-11-12T09:30:00Z"
+    },
+    {
+      "id": "s2-p2-c1",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Edit {\"file_path\": \"src/axis.ts\"}",
+      "timestamp": "2026-11-12T09:30:20Z"
+    },
+    {
+      "id": "s2-p2-a",
+      "role": "assistant",
+      "ref": null,
+      "text": "Axis labels use the new formatter.",
+      "timestamp": "2026-11-12T09:30:30Z"
+    },
+    {
+      "id": "s2-p3",
+      "role": "user",
+      "prompt": true,
+      "ref": null,
+      "text": "Typecheck it.",
+      "timestamp": "2026-11-12T10:00:00Z"
+    },
+    {
+      "id": "s2-p3-c1",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Bash {\"command\": \"npm run typecheck\"}",
+      "timestamp": "2026-11-12T10:00:20Z"
+    },
+    {
+      "id": "s2-p3-c1-r",
+      "role": "tool_result",
+      "ref": null,
+      "text": "CALL: Bash {\"command\": \"npm run typecheck\"}\nRESULT: command failed",
+      "timestamp": "2026-11-12T10:00:25Z",
+      "tool_error": true
+    },
+    {
+      "id": "s2-p3-a",
+      "role": "assistant",
+      "ref": null,
+      "text": "npm run typecheck reports two errors in tooltip.ts from the first step; format() now takes an options object.",
+      "timestamp": "2026-11-12T10:00:30Z"
+    },
+    {
+      "id": "s2-p4",
+      "role": "user",
+      "prompt": true,
+      "ref": null,
+      "text": "Why didn't anything catch that when you edited tooltip.ts? Fix it.",
+      "timestamp": "2026-11-12T10:30:00Z"
+    },
+    {
+      "id": "s2-p4-c1",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Edit {\"file_path\": \"src/tooltip.ts\"}",
+      "timestamp": "2026-11-12T10:30:20Z"
+    },
+    {
+      "id": "s2-p4-c2",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Bash {\"command\": \"npm run typecheck\"}",
+      "timestamp": "2026-11-12T10:30:40Z"
+    },
+    {
+      "id": "s2-p4-a",
+      "role": "assistant",
+      "ref": null,
+      "text": "Fixed both calls; the typecheck passes.",
+      "timestamp": "2026-11-12T10:30:50Z"
+    }
+  ],
+  "usage": []
+}

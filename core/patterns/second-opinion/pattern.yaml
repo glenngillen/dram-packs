@@ -1,0 +1,72 @@
+# Second Opinion (Checking the work, rung 8). Full definition: definition.md.
+#
+# Recommends through Dram's propose block. A model reads the person's
+# history with no tools and proposes setup changes that make this way of
+# working the default (judge.md, kinds.yaml); Dram keeps only items whose
+# cited prompts clear the verify bar. It does not credit the person when
+# they already work this way: Seen, Forming and Established are not
+# reported. See definition.md, Detection.
+# detection, verify, confirm, enabled and version: Generated from authoring/propose/second-opinion.yaml by tools/dram_pack_tools/propose.py; edit the spec, then rebuild.
+id: glenngillen/second-opinion
+version: 2
+status: preview
+group: checking-the-work
+rung: 8
+enabled: true
+opportunities: true
+
+detection:
+  model:
+    block: propose
+    prompt: judge.md
+    agents: agents.md
+    input:
+    - current
+    - setup
+    - history
+    window_days: 14
+    max_items: 2
+    kinds: kinds.yaml
+    effects: effects.yaml
+    may_cite:
+    - none
+    - project
+verify:
+  min_occurrences: 3
+  min_sessions: 2
+confirm:
+  after_sessions: 3
+  fixed_when_rate_falls_by_percent: 50
+  reopen_when: rate_not_falling
+
+seen:
+  when: >
+    Before accepting a change that was committed or opened as a pull request,
+    the person requested or ran an independent review (their own review agent
+    or command, a built-in review command, a different model, or a fresh
+    session that did not write the code) and the review returned its result.
+    Seen completes on the review request with its result. Acting on the
+    findings, or accepting an evidenced clean result, is follow-through
+    counted only for Forming and Established; ignored findings are failed
+    follow-through that never counts toward later stages but does not
+    withdraw Seen. Asking the implementing session "is this right?" does not
+    count.
+
+continuous:
+  held:
+    applies_when: >
+      The person's agent changes are committed or opened as pull requests in
+      the window.
+    holds_when: >
+      An automated independent review (a hook, CI job or pull request
+      mechanism) actually ran on the person's changes and its findings were
+      used before the changes were accepted.
+    not_holding_when: >
+      A change was accepted without the automated review running, or with its
+      findings ignored, while the mechanism was in place.
+
+automate: >
+  Have an independent review run automatically on your changes, from a hook,
+  CI job or pull request reviewer you own, so every change gets a second
+  opinion. This is a later step, offered once several patterns already happen
+  on their own; it does not replace reading and acting on the findings.

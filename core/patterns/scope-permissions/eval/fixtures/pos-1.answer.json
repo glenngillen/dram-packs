@@ -1,0 +1,28 @@
+{
+  "items": [
+    {
+      "same_as": "",
+      "kind": "scoped-permissions",
+      "title": "Allow what the work runs and deny new package installs",
+      "unit": "permission prompts you declined",
+      "problem": "The agent kept asking to install new packages for the TOML parser, coloured output and a progress bar, and you declined each time; the commands you did let it run were the tests, the linter and read-only git.",
+      "change": "Add to .claude/settings.json in this project, merging with any existing \"permissions\":\n\n{\n  \"permissions\": {\n    \"allow\": [\n      \"Bash(npm test:*)\",\n      \"Bash(npm run lint:*)\",\n      \"Bash(git status)\",\n      \"Bash(git diff:*)\"\n    ],\n    \"deny\": [\n      \"Bash(npm install:*)\",\n      \"Bash(npm i:*)\"\n    ]\n  }\n}",
+      "existing": "",
+      "effect": "removes-turns",
+      "from_model": "",
+      "to_model": "",
+      "citations": [
+        "S1:p1",
+        "S1:p3",
+        "S2:p1"
+      ],
+      "signal": {
+        "type": "declined",
+        "value": "Bash",
+        "project": ""
+      },
+      "share": 0,
+      "forks": ""
+    }
+  ]
+}

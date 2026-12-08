@@ -1,0 +1,164 @@
+{
+  "activity": {
+    "window": {
+      "start": "2026-11-06T00:00:00Z",
+      "end": "2026-11-20T00:00:00Z"
+    },
+    "sessions": [
+      {
+        "meta": {
+          "session_id": "s1",
+          "source": "claude",
+          "cwd": "/home/dana/code/tillpoint-checkout",
+          "root": "/home/dana/.claude",
+          "git_branches": [
+            "main"
+          ]
+        },
+        "title": "Session 1",
+        "tokens": {},
+        "work_records": [
+          {
+            "id": "s1-w",
+            "intent": "",
+            "tokens": null,
+            "evidence_ids": [
+              "s1-p1",
+              "s1-p1-c1",
+              "s1-p1-c2",
+              "s1-p1-a",
+              "s1-p2",
+              "s1-p2-c1",
+              "s1-p2-c2",
+              "s1-p2-a"
+            ]
+          }
+        ]
+      },
+      {
+        "meta": {
+          "session_id": "s2",
+          "source": "claude",
+          "cwd": "/home/dana/code/tillpoint-checkout",
+          "root": "/home/dana/.claude",
+          "git_branches": [
+            "main"
+          ]
+        },
+        "title": "Session 2",
+        "tokens": {},
+        "work_records": [
+          {
+            "id": "s2-w",
+            "intent": "",
+            "tokens": null,
+            "evidence_ids": [
+              "s2-p1",
+              "s2-p1-c1",
+              "s2-p1-c2",
+              "s2-p1-c3",
+              "s2-p1-a"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "evidence": [
+    {
+      "id": "s1-p1",
+      "role": "user",
+      "prompt": true,
+      "ref": null,
+      "text": "Sentry alert from prod, fix it:\nTypeError: Cannot read properties of null (reading 'postcode')\n  at shippingQuote (src/checkout/shipping.ts:88)\nrequest_id=7f3a2c release=checkout@4.12.0\n",
+      "timestamp": "2026-11-10T09:00:00Z"
+    },
+    {
+      "id": "s1-p1-c1",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Read {\"file_path\": \"src/checkout/shipping.ts\"}",
+      "timestamp": "2026-11-10T09:00:20Z"
+    },
+    {
+      "id": "s1-p1-c2",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Edit {\"file_path\": \"src/checkout/shipping.ts\"}",
+      "timestamp": "2026-11-10T09:00:40Z"
+    },
+    {
+      "id": "s1-p1-a",
+      "role": "assistant",
+      "ref": null,
+      "text": "Added a null guard for the address before reading the postcode.",
+      "timestamp": "2026-11-10T09:00:50Z"
+    },
+    {
+      "id": "s1-p2",
+      "role": "user",
+      "prompt": true,
+      "ref": null,
+      "text": "Another one from production logs:\nERROR payments.webhook duplicate key value violates unique constraint \"refunds_provider_ref_key\" host=web-prod-3\n",
+      "timestamp": "2026-11-10T09:30:00Z"
+    },
+    {
+      "id": "s1-p2-c1",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Read {\"file_path\": \"src/payments/webhook.ts\"}",
+      "timestamp": "2026-11-10T09:30:20Z"
+    },
+    {
+      "id": "s1-p2-c2",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Edit {\"file_path\": \"src/payments/webhook.ts\"}",
+      "timestamp": "2026-11-10T09:30:40Z"
+    },
+    {
+      "id": "s1-p2-a",
+      "role": "assistant",
+      "ref": null,
+      "text": "The webhook now ignores a refund it has already stored.",
+      "timestamp": "2026-11-10T09:30:50Z"
+    },
+    {
+      "id": "s2-p1",
+      "role": "user",
+      "prompt": true,
+      "ref": null,
+      "text": "The postcode crash is back in prod after the release:\nTypeError: Cannot read properties of null (reading 'postcode')\n  at shippingQuote (src/checkout/shipping.ts:91)\nrelease=checkout@4.13.1\n",
+      "timestamp": "2026-11-14T09:00:00Z"
+    },
+    {
+      "id": "s2-p1-c1",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Read {\"file_path\": \"src/checkout/shipping.ts\"}",
+      "timestamp": "2026-11-14T09:00:20Z"
+    },
+    {
+      "id": "s2-p1-c2",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Edit {\"file_path\": \"src/checkout/shipping.ts\"}",
+      "timestamp": "2026-11-14T09:00:40Z"
+    },
+    {
+      "id": "s2-p1-c3",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Edit {\"file_path\": \"src/checkout/address.ts\"}",
+      "timestamp": "2026-11-14T09:01:00Z"
+    },
+    {
+      "id": "s2-p1-a",
+      "role": "assistant",
+      "ref": null,
+      "text": "The guard was lost when the quote was refactored; restored it in the address helper.",
+      "timestamp": "2026-11-14T09:01:10Z"
+    }
+  ],
+  "usage": []
+}

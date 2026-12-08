@@ -1,0 +1,148 @@
+pattern: right-size-it
+goal: >
+  routine work (renames, docstrings, formatting, version bumps, simple fixes)
+  runs on a lighter model chosen on purpose, and the premium model is kept for
+  hard problems.
+why: >
+  Routine edits rarely need the most capable model. Sending them to a lighter
+  one by default, with a deliberate switch back for hard work, keeps the
+  premium model for the problems that need it.
+look_for:
+  - >
+    Prompts asking for routine work (a rename, docstrings, formatting, a
+    version bump, a changelog entry, a one-line fix) that ran on the premium
+    model the person usually uses and changed files there. Cite those prompts.
+  - >
+    The same kind of routine request coming back across sessions on the
+    premium model, while SETUP has no lighter default, no command, skill or
+    subagent pinned to a lighter model for that work, and the totals of spend
+    by model are mostly premium.
+leave_out:
+  - Prompts whose work is not plainly routine (design, debugging, a change across many files with judgement calls), and prompts that changed no files.
+  - People whose usual model is already a lighter one; using it is not a choice to make.
+  - Model switches the person did not ask for (a fallback after a limit or an error, shown as model-switch with no prompt asking for it), and lighter attempts that were then redone on the premium model.
+  - Work done by subagents that SETUP or the harness already pins to a lighter model.
+setup: >
+  a lighter default model in settings with the premium model chosen on purpose
+  for hard work, a planning-on-premium, executing-on-lighter setting, or a
+  command, skill or subagent pinned to a lighter model ("model" in its front
+  matter) for routine work.
+kinds:
+  - id: routine-command
+    tag: skill
+    help: >
+      a slash command or skill for one kind of routine work the person keeps
+      asking for (docstrings, a version bump, a rename), with a lighter model
+      in its "model" front matter
+  - id: default-model
+    tag: model
+    help: >
+      a lighter default "model" in settings for a project whose work is
+      mostly routine, with an instruction-file note on when to switch to the
+      premium model for hard work
+may_cite: [model, model-switch, project, none]
+signal_hint: >
+  "model" with the premium model's id counts routine prompts on that model and
+  falls when they move to the lighter one (a pinned subagent would not move
+  it: the prompt that calls one still runs on the session's model); give
+  "from_model" and "to_model"
+  with the "reprices" effect. Add "project" when the routine work is all in one
+  project.
+effects: [reprices, removes-turns]
+rules:
+  - With "reprices", set "from_model" to the premium model the cited prompts ran on and "to_model" to the lighter model the change uses, both as model ids from HISTORY or SETUP.
+max_items: 2
+cases:
+  - id: pos-1
+    why: routine docstring, version-bump and rename prompts on the premium model across two sessions; a lighter pinned command for routine work cites all three with the model signal
+    expect: {kind: routine-command, signal: model}
+    history:
+      - cwd: /home/dana/code/wren-sdk
+        usage: {model: claude-opus-4-1, input_tokens: 45000}
+        turns:
+          - prompt: Design the retry policy for the streaming client; I want jitter and a cap, and it must survive reconnects.
+            calls: [{read: src/wren/stream.py}, {edit: src/wren/stream.py}, {edit: src/wren/retry.py}]
+            reply: Here's the policy, exponential backoff with full jitter, capped at 30 seconds.
+          - prompt: Add docstrings to every exported function in src/wren/client.py.
+            calls: [{edit: src/wren/client.py}]
+            reply: Added docstrings to the twelve exported functions.
+          - prompt: Bump the version to 2.4.1 and add a changelog entry for the retry policy.
+            calls: [{edit: pyproject.toml}, {edit: CHANGELOG.md}]
+            reply: Bumped to 2.4.1 and added the entry.
+      - day: 3
+        cwd: /home/dana/code/wren-sdk
+        usage: {model: claude-opus-4-1, input_tokens: 38000}
+        turns:
+          - prompt: Rename fetch_user to load_user everywhere.
+            calls: [{edit: src/wren/users.py}, {edit: src/wren/client.py}, {edit: tests/test_users.py}]
+            reply: Renamed it in three files.
+          - prompt: Why does the reconnect test hang on CI only? Find the cause.
+            calls: [{read: tests/test_stream.py}, {bash: pytest tests/test_stream.py -x}]
+            reply: The test waits on a real socket timeout; CI has no loopback delay.
+    answer:
+      - kind: routine-command
+        title: Send routine edits to a lighter model
+        unit: routine prompts on the premium model
+        problem: >
+          You asked for docstrings, a version bump and a rename on your premium
+          model, work a lighter model handles; the premium model stayed busy
+          with edits that needed no design.
+        change: |
+          Create .claude/commands/routine.md:
+
+          ---
+          description: Routine edits (docstrings, renames, version bumps) on a lighter model
+          model: claude-sonnet-4-5
+          ---
+          Make this routine change: $ARGUMENTS
+          Keep the change minimal and run the project's tests afterwards. If the task turns out to need design decisions, stop and say so.
+        effect: reprices
+        from_model: claude-opus-4-1
+        to_model: claude-sonnet-4-5
+        citations: ["S1:p2", "S1:p3", "S2:p1"]
+        signal: {type: model, value: claude-opus-4-1}
+  - id: neg-1
+    why: two routine prompts in one session fall under the verify bar of three in two sessions
+    expect: nothing
+    same_history_as: pos-1
+    answer:
+      - kind: routine-command
+        title: Send routine edits to a lighter model
+        unit: routine prompts on the premium model
+        problem: You asked for routine edits on your premium model.
+        change: Create a /routine command pinned to a lighter model.
+        effect: reprices
+        from_model: claude-opus-4-1
+        to_model: claude-sonnet-4-5
+        citations: ["S1:p2", "S1:p3"]
+        signal: {type: model, value: claude-opus-4-1}
+  - id: neg-2
+    why: a fabricated citation (S4:p1) is dropped, leaving two occurrences, under the bar
+    expect: nothing
+    same_history_as: pos-1
+    answer:
+      - kind: routine-command
+        title: Send routine edits to a lighter model
+        unit: routine prompts on the premium model
+        problem: You asked for routine edits on your premium model.
+        change: Create a /routine command pinned to a lighter model.
+        effect: reprices
+        from_model: claude-opus-4-1
+        to_model: claude-sonnet-4-5
+        citations: ["S1:p2", "S2:p1", "S4:p1"]
+        signal: {type: model, value: claude-opus-4-1}
+  - id: neg-3
+    why: the same citations with the model value claude-haiku-4-5, which served none of the cited prompts, so Dram rejects the item
+    expect: nothing
+    same_history_as: pos-1
+    answer:
+      - kind: routine-command
+        title: Send routine edits to a lighter model
+        unit: routine prompts on the premium model
+        problem: You asked for routine edits on your premium model.
+        change: Create a /routine command pinned to a lighter model.
+        effect: reprices
+        from_model: claude-opus-4-1
+        to_model: claude-sonnet-4-5
+        citations: ["S1:p2", "S1:p3", "S2:p1"]
+        signal: {type: model, value: claude-haiku-4-5}

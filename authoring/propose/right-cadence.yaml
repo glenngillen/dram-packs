@@ -1,0 +1,118 @@
+pattern: right-cadence
+goal: >
+  checks run as often as the model needs: after every edit where mistakes are
+  more likely, with a final gate before "done" on every model, so heavy step
+  checks do not repeat on work they keep passing.
+why: >
+  Per-step checks help most where mistakes are more likely; on premium-model
+  work they may run after every edit and catch little. A cadence chosen on
+  purpose, with the final gate kept for every change, spends the checking
+  where it finds things.
+look_for:
+  - >
+    Prompts on a premium model whose answer ran the project's full test suite
+    or another heavy check (the same shell command) after edit after edit
+    within the one answer, with no tool-error on any of those runs, and the
+    full check also run, or run by a Stop hook in SETUP, before the answer
+    ended. Cite those prompts.
+  - >
+    A PostToolUse hook in SETUP that runs the full suite on every Edit or
+    Write, in a project whose prompts mostly run on a premium model and whose
+    SETUP or answers also show a final gate. Cite the premium prompts with
+    several edits under that hook.
+leave_out:
+  - Any prompt where one of those check runs failed (tool-error): the checks caught something there.
+  - Work on lighter models, where per-edit checks are the point.
+  - Projects with no final gate (no Stop hook in SETUP and no full check run before the answer ended); never propose fewer step checks there.
+  - Fast, targeted checks (one test file, a type check of one package) run after each edit.
+setup: >
+  a cadence chosen per model: a rule in an instruction file that runs only
+  targeted checks after each edit on the premium model and the full suite
+  once before finishing, a lighter-model command or subagent whose own hooks
+  check every edit, and a Stop hook that runs the full gate on every model.
+kinds:
+  - id: instructions
+    tag: instructions
+    help: >
+      a rule for CLAUDE.md or AGENTS.md: after each edit run only the tests for
+      the files changed, and run the full check command once before saying the
+      work is done; the final full run is never skipped
+  - id: hook-cadence
+    tag: config
+    help: >
+      a change to a PostToolUse hook that runs the full suite on every edit, so
+      it runs only the targeted check, while a Stop hook keeps running the
+      full suite before the turn ends; offered only where SETUP already has
+      that Stop hook or the change adds it
+may_cite: [project, none]
+signal_hint: >
+  No signal counts check runs per answer: a shell signal matches a prompt
+  whether the check ran once or after every edit, and a hook's own runs are
+  not in HISTORY. So "none" is expected; "project" fits when the work is all
+  in one project.
+effects: [reduces-work]
+rules:
+  - Never propose removing or skipping the final gate, never call the checks worthless, and say only what ran and that it passed.
+max_items: 2
+cases:
+  - id: pos-1
+    why: on the premium model, the full suite ran after every edit and passed every time, in three prompts across two sessions; a cadence rule that keeps the final full run cites them with no signal
+    expect: {kind: instructions, signal: none}
+    history:
+      - cwd: /home/dana/code/cobalt-web
+        usage: {model: claude-opus-4-1, input_tokens: 60000}
+        turns:
+          - prompt: Move the cart totals into a selector and use it in the header and checkout.
+            calls: [{edit: src/cart/selectors.ts}, {bash: npm test}, {edit: src/header/CartBadge.tsx}, {bash: npm test}, {edit: src/checkout/Summary.tsx}, {bash: npm test}]
+            reply: The totals selector is used in both places; tests pass.
+          - prompt: Add loading states to the order history page.
+            calls: [{edit: src/orders/History.tsx}, {bash: npm test}, {edit: src/orders/HistoryRow.tsx}, {bash: npm test}, {edit: src/orders/History.test.tsx}, {bash: npm test}]
+            reply: Added skeleton rows while orders load; tests pass.
+      - day: 2
+        cwd: /home/dana/code/cobalt-web
+        usage: {model: claude-opus-4-1, input_tokens: 58000}
+        turns:
+          - prompt: Replace the date formatting helpers with Intl.DateTimeFormat across the account pages.
+            calls: [{edit: src/account/Profile.tsx}, {bash: npm test}, {edit: src/account/Billing.tsx}, {bash: npm test}, {edit: src/account/Security.tsx}, {bash: npm test}, {edit: src/lib/dates.ts}, {bash: npm test}]
+            reply: All three pages use Intl.DateTimeFormat and the old helpers are gone; tests pass.
+    answer:
+      - kind: instructions
+        title: Run targeted tests per edit and the full suite once at the end
+        unit: premium answers that ran the full suite after each edit
+        problem: >
+          On your premium model, the agent ran the whole test suite after each
+          edit in the cart selector, order history and date formatting work,
+          and every run passed.
+        change: |
+          Add to CLAUDE.md in this project:
+
+          ## Checks
+          After each edit, run only the tests for the files you changed (`npx vitest related <files> --run`). Before you say the work is done, run `npm test` once in full and fix anything it finds. Never skip the final full run.
+        effect: reduces-work
+        share: 0
+        citations: ["S1:p1", "S1:p2", "S2:p1"]
+        signal: none
+  - id: neg-1
+    why: two prompts in one session fall under the verify bar of three in two sessions
+    expect: nothing
+    same_history_as: pos-1
+    answer:
+      - kind: instructions
+        title: Run targeted tests per edit and the full suite once at the end
+        unit: premium answers that ran the full suite after each edit
+        problem: The agent ran the whole suite after each edit on your premium model.
+        change: Add a checks cadence rule to CLAUDE.md.
+        effect: reduces-work
+        citations: ["S1:p1", "S1:p2"]
+  - id: neg-2
+    why: a fabricated citation (S2:p3) is dropped, leaving two occurrences, under the bar
+    expect: nothing
+    same_history_as: pos-1
+    answer:
+      - kind: instructions
+        title: Run targeted tests per edit and the full suite once at the end
+        unit: premium answers that ran the full suite after each edit
+        problem: The agent ran the whole suite after each edit on your premium model.
+        change: Add a checks cadence rule to CLAUDE.md.
+        effect: reduces-work
+        citations: ["S1:p1", "S2:p1", "S2:p3"]

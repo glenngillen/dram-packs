@@ -1,27 +1,45 @@
 # Give it instructions (Guides, rung 1). Full definition: definition.md.
 #
-# Disabled. Bound to the one fact a block can name today: an instruction
-# file is present in the repository. repo_file_matches is declared in the
-# registry but the pinned CLI (dd4ca25) does not run it in detection.code, so
-# this pattern would narrow to nothing even if enabled. Presence is not
-# loading, and a heading or an unfilled template is not instructions; the
-# definition still needs per-session load evidence before it can be enabled.
-# No mechanism is named: none of the runnable mechanisms reads instruction
-# files.
+# Recommends through Dram's propose block. A model reads the person's
+# history with no tools and proposes setup changes that make this way of
+# working the default (judge.md, kinds.yaml); Dram keeps only items whose
+# cited prompts clear the verify bar. It does not credit the person when
+# they already work this way: Seen, Forming and Established are not
+# reported. See definition.md, Detection.
+# detection, verify, confirm, enabled and version: Generated from authoring/propose/give-it-instructions.yaml by tools/dram_pack_tools/propose.py; edit the spec, then rebuild.
 id: glenngillen/give-it-instructions
-version: 1
+version: 2
 status: preview
 group: guides
 rung: 1
-enabled: false
+enabled: true
 opportunities: true
 
 detection:
-  code:
-    - block: repo_file_matches
-      id: instruction-file-present
-      glob: '**/{CLAUDE,AGENTS}.md'
-      present: true
+  model:
+    block: propose
+    prompt: judge.md
+    agents: agents.md
+    input:
+    - current
+    - setup
+    - history
+    window_days: 14
+    max_items: 2
+    kinds: kinds.yaml
+    effects: effects.yaml
+    may_cite:
+    - none
+    - project
+    - tool-error
+    - shell
+verify:
+  min_occurrences: 3
+  min_sessions: 2
+confirm:
+  after_sessions: 3
+  fixed_when_rate_falls_by_percent: 50
+  reopen_when: rate_not_falling
 
 seen:
   when: >

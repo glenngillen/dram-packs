@@ -1,0 +1,28 @@
+{
+  "items": [
+    {
+      "same_as": "",
+      "kind": "hook",
+      "title": "Block commits that include build output",
+      "unit": "commits redone after a correction",
+      "problem": "You told the agent that generated dist/ files must not be committed.",
+      "change": "Add a PreToolUse hook that blocks commits containing dist/.",
+      "existing": "",
+      "effect": "removes-turns",
+      "from_model": "",
+      "to_model": "",
+      "citations": [
+        "S1:p2",
+        "S2:p2",
+        "S5:p2"
+      ],
+      "signal": {
+        "type": "redo",
+        "value": "git commit",
+        "project": ""
+      },
+      "share": 0,
+      "forks": ""
+    }
+  ]
+}

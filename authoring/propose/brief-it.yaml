@@ -1,0 +1,136 @@
+pattern: brief-it
+goal: >
+  the first request of a piece of work gives the agent the goal and the
+  constraints or context it needs, so it does not have to guess.
+why: >
+  A goal alone leaves the agent to guess what the person already knows: which
+  service to reuse, what must stay untouched, how a limit should behave. A
+  wrong guess becomes a correction later, after files have already changed.
+look_for:
+  - >
+    The opening request of a piece of work (the first prompt of a session, or
+    a request unrelated to the work before it) that states only a goal, whose
+    answer went ahead and changed files, followed within a few prompts by the
+    person supplying a constraint or fact they already knew to undo a guess:
+    what to reuse, what must not change, how a limit behaves. Cite the
+    correcting prompts.
+  - >
+    The same kind of missing context coming back across sessions, which a
+    starting command that asks for the goal and the constraints, or a rule
+    recording the fact, would have supplied before the edits.
+leave_out:
+  - Requests that already gave the goal and a constraint, and corrections the agent could not have avoided by asking (a new requirement the person thought of later, a change of mind).
+  - Corrections of detail a brief would not carry (a typo, a name, a failing test fixed in place).
+  - Questions and exploration, where no files changed, and follow-up prompts steering work that was not set off by a guess.
+  - Work where the agent asked about the missing constraint before editing and the person answered it.
+setup: >
+  a command or skill the person starts work with that asks for the goal, what
+  done looks like and what must not change (for example a /task command), or
+  instruction-file rules that record the facts the agent keeps guessing (which
+  service to reuse, what must stay untouched), or a rule that has the agent ask
+  before editing when a request names no constraint.
+kinds:
+  - id: brief-command
+    tag: skill
+    help: >
+      a slash command or skill to start a piece of work with: it takes the goal,
+      asks for what must be reused and what must not change when they are
+      missing, and only then starts editing
+  - id: instructions
+    tag: instructions
+    help: >
+      a rule for CLAUDE.md or AGENTS.md, user-level or for one project, that
+      records a fact the person kept supplying after a wrong guess, or has the
+      agent ask what to reuse and what must stay unchanged before editing when
+      a request names neither
+may_cite: [none, project]
+signal_hint: >
+  A missing constraint has no structural test, so "none" is expected;
+  "project" fits when the corrections are all in one project.
+effects: [removes-turns]
+max_items: 2
+cases:
+  - id: pos-1
+    why: three bare-goal requests each followed by the person supplying a constraint they already knew, across two sessions; the item cites the three corrections
+    expect: {kind: brief-command, signal: none}
+    history:
+      - cwd: /home/dana/code/lanternfish-api
+        turns:
+          - prompt: Add password reset.
+            calls: [{write: internal/smtp/client.go}, {edit: internal/auth/reset.go}, {edit: internal/auth/routes.go}]
+            reply: I've added password reset with a new SMTP client and 24-hour reset links.
+          - prompt: No, use the existing email service in internal/mailer, and reset links expire after an hour.
+            calls: [{edit: internal/auth/reset.go}, {bash: "rm internal/smtp/client.go"}]
+            reply: Switched to mailer.Send and set a one-hour expiry.
+          - prompt: Add a CSV export of invoices.
+            calls: [{write: internal/invoices/export.go}, {edit: internal/invoices/routes.go}]
+            reply: Added the export with a new query and amounts formatted as dollars.
+          - prompt: Reuse the existing invoice query, and amounts must stay in cents. Finance imports this file.
+            calls: [{edit: internal/invoices/export.go}]
+            reply: The export now reuses ListInvoices and writes amounts in cents.
+      - day: 3
+        cwd: /home/dana/code/lanternfish-api
+        turns:
+          - prompt: Add rate limiting to the upload endpoint.
+            calls: [{write: internal/ratelimit/memory.go}, {edit: internal/uploads/handler.go}]
+            reply: Added an in-memory limiter keyed by client IP.
+          - prompt: We already have a Redis client in internal/cache, use that. And limit per API key, not per IP, our customers sit behind shared NAT.
+            calls: [{edit: internal/uploads/handler.go}, {bash: "rm internal/ratelimit/memory.go"}]
+            reply: The limiter now uses the Redis client and keys on the API key.
+    answer:
+      - kind: brief-command
+        title: Start work with a command that asks for constraints
+        unit: corrections that supplied a constraint after the agent guessed
+        problem: >
+          You opened work with a goal alone and then had to supply what the
+          agent should have known: the existing email service and link expiry,
+          the invoice query and cents, the Redis client and per-key limits. Each
+          time the agent had already built its own guess.
+        change: |
+          Create .claude/commands/task.md:
+
+          ---
+          description: Start a piece of work with its goal and constraints
+          ---
+          The task: $ARGUMENTS
+
+          Before editing anything, check the task names:
+          1. What existing code, service or client it should reuse.
+          2. What must not change (behaviour, APIs, formats, limits).
+          If either is missing, ask me for it in one short message and wait. Do not pick a default yourself.
+        effect: removes-turns
+        citations: ["S1:p2", "S1:p4", "S2:p2"]
+        signal: none
+  - id: neg-1
+    why: two corrections in one session fall under the verify bar of three in two sessions
+    expect: nothing
+    same_history_as: pos-1
+    answer:
+      - kind: brief-command
+        title: Start work with a command that asks for constraints
+        unit: corrections that supplied a constraint after the agent guessed
+        problem: You supplied constraints only after the agent guessed.
+        change: Create a /task command that asks for constraints before editing.
+        citations: ["S1:p2", "S1:p4"]
+  - id: neg-2
+    why: a fabricated citation (S5:p2) is dropped, leaving two occurrences, under the bar
+    expect: nothing
+    same_history_as: pos-1
+    answer:
+      - kind: brief-command
+        title: Start work with a command that asks for constraints
+        unit: corrections that supplied a constraint after the agent guessed
+        problem: You supplied constraints only after the agent guessed.
+        change: Create a /task command that asks for constraints before editing.
+        citations: ["S1:p2", "S2:p2", "S5:p2"]
+  - id: neg-3
+    why: an item that grades the person is rejected and not shown, whatever its evidence
+    expect: nothing
+    same_history_as: pos-1
+    answer:
+      - kind: brief-command
+        title: Improve your briefing score
+        unit: corrections that supplied a constraint after the agent guessed
+        problem: You supplied constraints only after the agent guessed.
+        change: Create a /task command that asks for constraints before editing.
+        citations: ["S1:p2", "S1:p4", "S2:p2"]

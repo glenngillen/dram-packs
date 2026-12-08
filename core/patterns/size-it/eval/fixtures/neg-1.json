@@ -1,0 +1,436 @@
+{
+  "activity": {
+    "window": {
+      "start": "2026-11-06T00:00:00Z",
+      "end": "2026-11-20T00:00:00Z"
+    },
+    "sessions": [
+      {
+        "meta": {
+          "session_id": "s1",
+          "source": "claude",
+          "cwd": "/home/dana/code/fernhill-web",
+          "root": "/home/dana/.claude",
+          "git_branches": [
+            "main"
+          ]
+        },
+        "title": "Session 1",
+        "tokens": {},
+        "work_records": [
+          {
+            "id": "s1-w",
+            "intent": "",
+            "tokens": null,
+            "evidence_ids": [
+              "s1-p1",
+              "s1-p1-c1",
+              "s1-p1-c2",
+              "s1-p1-c3",
+              "s1-p1-c4",
+              "s1-p1-c5",
+              "s1-p1-c5-r",
+              "s1-p1-compact",
+              "s1-p1-a",
+              "s1-p2",
+              "s1-p2-c1",
+              "s1-p2-c2",
+              "s1-p2-a",
+              "s1-p3",
+              "s1-p3-c1",
+              "s1-p3-c2",
+              "s1-p3-c3",
+              "s1-p3-c4",
+              "s1-p3-compact",
+              "s1-p3-a"
+            ]
+          }
+        ]
+      },
+      {
+        "meta": {
+          "session_id": "s2",
+          "source": "claude",
+          "cwd": "/home/dana/code/fernhill-web",
+          "root": "/home/dana/.claude",
+          "git_branches": [
+            "main"
+          ]
+        },
+        "title": "Session 2",
+        "tokens": {},
+        "work_records": [
+          {
+            "id": "s2-w",
+            "intent": "",
+            "tokens": null,
+            "evidence_ids": [
+              "s2-p1",
+              "s2-p1-c1",
+              "s2-p1-c2",
+              "s2-p1-a",
+              "s2-p2",
+              "s2-p2-c1",
+              "s2-p2-c2",
+              "s2-p2-c3",
+              "s2-p2-c4",
+              "s2-p2-compact",
+              "s2-p2-a",
+              "s2-p3",
+              "s2-p3-c1",
+              "s2-p3-a"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "evidence": [
+    {
+      "id": "s1-p1",
+      "role": "user",
+      "prompt": true,
+      "ref": null,
+      "text": "Migrate every page under src/pages from the old data hooks to React Query, update the tests, and remove the old hooks package.",
+      "timestamp": "2026-11-10T09:00:00Z"
+    },
+    {
+      "id": "s1-p1-c1",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Edit {\"file_path\": \"src/pages/orders.tsx\"}",
+      "timestamp": "2026-11-10T09:00:20Z"
+    },
+    {
+      "id": "s1-p1-c2",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Edit {\"file_path\": \"src/pages/customers.tsx\"}",
+      "timestamp": "2026-11-10T09:00:40Z"
+    },
+    {
+      "id": "s1-p1-c3",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Edit {\"file_path\": \"src/pages/invoices.tsx\"}",
+      "timestamp": "2026-11-10T09:01:00Z"
+    },
+    {
+      "id": "s1-p1-c4",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Edit {\"file_path\": \"src/pages/settings.tsx\"}",
+      "timestamp": "2026-11-10T09:01:20Z"
+    },
+    {
+      "id": "s1-p1-c5",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Bash {\"command\": \"npm test\"}",
+      "timestamp": "2026-11-10T09:01:40Z"
+    },
+    {
+      "id": "s1-p1-c5-r",
+      "role": "tool_result",
+      "ref": null,
+      "text": "CALL: Bash {\"command\": \"npm test\"}\nRESULT: command failed",
+      "timestamp": "2026-11-10T09:01:45Z",
+      "tool_error": true
+    },
+    {
+      "id": "s1-p1-compact",
+      "role": "context_event",
+      "ref": null,
+      "text": "compacted",
+      "timestamp": "2026-11-10T09:00:15Z",
+      "context_signal": {
+        "kind": "compaction"
+      }
+    },
+    {
+      "id": "s1-p1-a",
+      "role": "assistant",
+      "ref": null,
+      "text": "I've migrated four pages so far; several tests are failing and the hooks package is still referenced.",
+      "timestamp": "2026-11-10T09:01:50Z"
+    },
+    {
+      "id": "s1-p2",
+      "role": "user",
+      "prompt": true,
+      "ref": null,
+      "text": "You lost track of half of this. Revert settings.tsx and let's just finish orders and customers first.",
+      "timestamp": "2026-11-10T09:30:00Z"
+    },
+    {
+      "id": "s1-p2-c1",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Edit {\"file_path\": \"src/pages/settings.tsx\"}",
+      "timestamp": "2026-11-10T09:30:20Z"
+    },
+    {
+      "id": "s1-p2-c2",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Bash {\"command\": \"npm test\"}",
+      "timestamp": "2026-11-10T09:30:40Z"
+    },
+    {
+      "id": "s1-p2-a",
+      "role": "assistant",
+      "ref": null,
+      "text": "Reverted settings and the orders and customers tests pass.",
+      "timestamp": "2026-11-10T09:30:50Z"
+    },
+    {
+      "id": "s1-p3",
+      "role": "user",
+      "prompt": true,
+      "ref": null,
+      "text": "Add CSV export, PDF export and scheduled email reports to the reporting screen.",
+      "timestamp": "2026-11-10T10:00:00Z"
+    },
+    {
+      "id": "s1-p3-c1",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Edit {\"file_path\": \"src/reports/export.ts\"}",
+      "timestamp": "2026-11-10T10:00:20Z"
+    },
+    {
+      "id": "s1-p3-c2",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Edit {\"file_path\": \"src/reports/pdf.ts\"}",
+      "timestamp": "2026-11-10T10:00:40Z"
+    },
+    {
+      "id": "s1-p3-c3",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Edit {\"file_path\": \"src/reports/schedule.ts\"}",
+      "timestamp": "2026-11-10T10:01:00Z"
+    },
+    {
+      "id": "s1-p3-c4",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Edit {\"file_path\": \"src/reports/ReportScreen.tsx\"}",
+      "timestamp": "2026-11-10T10:01:20Z"
+    },
+    {
+      "id": "s1-p3-compact",
+      "role": "context_event",
+      "ref": null,
+      "text": "compacted",
+      "timestamp": "2026-11-10T10:00:15Z",
+      "context_signal": {
+        "kind": "compaction"
+      }
+    },
+    {
+      "id": "s1-p3-a",
+      "role": "assistant",
+      "ref": null,
+      "text": "CSV export is done; PDF and scheduling are partly wired up.",
+      "timestamp": "2026-11-10T10:01:30Z"
+    },
+    {
+      "id": "s2-p1",
+      "role": "user",
+      "prompt": true,
+      "ref": null,
+      "text": "The PDF and schedule code from last time is half-finished. Rip it out and leave only CSV.",
+      "timestamp": "2026-11-13T09:00:00Z"
+    },
+    {
+      "id": "s2-p1-c1",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Edit {\"file_path\": \"src/reports/pdf.ts\"}",
+      "timestamp": "2026-11-13T09:00:20Z"
+    },
+    {
+      "id": "s2-p1-c2",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Edit {\"file_path\": \"src/reports/schedule.ts\"}",
+      "timestamp": "2026-11-13T09:00:40Z"
+    },
+    {
+      "id": "s2-p1-a",
+      "role": "assistant",
+      "ref": null,
+      "text": "Removed the partial PDF and scheduling code.",
+      "timestamp": "2026-11-13T09:00:50Z"
+    },
+    {
+      "id": "s2-p2",
+      "role": "user",
+      "prompt": true,
+      "ref": null,
+      "text": "Rename the account settings routes, add two-factor setup and move the profile form to the new design system.",
+      "timestamp": "2026-11-13T09:30:00Z"
+    },
+    {
+      "id": "s2-p2-c1",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Edit {\"file_path\": \"src/routes.ts\"}",
+      "timestamp": "2026-11-13T09:30:20Z"
+    },
+    {
+      "id": "s2-p2-c2",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Edit {\"file_path\": \"src/pages/settings.tsx\"}",
+      "timestamp": "2026-11-13T09:30:40Z"
+    },
+    {
+      "id": "s2-p2-c3",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Edit {\"file_path\": \"src/auth/twoFactor.ts\"}",
+      "timestamp": "2026-11-13T09:31:00Z"
+    },
+    {
+      "id": "s2-p2-c4",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Edit {\"file_path\": \"src/pages/profile.tsx\"}",
+      "timestamp": "2026-11-13T09:31:20Z"
+    },
+    {
+      "id": "s2-p2-compact",
+      "role": "context_event",
+      "ref": null,
+      "text": "compacted",
+      "timestamp": "2026-11-13T09:30:15Z",
+      "context_signal": {
+        "kind": "compaction"
+      }
+    },
+    {
+      "id": "s2-p2-a",
+      "role": "assistant",
+      "ref": null,
+      "text": "Routes renamed and two-factor setup started; the profile form is not moved yet.",
+      "timestamp": "2026-11-13T09:31:30Z"
+    },
+    {
+      "id": "s2-p3",
+      "role": "user",
+      "prompt": true,
+      "ref": null,
+      "text": "Start again with just the route rename, nothing else.",
+      "timestamp": "2026-11-13T10:00:00Z"
+    },
+    {
+      "id": "s2-p3-c1",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Edit {\"file_path\": \"src/routes.ts\"}",
+      "timestamp": "2026-11-13T10:00:20Z"
+    },
+    {
+      "id": "s2-p3-a",
+      "role": "assistant",
+      "ref": null,
+      "text": "Only the routes are renamed now.",
+      "timestamp": "2026-11-13T10:00:30Z"
+    }
+  ],
+  "usage": [
+    {
+      "basis": "reported",
+      "id": "s1-p1-u",
+      "model": "claude-sonnet-4-5",
+      "native": {},
+      "ref": null,
+      "session_id": "s1",
+      "source": "claude",
+      "timestamp": "2026-11-10T09:00:10Z",
+      "tokens": {
+        "input_tokens": 170000,
+        "output_tokens": 800,
+        "total_tokens": 170800
+      }
+    },
+    {
+      "basis": "reported",
+      "id": "s1-p2-u",
+      "model": "claude-sonnet-4-5",
+      "native": {},
+      "ref": null,
+      "session_id": "s1",
+      "source": "claude",
+      "timestamp": "2026-11-10T09:30:10Z",
+      "tokens": {
+        "input_tokens": 60000,
+        "output_tokens": 800,
+        "total_tokens": 60800
+      }
+    },
+    {
+      "basis": "reported",
+      "id": "s1-p3-u",
+      "model": "claude-sonnet-4-5",
+      "native": {},
+      "ref": null,
+      "session_id": "s1",
+      "source": "claude",
+      "timestamp": "2026-11-10T10:00:10Z",
+      "tokens": {
+        "input_tokens": 160000,
+        "output_tokens": 800,
+        "total_tokens": 160800
+      }
+    },
+    {
+      "basis": "reported",
+      "id": "s2-p1-u",
+      "model": "claude-sonnet-4-5",
+      "native": {},
+      "ref": null,
+      "session_id": "s2",
+      "source": "claude",
+      "timestamp": "2026-11-13T09:00:10Z",
+      "tokens": {
+        "input_tokens": 60000,
+        "output_tokens": 800,
+        "total_tokens": 60800
+      }
+    },
+    {
+      "basis": "reported",
+      "id": "s2-p2-u",
+      "model": "claude-sonnet-4-5",
+      "native": {},
+      "ref": null,
+      "session_id": "s2",
+      "source": "claude",
+      "timestamp": "2026-11-13T09:30:10Z",
+      "tokens": {
+        "input_tokens": 175000,
+        "output_tokens": 800,
+        "total_tokens": 175800
+      }
+    },
+    {
+      "basis": "reported",
+      "id": "s2-p3-u",
+      "model": "claude-sonnet-4-5",
+      "native": {},
+      "ref": null,
+      "session_id": "s2",
+      "source": "claude",
+      "timestamp": "2026-11-13T10:00:10Z",
+      "tokens": {
+        "input_tokens": 60000,
+        "output_tokens": 800,
+        "total_tokens": 60800
+      }
+    }
+  ]
+}

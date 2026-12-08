@@ -1,6 +1,6 @@
 # Give it instructions
 
-Source ID `give-it-instructions`; pattern `glenngillen/give-it-instructions`; Guides, rung 1. Recognize useful instructions loaded in repositories the person regularly uses. Intended detection: a code check.
+Source ID `give-it-instructions`; pattern `glenngillen/give-it-instructions`; Guides, rung 1. Recognize useful instructions loaded in repositories the person regularly uses. Intended recognition: a code check. Today it recommends through Dram's `propose` block instead; see [Detection](#detection).
 
 Shared rules: [evidence](../../reference/evidence.md), [parameters](../../reference/parameters.md), [progression](../../reference/progression.md), [authoring and readiness](../../reference/authoring.md). This file states only what is specific to this pattern.
 
@@ -23,7 +23,7 @@ Shared rules: [evidence](../../reference/evidence.md), [parameters](../../refere
 
 ## Status
 
-**Disabled** (`enabled: false`). Readiness: authored; structurally valid on the pinned CLI (`dd4ca25`); **not evaluable**. It names blocks (see [why disabled](#why-disabled)), but every case in `eval/cases.jsonl` carries its own unevaluable reason, because no named block can tell the cases apart. This is the pack's complete reference pattern.
+**Enabled, preview** (`enabled: true`, `status: preview`), checked at Dram `80ec856`. The pattern recommends; it does not recognize. See [Detection](#detection).
 
 ## Applicable work
 
@@ -56,7 +56,7 @@ Completing evidence: the instruction content (quoted from what was loaded) and t
 - **Cite** the attributable instruction content and its use: the loaded file's path, a quoted excerpt of its meaningful content, and the session that loaded it.
 - **Attribution**: a repository file committed to the repository, or a user-level file in the person's configuration. A file the agent wrote unreviewed is not attributable to the person.
 - **Historical**: the file must have existed and been loaded **when the session ran**. Current configuration alone cannot prove a past session read it, and a modification time alone does not prove a substantive refresh.
-- **Evidence the pinned CLI (`dd4ca25`) does not supply**: which instruction files a session loaded; their content at the time; instruction-file history per repository; per-repository session counts over the window.
+- **Evidence the pinned CLI (`80ec856`) does not supply**: which instruction files a session loaded; their content at the time; instruction-file history per repository; per-repository session counts over the window.
 
 ## Progression
 
@@ -91,29 +91,34 @@ The mechanism is instruction coverage that loads without the person: repository 
 - **Coaching**: the [guide](guide.md) suggests generating a starting file (for example with `/init` where the agent supports it), then having the person review it and add the convention they most often correct.
 - `automate` advice (a maintained user-level file) is offered only after the [automation gate](../../reference/progression.md#automation-gate).
 
-## Why disabled
+## Detection
 
-The intended code check needs facts the pinned CLI (revision `dd4ca25`) does not supply. The pattern is bound to `repo_file_matches` (an instruction file is present), which names the [in place](#mechanism) fact, but that block is declared and not run, so the pattern would narrow to nothing even if enabled. Recognizing this pattern from file presence alone would substitute a weaker definition (a file existing is not the agent reading it, and a heading is not instructions), which the pack must not do.
+Dram's `propose` block runs [judge.md](judge.md) through the person's agent CLI with every tool turned off. The model reads SETUP and HISTORY (per prompt: the prompt text, the start of the reply, tool and command names, and flags such as changes-files) and proposes setup changes. Dram keeps an item only when its citations name at least 3 prompts across 2 sessions in the last 14 days, and a structural signal, when one is named, matches those prompts. Generated from `authoring/propose/give-it-instructions.yaml`. The former binding to `repo_file_matches` (an instruction file is present) was dropped with the move to `propose`: a model-only pattern runs no code checks and names no mechanisms. Instead the judge reads the instruction files SETUP lists for the account and each project, as they are now, and counts the person's sessions per project from HISTORY.
+
+- **Looks for**: a project with at least three of the person's sessions in HISTORY for which SETUP shows no instruction file with real content, where the agent did not know a project fact (it ran the wrong build or test command and it failed, or used the wrong package manager) or the person typed the same project facts again. Those prompts are cited; they are the [opportunity](#opportunities-and-coaching) this definition already names.
+- **Proposes** ([kinds.yaml](kinds.yaml)): a new CLAUDE.md or AGENTS.md for that project, in full, with the commands and conventions the history shows, or a user-level instruction file for facts repeated across projects. Each item is sent to the agent as a setup change; a generic template or a heading is never proposed.
+- **Leaves out**: projects SETUP already covers with real instructions (missing rules there are [Write it down](../write-it-down/definition.md)'s), projects with fewer than three sessions, facts about the current change only, commands that failed for real reasons, and unattended or subagent work.
+- **Signal**: `tool-error` with the wrong command, restricted to the project, when the agent kept running a command that failed; it counts the guesses and should fall once the file exists, so Dram can confirm the fix by a falling rate. `shell` fits a wrong command that did not fail. Otherwise `project` or `none`, and the item is closed by hand.
+- **Narrower than the definition**: SETUP is the configuration when Dram runs, not when each session ran, and nothing shows which files a session loaded: a file the agent in use does not read looks like coverage, and one added since the cited sessions makes an item stale. The three-session boundary and "non-trivial" are the model's reading of HISTORY and SETUP, not code checks. Loaded instructions are never credited: Seen, Forming, Established and Continuous are not reported.
+- **Evaluation**: cases `pos-101` on in `eval/cases.jsonl` replay a hand-recorded model answer against a fixture, so they test Dram's verification (citations, evidence bar, signal, vocabulary, no-grade rule), never the model's judgement. The recognition cases stay unevaluable.
 
 ## Missing capabilities
+
+For recognition, which this pattern does not do yet:
 
 - **Instruction load evidence**: which instruction files (repository, nested and user-level) each session loaded, with their content at the time.
 - **Instruction resolution and provenance**: which files the agent in use reads, and whether a file is the person's, a template, auto-memory or agent-written.
 - **Repository/session aggregation**: per-repository counts of the person's main sessions in the window, excluding subagents and Dram's analysis sessions.
 - **File history**: instruction-file content over time, for historical loading and the four-week refresh.
 - **A deterministic non-trivial rule**, confirmed by a person (see [open questions](#open-questions)).
-- **A runnable check**: `repo_file_matches` is bound but declared and not run in `detection.code`, and only `tool_call_matches` runs as a gate. Even once it runs, presence would not express loading.
+- **A runnable check** that reads per-session instruction loading. A presence check such as `repo_file_matches` (declared, not run in `detection.code` at `80ec856`, and no longer bound here) would not express loading even once it runs.
 
-**Already computed by Dram, but not usable for detection** (rechecked at `dd4ca25`): the current text of instruction files, per account and project (as read when Dram runs, not per session). These reach only the `propose` recommendation block, as signals it may cite or as text in its no-tools HISTORY and SETUP input. A pattern's `detection.code` and `applies_to` accept only check blocks, so none of this can drive recognition yet.
+## Verify before relying on it
 
-## Verify before enabling
-
-- Loaded `CLAUDE.md` with build commands and conventions, and loaded root `AGENTS.md` plus rules, are recognized; `# Project` alone is rejected.
-- Repeated conventions in prompts with no instruction file are not recognized.
-- Two sessions do not make a repository applicable; three do.
-- Guided file creation without loading or meaningful review does not prove the pattern.
-- Unused, auto-memory and stale-for-Continuous cases produce distinct results.
-- Every case in `eval/cases.jsonl` runs (none unevaluable) and passes on the enabling CLI build.
+- On real history, items name a project with at least three of the person's sessions in HISTORY and no instruction file with real content in SETUP, and cite prompts from that project only.
+- Cited prompts show the agent missing a project fact (a wrong command that failed, a fact the person repeated), not a command that failed for real reasons.
+- The proposed file's content comes from the history (commands and conventions actually used), never a generic template; no item is proposed for a project SETUP already covers.
+- Recognition still needs every capability above; until then the recognition cases stay unevaluable.
 
 ## Open questions
 

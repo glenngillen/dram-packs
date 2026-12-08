@@ -1,0 +1,28 @@
+{
+  "items": [
+    {
+      "same_as": "",
+      "kind": "post-edit-hook",
+      "title": "Type-check after every edit in osprey-dashboard",
+      "unit": "prompts where the type check failed on an earlier edit",
+      "problem": "Type errors from an earlier edit surfaced only when you ran the type check at the end: the series label, the collapsible legend and the tooltip formatter each had to be unpicked later.",
+      "change": "Add to .claude/settings.json in osprey-dashboard:\n\n{\n  \"hooks\": {\n    \"PostToolUse\": [\n      {\n        \"matcher\": \"Edit|Write\",\n        \"hooks\": [\n          { \"type\": \"command\", \"command\": \"npm run --silent typecheck 1>&2 || exit 2\" }\n        ]\n      }\n    ]\n  }\n}",
+      "existing": "",
+      "effect": "removes-turns",
+      "from_model": "",
+      "to_model": "",
+      "citations": [
+        "S1:p3",
+        "S1:p6",
+        "S2:p3"
+      ],
+      "signal": {
+        "type": "tool-error",
+        "value": "npm run typecheck",
+        "project": ""
+      },
+      "share": 0,
+      "forks": ""
+    }
+  ]
+}

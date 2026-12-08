@@ -1,0 +1,27 @@
+{
+  "items": [
+    {
+      "same_as": "",
+      "kind": "subagent",
+      "title": "Send side tasks to a subagent",
+      "unit": "side tasks done in a full main session",
+      "problem": "You did side tasks in the main session.",
+      "change": "Add a side-task subagent.",
+      "existing": "",
+      "effect": "removes-turns",
+      "from_model": "",
+      "to_model": "",
+      "citations": [
+        "S1:p2",
+        "S1:p4"
+      ],
+      "signal": {
+        "type": "context",
+        "value": "150000",
+        "project": ""
+      },
+      "share": 0,
+      "forks": ""
+    }
+  ]
+}

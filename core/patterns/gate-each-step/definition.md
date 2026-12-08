@@ -1,6 +1,6 @@
 # Gate each step
 
-Source ID `gate-each-step`; pattern `glenngillen/gate-each-step`; Checking the work, rung 6. Catch issues through fast checks after edits or before commits. Intended detection: a code check.
+Source ID `gate-each-step`; pattern `glenngillen/gate-each-step`; Checking the work, rung 6. Catch issues through fast checks after edits or before commits. Intended recognition: a code check. Today it recommends through Dram's `propose` block instead; see [Detection](#detection).
 
 Shared rules: [evidence](../../reference/evidence.md), [parameters](../../reference/parameters.md), [progression](../../reference/progression.md), [outcomes](../../reference/outcomes.md), [authoring and readiness](../../reference/authoring.md). This file states only what is specific to this pattern.
 
@@ -26,7 +26,7 @@ Shared rules: [evidence](../../reference/evidence.md), [parameters](../../refere
 
 ## Status
 
-**Disabled** (`enabled: false`). Readiness: authored; structurally valid on the pinned CLI (`dd4ca25`); **not evaluable**. It names blocks (see [why disabled](#why-disabled)), but every case in `eval/cases.jsonl` carries its own unevaluable reason, because no named block can tell the cases apart. Named as one of the first activation candidates; it still needs the capabilities below.
+**Enabled, preview** (`enabled: true`, `status: preview`), checked at Dram `80ec856`. The pattern recommends; it does not recognize. See [Detection](#detection).
 
 ## Applicable work
 
@@ -62,7 +62,7 @@ Completing evidence: the attributable configuration and the relevant run that bl
 - **Cite** the attributable configuration (hook or pre-commit) and the run that blocked or fed back, with its output as recorded. Person-authored attribution comes from the person's configuration where the [evidence contract](../../reference/evidence.md#attribution-and-citations) allows, plus the person's prompt that started the work.
 - **Historical**: the configuration must have existed when the session ran.
 - **Bypass detection**: a commit made with `--no-verify` or an equivalent skip is evidence the gate did not run, not that it passed.
-- **Evidence the pinned CLI (`dd4ca25`) does not supply**: hook and pre-commit run results (event, command, exit status, output, duration); bypass flags; check classification (type, lint, unit test or formatter); configuration attribution and history; repository coverage.
+- **Evidence the pinned CLI (`80ec856`) does not supply**: hook and pre-commit run results (event, command, exit status, output, duration); bypass flags; check classification (type, lint, unit test or formatter); configuration attribution and history; repository coverage.
 
 ## Progression
 
@@ -95,31 +95,34 @@ The mechanism is the step gate itself.
 - **Coaching**: the [guide](guide.md) asks for an edit-time type check that the person's actual harness supports.
 - `automate` advice is offered only after the [automation gate](../../reference/progression.md#automation-gate), and never removes the final gate.
 
-## Why disabled
+## Detection
 
-The pinned CLI (revision `dd4ca25`) records no hook or pre-commit run results. The pattern is bound to `ci_runs` over `.pre-commit-config.yaml` naming a type check, linter or unit-test runner (formatters, and `ruff` because its name also matches `ruff-format`, are left out). In `detection.code` that block is declared and not run, so the pattern would narrow to nothing even if enabled. As a `continuous` mechanism it runs, but only over the file as it is when Dram runs: it cannot see whether a check fired, blocked, fed back or was skipped with `--no-verify`. `hook_configured` reads only shell-covering command guards, so PostToolUse checks on edits are not covered. Matching `tsc` or a lint command in tool calls would accept the agent running checks by choice, formatter runs and quiet passes. Each would substitute a weaker definition.
+Dram's `propose` block runs [judge.md](judge.md) through the person's agent CLI with every tool turned off. The model reads SETUP and HISTORY (per prompt: the prompt text, the start of the reply, tool and command names, and flags such as changes-files) and proposes setup changes. Dram keeps an item only when its citations name at least 3 prompts across 2 sessions in the last 14 days, and a structural signal, when one is named, matches those prompts. Generated from `authoring/propose/gate-each-step.yaml`.
+
+- **Looks for**: a fast type check or linter failing at the end of a run of edits on an error in a file edited in an earlier prompt, with no check in between: the reply names the earlier change, or the person asks why it was not caught then. The late-found defect is the [opportunity](#opportunities-and-coaching) this definition already names.
+- **Proposes** ([kinds.yaml](kinds.yaml)): a PostToolUse hook on Edit or Write that runs the fast check and returns its errors to the agent, or a pre-commit check running it, which the item must say to add to any existing `.pre-commit-config.yaml` because SETUP does not include that file. Each item is sent to the agent as a setup change, so a habit on its own is never proposed.
+- **Leaves out**: formatters, slow checks (a full suite or a build whose prompts wait for minutes, which belong to a final gate), errors in code edited in the same answer as the check, failures the change did not cause, and unattended or subagent work.
+- **Signal**: `tool-error` with the fast check's command (used in `pos-101`) counts its late failures. Hook runs are not tool calls, so once a hook returns errors at the edit, the agent's later runs of the check fail less. It also counts failures a step gate would not have prevented, so the rate is approximate. `none` fits when the person reported the late error in words.
+- **Narrower than the definition**: the pattern used to be bound to `ci_runs` over `.pre-commit-config.yaml`, as a code check and a `continuous` mechanism. Those bindings are dropped: a model-only pattern runs no code checks or mechanisms, and SETUP does not include pre-commit or CI files. So the model cannot see an existing pre-commit gate, any hook or pre-commit run, a blocked step, a `--no-verify` bypass or a check's duration beyond the prompt's wait. Whether an error came from an earlier edit is read from the reply start and the person's words. Gates that blocked are never credited: Seen, Forming, Established and Continuous are not reported.
+- **Evaluation**: cases `pos-101` on in `eval/cases.jsonl` replay a hand-recorded model answer against a fixture, so they test Dram's verification (citations, evidence bar, signal, vocabulary, no-grade rule), never the model's judgement. The recognition cases stay unevaluable.
 
 ## Missing capabilities
+
+For recognition, which this pattern does not do yet:
 
 - **Hook and pre-commit run records**: event (PreToolUse, PostToolUse, pre-commit), command, exit status, output and duration.
 - **Blocking and feedback**: whether a run stopped the step or returned output to the agent.
 - **Bypass detection**: commits made with `--no-verify` or equivalent.
 - **Check classification**: type check, lint or unit tests versus formatter-only, and its usual duration against `fast_check`.
 - **Configuration attribution, history and repository coverage**.
-- **Mechanism evaluation over history**: the `ci_runs` mechanism runs, but over `.pre-commit-config.yaml` as it is now, and nothing reads PostToolUse checks on edits.
-- **`ci_runs` in `detection.code`**: bound but declared and not run.
+- **Step-gate configuration over history**: PostToolUse hooks and `.pre-commit-config.yaml` as they were during the window. The pattern names no code check or mechanism now that it recommends through `propose`, and pre-commit files are not part of the model's SETUP.
 
-**Already computed by Dram, but not usable for detection** (rechecked at `dd4ca25`): failed tool calls per prompt; the current hooks. Hook and pre-commit runs are not recorded. These reach only the `propose` recommendation block, as signals it may cite or as text in its no-tools HISTORY and SETUP input. A pattern's `detection.code` and `applies_to` accept only check blocks, so none of this can drive recognition yet.
+## Verify before relying on it
 
-## Verify before enabling
-
-- A PostToolUse `tsc --noEmit` check blocking after an edit is recognized; a pre-commit always run with `--no-verify` is rejected.
-- A pre-commit linter blocking a commit is recognized; formatter-only hooks are rejected.
-- A configured but unused gate remains untested.
-- Guided hook creation without an actual feedback or block event does not earn Seen.
-- Quiet passing runs are reported as execution, not as Seen.
-- A check slower than `fast_check` is not recognized here (and is left for Gate "done").
-- Every case in `eval/cases.jsonl` runs (none unevaluable) and passes on the enabling CLI build.
+- On real history, items cite prompts where a fast check failed on an error from an earlier edit; never failures in code edited in the same answer, slow suites or formatter runs.
+- The signal names the fast check's command as the history shows it, and matches every cited prompt.
+- No hook item is proposed where SETUP already has a PostToolUse hook running that check, and a pre-commit item tells the agent to extend an existing configuration rather than replace it.
+- Recognition still needs every capability above; until then the recognition cases stay unevaluable.
 
 ## Open questions
 

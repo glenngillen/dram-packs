@@ -2,8 +2,8 @@ name: Keep Secrets Out
 summary: Keep secret files out of the agent's reach and credentials out of your prompts.
 
 preview_note: >
-  Preview content. Detection for this pattern is not available yet, so Dram
-  cannot recognize it in your sessions. Nothing here reflects on your work.
+  Preview. A model read your recent sessions and suggested this change. Dram
+  checked that the prompts it cites are real, not that the change suits you.
 
 report:
   seen: >

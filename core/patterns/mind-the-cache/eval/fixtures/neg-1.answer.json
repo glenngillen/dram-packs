@@ -1,0 +1,27 @@
+{
+  "items": [
+    {
+      "same_as": "",
+      "kind": "handoff-command",
+      "title": "Write a handoff before long breaks",
+      "unit": "large contexts resumed after the cache expired",
+      "problem": "You resumed a large session after a long break.",
+      "change": "Create a /handoff command that writes HANDOFF.md.",
+      "existing": "",
+      "effect": "avoids-rebuilds",
+      "from_model": "",
+      "to_model": "",
+      "citations": [
+        "S1:p2",
+        "S1:p4"
+      ],
+      "signal": {
+        "type": "cache-rebuild",
+        "value": "idle",
+        "project": ""
+      },
+      "share": 0,
+      "forks": ""
+    }
+  ]
+}

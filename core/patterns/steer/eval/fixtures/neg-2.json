@@ -1,0 +1,333 @@
+{
+  "activity": {
+    "window": {
+      "start": "2026-11-06T00:00:00Z",
+      "end": "2026-11-20T00:00:00Z"
+    },
+    "sessions": [
+      {
+        "meta": {
+          "session_id": "s1",
+          "source": "claude",
+          "cwd": "/home/dana/code/fern-docs-api",
+          "root": "/home/dana/.claude",
+          "git_branches": [
+            "main"
+          ]
+        },
+        "title": "Session 1",
+        "tokens": {},
+        "work_records": [
+          {
+            "id": "s1-w",
+            "intent": "",
+            "tokens": null,
+            "evidence_ids": [
+              "s1-p1",
+              "s1-p1-c1",
+              "s1-p1-c2",
+              "s1-p1-c2-r",
+              "s1-p1-a",
+              "s1-p2",
+              "s1-p2-c1",
+              "s1-p2-c2",
+              "s1-p2-c2-r",
+              "s1-p2-a",
+              "s1-p3",
+              "s1-p3-c1",
+              "s1-p3-c2",
+              "s1-p3-c2-r",
+              "s1-p3-a",
+              "s1-p4",
+              "s1-p4-c1",
+              "s1-p4-c2",
+              "s1-p4-a"
+            ]
+          }
+        ]
+      },
+      {
+        "meta": {
+          "session_id": "s2",
+          "source": "claude",
+          "cwd": "/home/dana/code/fern-docs-api",
+          "root": "/home/dana/.claude",
+          "git_branches": [
+            "main"
+          ]
+        },
+        "title": "Session 2",
+        "tokens": {},
+        "work_records": [
+          {
+            "id": "s2-w",
+            "intent": "",
+            "tokens": null,
+            "evidence_ids": [
+              "s2-p1",
+              "s2-p1-c1",
+              "s2-p1-c2",
+              "s2-p1-c2-r",
+              "s2-p1-a",
+              "s2-p2",
+              "s2-p2-c1",
+              "s2-p2-c2",
+              "s2-p2-c2-r",
+              "s2-p2-a",
+              "s2-p3",
+              "s2-p3-c1",
+              "s2-p3-c2",
+              "s2-p3-a"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "evidence": [
+    {
+      "id": "s1-p1",
+      "role": "user",
+      "prompt": true,
+      "ref": null,
+      "text": "The search endpoint times out on long queries, fix it.",
+      "timestamp": "2026-11-10T09:00:00Z"
+    },
+    {
+      "id": "s1-p1-c1",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Edit {\"file_path\": \"server/search.go\"}",
+      "timestamp": "2026-11-10T09:00:20Z"
+    },
+    {
+      "id": "s1-p1-c2",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Bash {\"command\": \"make test\"}",
+      "timestamp": "2026-11-10T09:00:40Z"
+    },
+    {
+      "id": "s1-p1-c2-r",
+      "role": "tool_result",
+      "ref": null,
+      "text": "CALL: Bash {\"command\": \"make test\"}\nRESULT: command failed",
+      "timestamp": "2026-11-10T09:00:45Z",
+      "tool_error": true
+    },
+    {
+      "id": "s1-p1-a",
+      "role": "assistant",
+      "ref": null,
+      "text": "I raised the handler timeout to 30 seconds, but TestLongQuery still fails.",
+      "timestamp": "2026-11-10T09:00:50Z"
+    },
+    {
+      "id": "s1-p2",
+      "role": "user",
+      "prompt": true,
+      "ref": null,
+      "text": "Still failing.",
+      "timestamp": "2026-11-10T09:30:00Z"
+    },
+    {
+      "id": "s1-p2-c1",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Edit {\"file_path\": \"server/search.go\"}",
+      "timestamp": "2026-11-10T09:30:20Z"
+    },
+    {
+      "id": "s1-p2-c2",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Bash {\"command\": \"make test\"}",
+      "timestamp": "2026-11-10T09:30:40Z"
+    },
+    {
+      "id": "s1-p2-c2-r",
+      "role": "tool_result",
+      "ref": null,
+      "text": "CALL: Bash {\"command\": \"make test\"}\nRESULT: command failed",
+      "timestamp": "2026-11-10T09:30:45Z",
+      "tool_error": true
+    },
+    {
+      "id": "s1-p2-a",
+      "role": "assistant",
+      "ref": null,
+      "text": "I raised the timeout to 60 seconds; TestLongQuery still fails.",
+      "timestamp": "2026-11-10T09:30:50Z"
+    },
+    {
+      "id": "s1-p3",
+      "role": "user",
+      "prompt": true,
+      "ref": null,
+      "text": "try again",
+      "timestamp": "2026-11-10T10:00:00Z"
+    },
+    {
+      "id": "s1-p3-c1",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Edit {\"file_path\": \"server/search.go\"}",
+      "timestamp": "2026-11-10T10:00:20Z"
+    },
+    {
+      "id": "s1-p3-c2",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Bash {\"command\": \"make test\"}",
+      "timestamp": "2026-11-10T10:00:40Z"
+    },
+    {
+      "id": "s1-p3-c2-r",
+      "role": "tool_result",
+      "ref": null,
+      "text": "CALL: Bash {\"command\": \"make test\"}\nRESULT: command failed",
+      "timestamp": "2026-11-10T10:00:45Z",
+      "tool_error": true
+    },
+    {
+      "id": "s1-p3-a",
+      "role": "assistant",
+      "ref": null,
+      "text": "I wrapped the handler in a context with a 90 second deadline; the test still fails.",
+      "timestamp": "2026-11-10T10:00:50Z"
+    },
+    {
+      "id": "s1-p4",
+      "role": "user",
+      "prompt": true,
+      "ref": null,
+      "text": "The timeout isn't the problem. The query builder does a full scan when the query has more than eight terms; fix it in server/query.go.",
+      "timestamp": "2026-11-10T10:30:00Z"
+    },
+    {
+      "id": "s1-p4-c1",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Edit {\"file_path\": \"server/query.go\"}",
+      "timestamp": "2026-11-10T10:30:20Z"
+    },
+    {
+      "id": "s1-p4-c2",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Bash {\"command\": \"make test\"}",
+      "timestamp": "2026-11-10T10:30:40Z"
+    },
+    {
+      "id": "s1-p4-a",
+      "role": "assistant",
+      "ref": null,
+      "text": "The builder now uses the term index for long queries and the test passes.",
+      "timestamp": "2026-11-10T10:30:50Z"
+    },
+    {
+      "id": "s2-p1",
+      "role": "user",
+      "prompt": true,
+      "ref": null,
+      "text": "The sidebar renders pages out of order.",
+      "timestamp": "2026-11-13T09:00:00Z"
+    },
+    {
+      "id": "s2-p1-c1",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Edit {\"file_path\": \"web/sidebar.tsx\"}",
+      "timestamp": "2026-11-13T09:00:20Z"
+    },
+    {
+      "id": "s2-p1-c2",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Bash {\"command\": \"npm test -- sidebar\"}",
+      "timestamp": "2026-11-13T09:00:40Z"
+    },
+    {
+      "id": "s2-p1-c2-r",
+      "role": "tool_result",
+      "ref": null,
+      "text": "CALL: Bash {\"command\": \"npm test -- sidebar\"}\nRESULT: command failed",
+      "timestamp": "2026-11-13T09:00:45Z",
+      "tool_error": true
+    },
+    {
+      "id": "s2-p1-a",
+      "role": "assistant",
+      "ref": null,
+      "text": "I sorted the entries by title; the sidebar test still fails.",
+      "timestamp": "2026-11-13T09:00:50Z"
+    },
+    {
+      "id": "s2-p2",
+      "role": "user",
+      "prompt": true,
+      "ref": null,
+      "text": "no",
+      "timestamp": "2026-11-13T09:30:00Z"
+    },
+    {
+      "id": "s2-p2-c1",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Edit {\"file_path\": \"web/sidebar.tsx\"}",
+      "timestamp": "2026-11-13T09:30:20Z"
+    },
+    {
+      "id": "s2-p2-c2",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Bash {\"command\": \"npm test -- sidebar\"}",
+      "timestamp": "2026-11-13T09:30:40Z"
+    },
+    {
+      "id": "s2-p2-c2-r",
+      "role": "tool_result",
+      "ref": null,
+      "text": "CALL: Bash {\"command\": \"npm test -- sidebar\"}\nRESULT: command failed",
+      "timestamp": "2026-11-13T09:30:45Z",
+      "tool_error": true
+    },
+    {
+      "id": "s2-p2-a",
+      "role": "assistant",
+      "ref": null,
+      "text": "I sorted by title case-insensitively; the test still fails.",
+      "timestamp": "2026-11-13T09:30:50Z"
+    },
+    {
+      "id": "s2-p3",
+      "role": "user",
+      "prompt": true,
+      "ref": null,
+      "text": "Order comes from the weight field in the front matter, not the title.",
+      "timestamp": "2026-11-13T10:00:00Z"
+    },
+    {
+      "id": "s2-p3-c1",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Edit {\"file_path\": \"web/sidebar.tsx\"}",
+      "timestamp": "2026-11-13T10:00:20Z"
+    },
+    {
+      "id": "s2-p3-c2",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Bash {\"command\": \"npm test -- sidebar\"}",
+      "timestamp": "2026-11-13T10:00:40Z"
+    },
+    {
+      "id": "s2-p3-a",
+      "role": "assistant",
+      "ref": null,
+      "text": "Sorting by weight now; the test passes.",
+      "timestamp": "2026-11-13T10:00:50Z"
+    }
+  ],
+  "usage": []
+}

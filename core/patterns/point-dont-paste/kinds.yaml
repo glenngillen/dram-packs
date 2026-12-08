@@ -1,0 +1,10 @@
+# What a proposed item may be. Listed in the prompt in this order. Generated from authoring/propose/point-dont-paste.yaml by tools/dram_pack_tools/propose.py; edit the spec, then rebuild.
+kinds:
+- id: codebase-map
+  tag: instructions
+  help: a short map for the project's CLAUDE.md or AGENTS.md naming the directories and files for the
+    areas the agent kept searching, where their tests live and how to run one test
+- id: log-excerpt
+  tag: script
+  help: a script or slash command that pulls the failing lines and their stack frames out of a log the
+    person keeps pasting, so the agent gets the excerpt instead of the whole log

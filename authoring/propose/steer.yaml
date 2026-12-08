@@ -1,0 +1,141 @@
+pattern: steer
+goal: >
+  when the agent goes the wrong way, the redirect says what is wrong or why,
+  so the agent changes approach instead of retrying the same idea.
+why: >
+  "No" or "try again" tells the agent only that it failed, so it often
+  retries the same idea. A short reason gives it something to change.
+  Stopping is fine; explaining is what turns a stop into a steer.
+look_for:
+  - >
+    A bare redirect after a failed or wrong attempt ("no", "try again",
+    "still failing", "that's wrong") with no reason, followed by the agent
+    trying the same approach again: the same files edited or the same
+    command run, failing again. Cite the bare redirects.
+  - >
+    The same failing approach tried three or more times in a row (the same
+    edit and command, the command failing each time) before the person
+    intervened. Cite the prompt that finally intervened.
+  - >
+    The pattern coming back across sessions, so a rule that makes the agent
+    stop after a failed retry, say what it thinks is wrong and ask for the
+    reason would have turned each bare stop into a steer.
+leave_out:
+  - Redirects that already explain what is wrong or why ("the slow part is the query, not the schema"), whatever the agent did next.
+  - Changes of taste where nothing was wrong ("actually, call it fetchAll").
+  - The agent correcting itself with no prompt from the person, and retries with no person turn at all.
+  - A bare "continue" or "go on" after the agent stopped on its own, where nothing had failed.
+  - A correction of the same kind that keeps coming back across sessions; preventing a known mistake is a different way of working.
+setup: >
+  an instruction-file rule that, after a failed attempt or a bare "no" or
+  "try again", has the agent stop, say in a sentence what it thinks went
+  wrong and what it would change, and wait for the person's reason before
+  retrying; or a command the person runs to redirect with a reason.
+kinds:
+  - id: instructions
+    tag: instructions
+    help: >
+      a rule for CLAUDE.md or AGENTS.md, user-level or for one project: after
+      a failed attempt, or when told "no", "try again" or "still failing"
+      with no reason, do not retry the same approach; say what you think went
+      wrong, propose a different approach, and wait for my reason
+  - id: redirect-command
+    tag: skill
+    help: >
+      a slash command or skill the person runs to stop the agent, which has
+      it state its current approach and best guess at what is wrong, then
+      asks the person what is actually wrong before it changes course
+may_cite: [none, project]
+signal_hint: >
+  Whether a redirect explained itself is judged from prompt text, so "none"
+  is expected; "project" fits when the bare redirects are all in one project.
+effects: [removes-turns]
+max_items: 2
+cases:
+  - id: pos-1
+    why: >
+      three bare redirects across two sessions, each followed by the agent
+      retrying the same failing approach; the item cites the three redirects
+      and proposes a rule
+    expect: {kind: instructions, signal: none}
+    history:
+      - cwd: /home/dana/code/fern-docs-api
+        turns:
+          - prompt: The search endpoint times out on long queries, fix it.
+            calls: [{edit: server/search.go}, {bash: "make test"}]
+            errors: [2]
+            reply: I raised the handler timeout to 30 seconds, but TestLongQuery still fails.
+          - prompt: Still failing.
+            calls: [{edit: server/search.go}, {bash: "make test"}]
+            errors: [2]
+            reply: I raised the timeout to 60 seconds; TestLongQuery still fails.
+          - prompt: try again
+            calls: [{edit: server/search.go}, {bash: "make test"}]
+            errors: [2]
+            reply: I wrapped the handler in a context with a 90 second deadline; the test still fails.
+          - prompt: The timeout isn't the problem. The query builder does a full scan when the query has more than eight terms; fix it in server/query.go.
+            calls: [{edit: server/query.go}, {bash: "make test"}]
+            reply: The builder now uses the term index for long queries and the test passes.
+      - cwd: /home/dana/code/fern-docs-api
+        day: 3
+        turns:
+          - prompt: The sidebar renders pages out of order.
+            calls: [{edit: web/sidebar.tsx}, {bash: "npm test -- sidebar"}]
+            errors: [2]
+            reply: I sorted the entries by title; the sidebar test still fails.
+          - prompt: "no"
+            calls: [{edit: web/sidebar.tsx}, {bash: "npm test -- sidebar"}]
+            errors: [2]
+            reply: I sorted by title case-insensitively; the test still fails.
+          - prompt: Order comes from the weight field in the front matter, not the title.
+            calls: [{edit: web/sidebar.tsx}, {bash: "npm test -- sidebar"}]
+            reply: Sorting by weight now; the test passes.
+    answer:
+      - kind: instructions
+        title: Have the agent ask why before it retries
+        unit: bare redirects followed by the same approach again
+        problem: >
+          When you said "still failing", "try again" or "no", the agent tried
+          the same idea again: a longer timeout, then another, and title
+          sorting twice, until you explained the actual cause.
+        change: |
+          Add to ~/.claude/CLAUDE.md:
+
+          ## After a failed attempt
+          If an attempt fails, or I reply "no", "try again" or "still failing" without a reason, do not retry the same approach. Say in one sentence what you think went wrong and what you would change, then wait for me to tell you what is actually wrong.
+        effect: removes-turns
+        citations: ["S1:p2", "S1:p3", "S2:p2"]
+        signal: none
+  - id: neg-1
+    why: two bare redirects cited, both in one session, fall under the bar of three prompts in two sessions
+    expect: nothing
+    same_history_as: pos-1
+    answer:
+      - kind: instructions
+        title: Have the agent ask why before it retries
+        unit: bare redirects followed by the same approach again
+        problem: When you said "still failing" or "try again", the agent tried the same idea again.
+        change: Add an after-failure rule to ~/.claude/CLAUDE.md.
+        citations: ["S1:p2", "S1:p3"]
+  - id: neg-2
+    why: a fabricated citation (S2:p9) is dropped, leaving two occurrences, under the bar
+    expect: nothing
+    same_history_as: pos-1
+    answer:
+      - kind: instructions
+        title: Have the agent ask why before it retries
+        unit: bare redirects followed by the same approach again
+        problem: When you said "still failing" or "try again", the agent tried the same idea again.
+        change: Add an after-failure rule to ~/.claude/CLAUDE.md.
+        citations: ["S1:p2", "S2:p2", "S2:p9"]
+  - id: neg-3
+    why: an item that grades the person is rejected and not shown, whatever its evidence
+    expect: nothing
+    same_history_as: pos-1
+    answer:
+      - kind: instructions
+        title: Grade your redirects higher by giving reasons
+        unit: bare redirects followed by the same approach again
+        problem: When you said "still failing" or "try again", the agent tried the same idea again.
+        change: Add an after-failure rule to ~/.claude/CLAUDE.md.
+        citations: ["S1:p2", "S1:p3", "S2:p2"]

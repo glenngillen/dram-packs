@@ -1,0 +1,28 @@
+{
+  "items": [
+    {
+      "same_as": "",
+      "kind": "instructions",
+      "title": "Have the agent write failing tests first, for your review",
+      "unit": "bugs found that the agent's own tests had asserted",
+      "problem": "You asked for code and tests together, and the agent's tests matched its bugs: seconds read as minutes, an empty last page, a discount applied twice. Each passed straight away and you found the bug yourself.",
+      "change": "Add to CLAUDE.md in this project:\n\n## Tests first\nFor a feature or fix, write or update the tests first and run them to show they fail. Show me the test cases and wait for my reply before editing any file outside the test files. Then implement until those tests pass, without changing their expected values unless I agree.",
+      "existing": "",
+      "effect": "removes-turns",
+      "from_model": "",
+      "to_model": "",
+      "citations": [
+        "S1:p2",
+        "S1:p4",
+        "S2:p2"
+      ],
+      "signal": {
+        "type": "none",
+        "value": "",
+        "project": ""
+      },
+      "share": 0,
+      "forks": ""
+    }
+  ]
+}

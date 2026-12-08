@@ -1,0 +1,28 @@
+{
+  "items": [
+    {
+      "same_as": "",
+      "kind": "deny-rule",
+      "title": "Deny the agent reads of your secrets file",
+      "unit": "shell reads of your secrets file",
+      "problem": "The agent printed your secrets file while debugging.",
+      "change": "Add deny rules for config/secrets.yml to .claude/settings.json.",
+      "existing": "",
+      "effect": "removes-turns",
+      "from_model": "",
+      "to_model": "",
+      "citations": [
+        "S1:p1",
+        "S1:p3",
+        "S2:p1"
+      ],
+      "signal": {
+        "type": "shell",
+        "value": "cat config/secrets.yml",
+        "project": ""
+      },
+      "share": 0,
+      "forks": ""
+    }
+  ]
+}

@@ -1,0 +1,150 @@
+pattern: actionable-failures
+goal: >
+  a check that fails during the agent's work reports the failing rule, where
+  it is and how to fix it, and that detail reaches the agent.
+why: >
+  An agent can only fix what it can see. A failure that reaches it with the
+  rule, the place and the expected fix gets fixed in one step; a bare "lint
+  failed", or output written somewhere the agent never reads, leads to
+  repeated attempts.
+look_for:
+  - >
+    The same check command failing (tool-error) in consecutive prompts while
+    the agent tries different fixes, with replies that say the failure gave
+    no detail ("exits 1 with no message", "not sure which rule"). Cite the
+    person's later prompts in which the same failing check ran again.
+  - >
+    The person supplying the detail the failure should have carried ("it's
+    the no-raw-button rule", "use Decimal from ledger/money.py"), or
+    reporting a failure the agent never saw ("the commit failed on lint, fix
+    it", "you broke three links again"). Cite those prompts.
+leave_out:
+  - A failure the agent fixed in its next step, shown by the same check passing on its next run.
+  - Failures the person told the agent to skip or leave, and failures of commands that are not checks (git, install, a missing file).
+  - Formatter runs, which rewrite files and report nothing to act on.
+  - Repeated attempts inside one answer with no prompt from the person about them.
+setup: >
+  a hook that returns a check's failure output to the agent (PostToolUse on
+  Edit or Write, exiting 2 with the message on stderr), check scripts or lint
+  rules whose messages name the rule, place and fix, or an instruction rule
+  saying where each check's detail is found.
+kinds:
+  - id: feedback-hook
+    tag: config
+    help: >
+      a PostToolUse hook in the project's .claude/settings.json, matcher
+      "Edit|Write", that runs the failing check and exits 2 with its full
+      output on stderr, so the rule, file and line reach the agent instead of
+      a terminal or log file
+  - id: check-script
+    tag: script
+    help: >
+      a change to the project's check script (for example the "lint" script
+      in package.json) so failures print the rule, file, line and a fix hint
+      rather than an exit status alone, such as dropping a quiet flag or
+      choosing a formatter that lists each finding
+  - id: instructions
+    tag: instructions
+    help: >
+      a rule for the project's CLAUDE.md or AGENTS.md naming the fix for a
+      failure that keeps recurring (for example "no-raw-button: use the
+      shared Button from components/Button") and telling the agent to read
+      the failing rule from the output before changing code
+may_cite: [none, project, tool-error, redo]
+signal_hint: >
+  "redo" with the failing check command counts repeated attempts at the same
+  failure and should fall once failures carry their fix; "tool-error" with
+  the command fits when each cited prompt holds a failed run of it. Use
+  "none" when the cited prompts are reports of failures the agent never saw.
+effects: [removes-turns, reduces-work]
+max_items: 2
+cases:
+  - id: pos-1
+    why: the same failing lint check rerun in later prompts while the person supplied the rule, three times across two sessions; redo on npm run lint matches all three
+    expect: {kind: feedback-hook, signal: redo}
+    history:
+      - cwd: /home/dana/code/wrenfield-web
+        turns:
+          - prompt: Add a settings page with a save button.
+            calls: [{write: src/pages/Settings.tsx}, {bash: "npm run lint"}]
+            errors: [2]
+            reply: The settings page is in place, but npm run lint exits 1 without saying which rule failed.
+          - prompt: Lint still fails? Try again.
+            calls: [{edit: src/pages/Settings.tsx}, {bash: "npm run lint"}]
+            errors: [2]
+            reply: I changed the button markup, but npm run lint still exits 1 with no message.
+          - prompt: It's the no-raw-button rule. Use the shared Button from components/Button.
+            calls: [{edit: src/pages/Settings.tsx}, {bash: "npm run lint"}]
+            reply: Switched to the shared Button; npm run lint passes.
+      - cwd: /home/dana/code/wrenfield-web
+        day: 2
+        turns:
+          - prompt: Add a delete account button to the profile page.
+            calls: [{edit: src/pages/Profile.tsx}, {bash: "npm run lint"}]
+            errors: [2]
+            reply: Added the button. npm run lint fails with exit code 1 and no output I can use.
+          - prompt: Same rule as yesterday, no raw buttons. Fix it.
+            calls: [{edit: src/pages/Profile.tsx}, {bash: "npm run lint"}]
+            reply: Replaced it with the shared Button; npm run lint passes.
+    answer:
+      - kind: feedback-hook
+        title: Send lint failures back to the agent with the rule named
+        unit: prompts that reran the same failing lint check
+        problem: >
+          Lint failed during the agent's work without saying which rule broke,
+          so the agent guessed and you had to name the no-raw-button rule
+          yourself, on the settings page and again on the profile page.
+        change: |
+          Add to .claude/settings.json in wrenfield-web:
+
+          {
+            "hooks": {
+              "PostToolUse": [
+                {
+                  "matcher": "Edit|Write",
+                  "hooks": [
+                    { "type": "command", "command": "npx eslint --format stylish src 1>&2 || exit 2" }
+                  ]
+                }
+              ]
+            }
+          }
+        effect: removes-turns
+        citations: ["S1:p2", "S1:p3", "S2:p2"]
+        signal: {type: redo, value: "npm run lint"}
+  - id: neg-1
+    why: two prompts in one session fall under the verify bar of three in two sessions
+    expect: nothing
+    same_history_as: pos-1
+    answer:
+      - kind: feedback-hook
+        title: Send lint failures back to the agent with the rule named
+        unit: prompts that reran the same failing lint check
+        problem: Lint failed without naming the rule, so you named it yourself.
+        change: Add a PostToolUse hook that returns eslint output to the agent.
+        citations: ["S1:p2", "S1:p3"]
+        signal: {type: redo, value: "npm run lint"}
+  - id: neg-2
+    why: a fabricated citation (S6:p2) is dropped, leaving two occurrences, under the bar
+    expect: nothing
+    same_history_as: pos-1
+    answer:
+      - kind: feedback-hook
+        title: Send lint failures back to the agent with the rule named
+        unit: prompts that reran the same failing lint check
+        problem: Lint failed without naming the rule, so you named it yourself.
+        change: Add a PostToolUse hook that returns eslint output to the agent.
+        citations: ["S1:p2", "S2:p2", "S6:p2"]
+        signal: {type: redo, value: "npm run lint"}
+  - id: neg-3
+    why: the same citations with redo on a command the history never ran (npm test) match none of them, so Dram rejects the item
+    expect: nothing
+    same_history_as: pos-1
+    answer:
+      - kind: feedback-hook
+        title: Send lint failures back to the agent with the rule named
+        unit: prompts that reran the same failing lint check
+        problem: Lint failed without naming the rule, so you named it yourself.
+        change: Add a PostToolUse hook that returns eslint output to the agent.
+        citations: ["S1:p2", "S1:p3", "S2:p2"]
+        signal: {type: redo, value: "npm test"}

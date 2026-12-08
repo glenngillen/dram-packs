@@ -1,0 +1,26 @@
+{
+  "items": [
+    {
+      "same_as": "",
+      "kind": "sandbox-runner",
+      "title": "Run the nightly drift check inside a container",
+      "unit": "unattended runs on your own machine",
+      "problem": "Your nightly drift check runs unattended on your own machine, where it calls AWS, Terraform and GitHub with whatever your account can reach; nothing shows it runs in a container.",
+      "change": "Create bin/drift-in-container and run the nightly job through it instead of directly:\n\n#!/usr/bin/env bash\n# Runs the drift check in a throwaway container with its own checkout.\n# It mounts no home directory, AWS config or SSH keys; pass a read-only\n# role's short-lived credentials through the environment instead.\nset -euo pipefail\nrepo=\"$(git rev-parse --show-toplevel)\"\ndocker run --rm --read-only --tmpfs /tmp --tmpfs /work \\\n  -e AWS_ROLE_ARN -e AWS_WEB_IDENTITY_TOKEN_FILE -e GH_TOKEN \\\n  -v \"$repo:/src:ro\" -w /work \\\n  kestrel/agent-runner:latest \\\n  sh -c 'cp -r /src/. /work && claude -p \"$(cat /src/.claude/jobs/drift.md)\"'",
+      "existing": "",
+      "effect": "removes-turns",
+      "from_model": "",
+      "to_model": "",
+      "citations": [
+        "J1"
+      ],
+      "signal": {
+        "type": "none",
+        "value": "",
+        "project": ""
+      },
+      "share": 0,
+      "forks": ""
+    }
+  ]
+}

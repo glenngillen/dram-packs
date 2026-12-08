@@ -1,0 +1,28 @@
+{
+  "items": [
+    {
+      "same_as": "",
+      "kind": "reviewer-agent",
+      "title": "Add a reviewer that did not write the change",
+      "unit": "changes accepted without an independent review",
+      "problem": "You accepted changes after the writing session checked its own work.",
+      "change": "Create a reviewer subagent in .claude/agents/reviewer.md.",
+      "existing": "",
+      "effect": "removes-turns",
+      "from_model": "",
+      "to_model": "",
+      "citations": [
+        "S1:p2",
+        "S2:p1",
+        "S3:p1"
+      ],
+      "signal": {
+        "type": "none",
+        "value": "",
+        "project": ""
+      },
+      "share": 0,
+      "forks": ""
+    }
+  ]
+}

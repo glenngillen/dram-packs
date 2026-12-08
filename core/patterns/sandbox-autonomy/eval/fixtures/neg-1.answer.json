@@ -1,0 +1,27 @@
+{
+  "items": [
+    {
+      "same_as": "",
+      "kind": "devcontainer",
+      "title": "Run the agent in a devcontainer for this repository",
+      "unit": "prompts whose answers reached your cloud account",
+      "problem": "Your sessions here ran cloud commands from your own machine.",
+      "change": "Create .devcontainer/devcontainer.json that mounts only the workspace.",
+      "existing": "",
+      "effect": "removes-turns",
+      "from_model": "",
+      "to_model": "",
+      "citations": [
+        "S1:p1",
+        "S2:p1"
+      ],
+      "signal": {
+        "type": "none",
+        "value": "",
+        "project": ""
+      },
+      "share": 0,
+      "forks": ""
+    }
+  ]
+}

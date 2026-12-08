@@ -1,0 +1,165 @@
+pattern: hand-it-off
+goal: >
+  when a session on one piece of work has grown long, what matters is written
+  down and the work goes on in a fresh session that starts from it, instead
+  of continuing or compacting.
+why: >
+  A long conversation fills the agent's context, and compaction can drop
+  earlier decisions. A short written handoff keeps what was decided, where
+  the work stands and what comes next, and a fresh session that starts from
+  it has the decisions without the noise.
+look_for:
+  - >
+    A long session on one piece of work (prompts sent with a large context,
+    or compacted) where the agent then lost an earlier decision: it re-asked
+    or contradicted something settled before, and the person had to restate
+    it ("we already decided half-up rounding"). Cite the prompts restating
+    the lost decision.
+  - >
+    The person carrying on the same work in a session that kept the long
+    context, with prompts like "continue" or "carry on" sent with a large
+    context, where an earlier decision then had to be repeated. Cite those
+    prompts.
+leave_out:
+  - Sessions that never grew long: no prompt with a large context and no compaction.
+  - Prompts whose context size is not shown and that came after no compaction.
+  - A long session followed by unrelated work; clearing between tasks is a different way of working.
+  - Work that already went on from a handoff the person asked for: a prompt asking for notes or a summary, then a new session whose first prompt reads or pastes it.
+setup: >
+  a command or skill that writes a handoff file (goal, decisions, what is
+  done, what is left), a PreCompact or Stop hook that asks for one, or an
+  instruction-file rule that offers a handoff and a fresh session when the
+  context grows long.
+kinds:
+  - id: handoff-command
+    tag: skill
+    help: >
+      a slash command or skill that writes a short handoff file in the
+      repository (goal, decisions and why, done, left, traps) and tells the
+      person to start a new session that reads it first
+  - id: handoff-hook
+    tag: config
+    help: >
+      a PreCompact hook in Claude Code settings, user-level or for one
+      project, that has the agent write or update the handoff file before the
+      context is compacted
+  - id: instructions
+    tag: instructions
+    help: >
+      a rule for CLAUDE.md or AGENTS.md that, when the conversation has grown
+      long, has the agent offer to write the handoff file and suggest a fresh
+      session that starts from it
+may_cite: [none, project, {context: {default_tokens: 150000}}, compaction]
+signal_hint: >
+  "context" fits when the cited prompts were each sent with a large context:
+  after the change, the work goes on in fresh sessions with small ones.
+  "compaction" fits when each cited prompt was compacted.
+effects: [shrinks-context, removes-turns]
+max_items: 2
+cases:
+  - id: pos-1
+    why: >
+      in two long sessions the agent lost decisions made earlier and the
+      person restated them three times, each prompt sent with a large
+      context; the item cites the restating prompts with the context signal
+    expect: {kind: handoff-command, signal: context}
+    history:
+      - cwd: /home/dana/code/ridgeway-billing
+        usage: {model: claude-sonnet-4-5, input_tokens: 90000}
+        turns:
+          - prompt: Let's do proration for mid-cycle plan changes. Round half-up to the cent, and credit unused days, never refund.
+            calls: [{read: src/billing/proration.ts}, {edit: src/billing/proration.ts}]
+            tokens: 60000
+            minute: 0
+          - prompt: Apply it to upgrades first.
+            calls: [{edit: src/billing/upgrade.ts}, {edit: src/billing/proration.ts}]
+            tokens: 105000
+            minute: 20
+          - prompt: Now downgrades, same rules.
+            calls: [{edit: src/billing/downgrade.ts}]
+            tokens: 148000
+            minute: 40
+            compaction: true
+          - prompt: We already decided half-up rounding. Why is downgrade using banker's rounding?
+            calls: [{edit: src/billing/downgrade.ts}]
+            tokens: 156000
+            minute: 60
+          - prompt: Add tests for the annual plans.
+            calls: [{edit: src/billing/proration.test.ts}, {bash: "npm test -- proration"}]
+            tokens: 170000
+            minute: 80
+          - prompt: No refunds, I said credits only. Take the refund call out of the annual path.
+            calls: [{edit: src/billing/proration.ts}]
+            tokens: 178000
+            minute: 100
+      - cwd: /home/dana/code/ridgeway-billing
+        day: 1
+        usage: {model: claude-sonnet-4-5, input_tokens: 120000}
+        turns:
+          - prompt: continue with the proration work
+            calls: [{read: src/billing/proration.ts}]
+            tokens: 182000
+            minute: 0
+          - prompt: Wire proration into the invoice preview.
+            calls: [{edit: src/invoices/preview.ts}]
+            reply: Should unused days be refunded or credited in the preview?
+            tokens: 188000
+            minute: 20
+          - prompt: Credited. We settled that yesterday, it's in the proration code already.
+            calls: [{edit: src/invoices/preview.ts}]
+            tokens: 192000
+            minute: 40
+    answer:
+      - kind: handoff-command
+        title: Add a handoff command for long sessions
+        unit: prompts restating a decision in a long session
+        problem: >
+          In long proration sessions you had to restate decisions the agent
+          lost: half-up rounding, credits instead of refunds, and the same
+          credit rule again after you carried the session on the next day.
+        change: |
+          Create .claude/commands/handoff.md in ridgeway-billing:
+
+          ---
+          description: Write a handoff for continuing this work in a new session
+          ---
+          Write HANDOFF.md in the repository root with: the goal; each decision we made and why; what is done; what is left, in order; traps to avoid. Keep it under 40 lines and overwrite any earlier HANDOFF.md. Then tell me to start a new session whose first prompt is "Read HANDOFF.md and continue".
+        effect: shrinks-context
+        citations: ["S1:p4", "S1:p6", "S2:p3"]
+        signal: {type: context, value: "150000"}
+  - id: neg-1
+    why: two restatements cited, both in one session, fall under the bar of three prompts in two sessions
+    expect: nothing
+    same_history_as: pos-1
+    answer:
+      - kind: handoff-command
+        title: Add a handoff command for long sessions
+        unit: prompts restating a decision in a long session
+        problem: In a long session you had to restate decisions the agent lost.
+        change: Create a /handoff command that writes HANDOFF.md.
+        citations: ["S1:p4", "S1:p6"]
+        signal: {type: context, value: "150000"}
+  - id: neg-2
+    why: a fabricated citation (S3:p1) is dropped, leaving two occurrences, under the bar
+    expect: nothing
+    same_history_as: pos-1
+    answer:
+      - kind: handoff-command
+        title: Add a handoff command for long sessions
+        unit: prompts restating a decision in a long session
+        problem: In a long session you had to restate decisions the agent lost.
+        change: Create a /handoff command that writes HANDOFF.md.
+        citations: ["S1:p4", "S2:p3", "S3:p1"]
+        signal: {type: context, value: "150000"}
+  - id: neg-3
+    why: the same citations with a context floor no cited prompt reached, which Dram rejects
+    expect: nothing
+    same_history_as: pos-1
+    answer:
+      - kind: handoff-command
+        title: Add a handoff command for long sessions
+        unit: prompts restating a decision in a long session
+        problem: In a long session you had to restate decisions the agent lost.
+        change: Create a /handoff command that writes HANDOFF.md.
+        citations: ["S1:p4", "S1:p6", "S2:p3"]
+        signal: {type: context, value: "300000"}

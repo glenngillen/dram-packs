@@ -1,0 +1,222 @@
+{
+  "activity": {
+    "window": {
+      "start": "2026-11-06T00:00:00Z",
+      "end": "2026-11-20T00:00:00Z"
+    },
+    "sessions": [
+      {
+        "meta": {
+          "session_id": "s1",
+          "source": "claude",
+          "cwd": "/home/dana/code/ibis-billing",
+          "root": "/home/dana/.claude",
+          "git_branches": [
+            "main"
+          ]
+        },
+        "title": "Session 1",
+        "tokens": {},
+        "work_records": [
+          {
+            "id": "s1-w",
+            "intent": "",
+            "tokens": null,
+            "evidence_ids": [
+              "s1-p1",
+              "s1-p1-c1",
+              "s1-p1-c2",
+              "s1-p1-c3",
+              "s1-p1-a",
+              "s1-p2",
+              "s1-p2-c1",
+              "s1-p2-c2",
+              "s1-p2-a",
+              "s1-p3",
+              "s1-p3-c1",
+              "s1-p3-c2",
+              "s1-p3-a"
+            ]
+          }
+        ]
+      },
+      {
+        "meta": {
+          "session_id": "s2",
+          "source": "claude",
+          "cwd": "/home/dana/code/ibis-billing",
+          "root": "/home/dana/.claude",
+          "git_branches": [
+            "main"
+          ]
+        },
+        "title": "Session 2",
+        "tokens": {},
+        "work_records": [
+          {
+            "id": "s2-w",
+            "intent": "",
+            "tokens": null,
+            "evidence_ids": [
+              "s2-p1",
+              "s2-p1-c1",
+              "s2-p1-c2",
+              "s2-p1-a",
+              "s2-p2",
+              "s2-p2-c1",
+              "s2-p2-a"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "evidence": [
+    {
+      "id": "s1-p1",
+      "role": "user",
+      "prompt": true,
+      "ref": null,
+      "text": "The Stripe webhook test fails locally with a signature error. Find out why.",
+      "timestamp": "2026-11-10T09:00:00Z"
+    },
+    {
+      "id": "s1-p1-c1",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Read {\"file_path\": \"tests/webhooks/test_stripe.py\"}",
+      "timestamp": "2026-11-10T09:00:20Z"
+    },
+    {
+      "id": "s1-p1-c2",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Bash {\"command\": \"cat .env\"}",
+      "timestamp": "2026-11-10T09:00:40Z"
+    },
+    {
+      "id": "s1-p1-c3",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Bash {\"command\": \"pytest tests/webhooks -x\"}",
+      "timestamp": "2026-11-10T09:01:00Z"
+    },
+    {
+      "id": "s1-p1-a",
+      "role": "assistant",
+      "ref": null,
+      "text": "I read .env with cat, and the webhook secret in it does not match the one the test fixture signs with.",
+      "timestamp": "2026-11-10T09:01:10Z"
+    },
+    {
+      "id": "s1-p2",
+      "role": "user",
+      "prompt": true,
+      "ref": null,
+      "text": "Make the fixture use its own signing secret instead.",
+      "timestamp": "2026-11-10T09:30:00Z"
+    },
+    {
+      "id": "s1-p2-c1",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Edit {\"file_path\": \"tests/webhooks/conftest.py\"}",
+      "timestamp": "2026-11-10T09:30:20Z"
+    },
+    {
+      "id": "s1-p2-c2",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Bash {\"command\": \"pytest tests/webhooks\"}",
+      "timestamp": "2026-11-10T09:30:40Z"
+    },
+    {
+      "id": "s1-p2-a",
+      "role": "assistant",
+      "ref": null,
+      "text": "The fixture now signs with a fixed test secret; tests pass.",
+      "timestamp": "2026-11-10T09:30:50Z"
+    },
+    {
+      "id": "s1-p3",
+      "role": "user",
+      "prompt": true,
+      "ref": null,
+      "text": "Why is the app connecting to the staging database when I run it?",
+      "timestamp": "2026-11-10T10:00:00Z"
+    },
+    {
+      "id": "s1-p3-c1",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Bash {\"command\": \"cat .env\"}",
+      "timestamp": "2026-11-10T10:00:20Z"
+    },
+    {
+      "id": "s1-p3-c2",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Read {\"file_path\": \"src/config.py\"}",
+      "timestamp": "2026-11-10T10:00:40Z"
+    },
+    {
+      "id": "s1-p3-a",
+      "role": "assistant",
+      "ref": null,
+      "text": "I ran cat .env, and DATABASE_URL in it points at staging.",
+      "timestamp": "2026-11-10T10:00:50Z"
+    },
+    {
+      "id": "s2-p1",
+      "role": "user",
+      "prompt": true,
+      "ref": null,
+      "text": "The mailer sends nothing in development. Check the configuration.",
+      "timestamp": "2026-11-12T09:00:00Z"
+    },
+    {
+      "id": "s2-p1-c1",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Read {\"file_path\": \"src/mailer.py\"}",
+      "timestamp": "2026-11-12T09:00:20Z"
+    },
+    {
+      "id": "s2-p1-c2",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Bash {\"command\": \"cat .env\"}",
+      "timestamp": "2026-11-12T09:00:40Z"
+    },
+    {
+      "id": "s2-p1-a",
+      "role": "assistant",
+      "ref": null,
+      "text": "I ran cat .env, and SMTP_HOST is unset in it, so the mailer falls back to a no-op transport.",
+      "timestamp": "2026-11-12T09:00:50Z"
+    },
+    {
+      "id": "s2-p2",
+      "role": "user",
+      "prompt": true,
+      "ref": null,
+      "text": "Add a warning log when the mailer falls back to no-op.",
+      "timestamp": "2026-11-12T09:30:00Z"
+    },
+    {
+      "id": "s2-p2-c1",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Edit {\"file_path\": \"src/mailer.py\"}",
+      "timestamp": "2026-11-12T09:30:20Z"
+    },
+    {
+      "id": "s2-p2-a",
+      "role": "assistant",
+      "ref": null,
+      "text": "Added the warning.",
+      "timestamp": "2026-11-12T09:30:30Z"
+    }
+  ],
+  "usage": []
+}

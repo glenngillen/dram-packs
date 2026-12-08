@@ -1,30 +1,45 @@
-# Gate each step (Checking the work, rung 6). Full definition: definition.md.
+# Gate Each Step (Checking the work, rung 6). Full definition: definition.md.
 #
-# Disabled. Bound to the step-gate fact a block can name: the repository's
-# .pre-commit-config.yaml names a type check, linter or unit-test runner.
-# In detection.code, ci_runs is declared but not run by the pinned CLI
-# (dd4ca25), so the pattern would narrow to nothing even if enabled. As a
-# continuous mechanism it does run, but only over the file as it is now: it
-# cannot see whether a check fired, blocked or fed back, or was skipped with
-# --no-verify. Formatters (black, prettier, ruff-format) are left out of the
-# tool list; ruff is left out too, because its name also matches ruff-format.
-# PostToolUse hooks on edits are not covered: hook_configured only reads
-# shell-covering command guards. The definition needs run records before it
-# can be enabled.
+# Recommends through Dram's propose block. A model reads the person's
+# history with no tools and proposes setup changes that make this way of
+# working the default (judge.md, kinds.yaml); Dram keeps only items whose
+# cited prompts clear the verify bar. It does not credit the person when
+# they already work this way: Seen, Forming and Established are not
+# reported. See definition.md, Detection.
+# detection, verify, confirm, enabled and version: Generated from authoring/propose/gate-each-step.yaml by tools/dram_pack_tools/propose.py; edit the spec, then rebuild.
 id: glenngillen/gate-each-step
-version: 1
+version: 2
 status: preview
 group: checking-the-work
 rung: 6
-enabled: false
+enabled: true
 opportunities: true
 
 detection:
-  code:
-    - block: ci_runs
-      id: pre-commit-check
-      tools: [mypy, pyright, flake8, pylint, eslint, tsc, golangci-lint, 'go vet', staticcheck, clippy, rubocop, shellcheck, hadolint, pytest, jest, vitest, 'go test', 'cargo test']
-      where: [pre_commit]
+  model:
+    block: propose
+    prompt: judge.md
+    agents: agents.md
+    input:
+    - current
+    - setup
+    - history
+    window_days: 14
+    max_items: 2
+    kinds: kinds.yaml
+    effects: effects.yaml
+    may_cite:
+    - none
+    - project
+    - tool-error
+    - redo
+verify:
+  min_occurrences: 3
+  min_sessions: 2
+confirm:
+  after_sessions: 3
+  fixed_when_rate_falls_by_percent: 50
+  reopen_when: rate_not_falling
 
 seen:
   when: >
@@ -35,11 +50,6 @@ seen:
     and pre-commit checks that are always bypassed do not count.
 
 continuous:
-  mechanisms:
-    - block: ci_runs
-      id: pre-commit-check
-      tools: [mypy, pyright, flake8, pylint, eslint, tsc, golangci-lint, 'go vet', staticcheck, clippy, rubocop, shellcheck, hadolint, pytest, jest, vitest, 'go test', 'cargo test']
-      where: [pre_commit]
   held:
     applies_when: >
       The person works in a repository with fast type, lint or unit checks,

@@ -1,0 +1,69 @@
+# Plan first (Briefing, rung 3). Full definition: definition.md.
+#
+# Recommends through Dram's propose block. A model reads the person's
+# history with no tools and proposes setup changes that make this way of
+# working the default (judge.md, kinds.yaml); Dram keeps only items whose
+# cited prompts clear the verify bar. It does not credit the person when
+# they already work this way: Seen, Forming and Established are not
+# reported. See definition.md, Detection.
+# detection, verify, confirm, enabled and version: Generated from authoring/propose/plan-first.yaml by tools/dram_pack_tools/propose.py; edit the spec, then rebuild.
+id: glenngillen/plan-first
+version: 2
+status: preview
+group: briefing
+rung: 3
+enabled: true
+opportunities: true
+
+detection:
+  model:
+    block: propose
+    prompt: judge.md
+    agents: agents.md
+    input:
+    - current
+    - setup
+    - history
+    window_days: 14
+    max_items: 2
+    kinds: kinds.yaml
+    effects: effects.yaml
+    may_cite:
+    - none
+    - project
+    - tool
+verify:
+  min_occurrences: 3
+  min_sessions: 2
+confirm:
+  after_sessions: 3
+  fixed_when_rate_falls_by_percent: 50
+  reopen_when: rate_not_falling
+
+seen:
+  when: >
+    Before a change that went on to edit at least two files, a plan was
+    proposed (by the person or the agent), the person reviewed it with an
+    approval, adjustment or question, and edits to at least two files
+    followed. Automatic approval in unattended or bypass runs, unanswered
+    plans, one-file changes and plans requested after multi-file edits began
+    do not count.
+
+continuous:
+  held:
+    applies_when: >
+      The person makes changes editing at least two files with a plan
+      instruction rule, default plan mode or plan-then-execute setting of
+      their own in place.
+    holds_when: >
+      The setting engaged in the window and the multi-file changes it
+      covered began with a plan the person reviewed.
+    not_holding_when: >
+      Multi-file edits began before any plan, or plans were approved without
+      the person's review, while the setting was in place.
+
+automate: >
+  Make planning the default for multi-file work: an instruction rule, default
+  plan mode or a plan-then-execute setting in your own configuration. This is
+  a later step, offered once several patterns already happen on their own;
+  the review is still yours to do.

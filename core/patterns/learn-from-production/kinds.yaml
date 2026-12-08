@@ -1,0 +1,13 @@
+# What a proposed item may be. Listed in the prompt in this order. Generated from authoring/propose/learn-from-production.yaml by tools/dram_pack_tools/propose.py; edit the spec, then rebuild.
+kinds:
+- id: instructions
+  tag: instructions
+  help: a rule for CLAUDE.md or AGENTS.md, user-level or for one project, that when the prompt carries
+    a production error, alert or log excerpt, the agent first writes a test that reproduces it, shows
+    it failing, then fixes the code until it passes, and says when the signal is not enough to reproduce
+    it rather than guessing
+- id: prod-fix-command
+  tag: skill
+  help: a slash command or skill (for example /prod-fix) that takes the pasted, redacted signal as its
+    argument and runs reproduce, fail, fix, pass in that order, refusing to edit source before the reproducing
+    test exists

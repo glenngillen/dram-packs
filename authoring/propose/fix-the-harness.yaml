@@ -1,0 +1,156 @@
+pattern: fix-the-harness
+goal: >
+  when the person keeps correcting the agent on the same thing, a rule, check
+  or gate in their setup prevents it, and the correction stops coming back.
+why: >
+  Correcting the same mistake every few sessions costs the person each time.
+  A rule, check or gate aimed at that mistake stops it at the source, and
+  later work shows whether it really did.
+look_for:
+  - >
+    The person correcting the agent on the same kind of thing in several
+    sessions: the same convention, file, command or step pointed out again
+    ("you committed dist/ again", "use the shared Button, not a raw button",
+    "pnpm, not npm"). Cite each correcting prompt, in every session it
+    appears.
+  - >
+    A correction that comes back although SETUP already has a rule aimed at
+    it: the rule is not holding, so propose a check or hook that enforces it
+    rather than more wording. Cite the corrections made with the rule in
+    place.
+  - >
+    Where the correction makes the agent redo a command it had just run (the
+    same commit, install or format command again within a few prompts), that
+    repeat is visible in the tool and shell command names; cite the
+    correcting prompts where it happened.
+leave_out:
+  - A correction made only once, or corrections that are each about something different.
+  - Changes of taste with nothing wrong (a rename the person simply prefers), and one-off decisions that only apply to the task in hand.
+  - Rules so broad that no later work could show whether they held ("write clean code").
+  - Corrections already covered by a check or hook in SETUP that the history shows working (the correction stopped after it).
+setup: >
+  an instruction-file rule naming the corrected behaviour, a lint or test
+  check that catches it, or a hook (PreToolUse, Stop or a git pre-commit
+  hook) that blocks it. A rule that is in SETUP while the same correction
+  keeps coming back is not carrying it.
+kinds:
+  - id: instructions
+    tag: instructions
+    help: >
+      a specific rule for the project's or the user's CLAUDE.md or AGENTS.md
+      naming the behaviour the person keeps correcting and what to do instead
+  - id: check
+    tag: script
+    help: >
+      a lint rule, test or check script in the repository that fails when the
+      corrected mistake comes back, with the command the agent runs to check
+  - id: hook
+    tag: config
+    help: >
+      a hook in Claude Code settings (PreToolUse, Stop) or a git pre-commit
+      hook that blocks the corrected mistake before it lands, for a correction
+      that kept coming back after a rule was written
+may_cite: [none, project, {redo: {within_prompts: 3}}, shell, tool-error]
+signal_hint: >
+  Corrections are judged from prompt text, so "none" is usual. "redo" fits
+  when each correction made the agent run the same command again (the same
+  commit or install), and "shell" when each correcting prompt ran one
+  command that fixes the mistake.
+effects: [removes-turns]
+max_items: 3
+cases:
+  - id: pos-1
+    why: >
+      the same "generated files must not be committed" correction in three
+      sessions, each making the agent commit again within a prompt; the item
+      cites the three correcting prompts with the redo signal on git commit
+    expect: {kind: hook, signal: redo}
+    history:
+      - cwd: /home/dana/code/heron-service
+        turns:
+          - prompt: Add the retry metrics to the exporter and commit it.
+            calls: [{edit: src/exporter/metrics.ts}, {bash: "npm run build"}, {bash: "git add -A"}, {bash: "git commit -m 'Add retry metrics'"}]
+            reply: Added the retry metrics and committed.
+          - prompt: You committed dist/ again. Generated files never go in the repo; take them out of that commit.
+            calls: [{bash: "git rm -r --cached dist"}, {bash: "git commit -m 'Add retry metrics'"}]
+            reply: Removed dist/ from the index and recommitted.
+      - cwd: /home/dana/code/heron-service
+        day: 3
+        turns:
+          - prompt: Bump the queue client and commit.
+            calls: [{edit: package.json}, {bash: "npm install"}, {bash: "npm run build"}, {bash: "git add -A"}, {bash: "git commit -m 'Bump queue client'"}]
+            reply: Bumped the client and committed.
+          - prompt: dist/ is in the commit again. Don't commit build output, ever.
+            calls: [{bash: "git rm -r --cached dist"}, {bash: "git commit -m 'Bump queue client'"}]
+            reply: Took dist/ out and recommitted.
+      - cwd: /home/dana/code/heron-service
+        day: 6
+        turns:
+          - prompt: Fix the typo in the healthcheck route and commit.
+            calls: [{edit: src/routes/health.ts}, {bash: "npm run build"}, {bash: "git add -A"}, {bash: "git commit -m 'Fix healthcheck typo'"}]
+            reply: Fixed and committed.
+          - prompt: Third time this week, the generated dist/ files went in again. Remove them from the commit.
+            calls: [{bash: "git rm -r --cached dist"}, {bash: "git commit -m 'Fix healthcheck typo'"}]
+            reply: Removed dist/ and recommitted.
+    answer:
+      - kind: hook
+        title: Block commits that include build output
+        unit: commits redone after a correction
+        problem: >
+          You told the agent in three sessions that generated dist/ files must
+          not be committed, and each time it had to take them out and commit
+          again.
+        change: |
+          Add dist/ to .gitignore in heron-service, and add a PreToolUse hook to .claude/settings.json in heron-service:
+
+          {
+            "hooks": {
+              "PreToolUse": [
+                {
+                  "matcher": "Bash",
+                  "hooks": [
+                    {"type": "command", "command": "jq -r '.tool_input.command' | grep -q '^git commit' && git diff --cached --name-only | grep -q '^dist/' && { echo 'dist/ is build output; unstage it before committing' >&2; exit 2; } || exit 0"}
+                  ]
+                }
+              ]
+            }
+          }
+        effect: removes-turns
+        citations: ["S1:p2", "S2:p2", "S3:p2"]
+        signal: {type: redo, value: "git commit"}
+  - id: neg-1
+    why: two corrections, the second session's left uncited, fall under the bar of three prompts in two sessions
+    expect: nothing
+    same_history_as: pos-1
+    answer:
+      - kind: hook
+        title: Block commits that include build output
+        unit: commits redone after a correction
+        problem: You told the agent that generated dist/ files must not be committed.
+        change: Add a PreToolUse hook that blocks commits containing dist/.
+        citations: ["S1:p2", "S3:p2"]
+        signal: {type: redo, value: "git commit"}
+  - id: neg-2
+    why: a fabricated citation (S5:p2) is dropped, leaving two occurrences, under the bar
+    expect: nothing
+    same_history_as: pos-1
+    answer:
+      - kind: hook
+        title: Block commits that include build output
+        unit: commits redone after a correction
+        problem: You told the agent that generated dist/ files must not be committed.
+        change: Add a PreToolUse hook that blocks commits containing dist/.
+        citations: ["S1:p2", "S2:p2", "S5:p2"]
+        signal: {type: redo, value: "git commit"}
+  - id: neg-3
+    why: the same citations with a redo value (npm test) that none of the cited prompts repeated, which Dram rejects
+    expect: nothing
+    same_history_as: pos-1
+    answer:
+      - kind: hook
+        title: Block commits that include build output
+        unit: commits redone after a correction
+        problem: You told the agent that generated dist/ files must not be committed.
+        change: Add a PreToolUse hook that blocks commits containing dist/.
+        citations: ["S1:p2", "S2:p2", "S3:p2"]
+        signal: {type: redo, value: "npm test"}

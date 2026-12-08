@@ -1,0 +1,159 @@
+pattern: gate-each-step
+goal: >
+  fast checks (a type check, linter or unit tests) run and block at each step,
+  after an edit or before a commit, so a problem goes back to the agent while
+  it is still on that change.
+why: >
+  A type or lint error found at the end means unpicking several steps of work
+  built on it. A fast check after each edit returns the problem while the
+  agent is still on the change that caused it, ahead of any final check.
+look_for:
+  - >
+    A fast type check or linter (tsc, npm run typecheck, mypy, eslint, ruff
+    check, go vet) failing (tool-error) at the end of a run of edits, when the
+    error lies in a file edited in an earlier prompt with no check run in
+    between: the reply names the earlier file or change, or the person asks
+    why it was not caught then. Cite the prompts in which the late check
+    failed.
+  - >
+    The same late failure of the same fast check recurring across sessions
+    in one project, with no step gate in SETUP: a PostToolUse hook on Edit
+    or Write running that check, or a pre-commit check.
+leave_out:
+  - Formatter-only commands (prettier, black, gofmt), which rewrite files rather than check them.
+  - Slow checks, such as a full test suite, an end-to-end run or a build whose prompts wait for minutes; a check at the end of the work is a final gate, not a step gate.
+  - Failures in code edited in the same answer as the check: that check already ran at the step.
+  - A failure the agent's own change did not cause (a broken dependency, an error already on main).
+setup: >
+  a PostToolUse hook on Edit or Write that runs a fast type check or linter
+  and exits 2 with its errors on stderr. Pre-commit configuration is not part
+  of SETUP, so a pre-commit item must tell the agent to check for an existing
+  one first.
+kinds:
+  - id: post-edit-hook
+    tag: config
+    help: >
+      a PostToolUse hook in the project's .claude/settings.json with matcher
+      "Edit|Write" that runs the project's fast type check or linter (the
+      command that failed late in the history) and exits 2 with its errors on
+      stderr, so they reach the agent at the edit that caused them
+  - id: pre-commit-check
+    tag: config
+    help: >
+      a pre-commit check running the same fast type check or linter, for a
+      project whose history shows the agent committing (git commit) with
+      errors found only afterwards; the change says to extend an existing
+      .pre-commit-config.yaml rather than replace it
+may_cite: [none, project, tool-error, redo]
+signal_hint: >
+  "tool-error" with the fast check's command counts its late failures; once a
+  hook returns errors at the edit, the agent's later runs of it fail less.
+  Use "none" when the late errors were reported by the person rather than
+  by a failed run.
+effects: [removes-turns, reduces-work]
+max_items: 2
+cases:
+  - id: pos-1
+    why: the type check failed at the end on errors from earlier edits three times across two sessions; tool-error on npm run typecheck matches all three
+    expect: {kind: post-edit-hook, signal: tool-error}
+    history:
+      - cwd: /home/dana/code/osprey-dashboard
+        turns:
+          - prompt: Add a label to each chart series.
+            calls: [{edit: src/chart.ts}, {edit: src/series.ts}]
+            reply: Each series now carries a label.
+          - prompt: Show the label in the legend too.
+            calls: [{edit: src/legend.ts}]
+            reply: The legend shows each series label.
+          - prompt: Run the typecheck before I push.
+            calls: [{bash: "npm run typecheck"}]
+            errors: [1]
+            reply: "npm run typecheck fails in chart.ts, from the first change: Property 'label' does not exist on type 'Series'."
+          - prompt: Fix it.
+            calls: [{edit: src/types.ts}, {bash: "npm run typecheck"}]
+            reply: Added label to the Series type; the typecheck passes.
+          - prompt: Make the legend collapsible.
+            calls: [{edit: src/legend.ts}, {edit: src/legend.css}]
+            reply: The legend collapses when its header is clicked.
+          - prompt: Add a keyboard shortcut for collapsing it, then typecheck.
+            calls: [{edit: src/shortcuts.ts}, {bash: "npm run typecheck"}]
+            errors: [2]
+            reply: The shortcut works, but npm run typecheck fails in legend.ts from the collapsible change, where open is possibly undefined.
+      - cwd: /home/dana/code/osprey-dashboard
+        day: 2
+        turns:
+          - prompt: Switch the tooltip to the new number formatter.
+            calls: [{edit: src/tooltip.ts}, {edit: src/format.ts}]
+            reply: The tooltip uses the new formatter.
+          - prompt: Use it in the axis labels as well.
+            calls: [{edit: src/axis.ts}]
+            reply: Axis labels use the new formatter.
+          - prompt: Typecheck it.
+            calls: [{bash: "npm run typecheck"}]
+            errors: [1]
+            reply: npm run typecheck reports two errors in tooltip.ts from the first step; format() now takes an options object.
+          - prompt: Why didn't anything catch that when you edited tooltip.ts? Fix it.
+            calls: [{edit: src/tooltip.ts}, {bash: "npm run typecheck"}]
+            reply: Fixed both calls; the typecheck passes.
+    answer:
+      - kind: post-edit-hook
+        title: Type-check after every edit in osprey-dashboard
+        unit: prompts where the type check failed on an earlier edit
+        problem: >
+          Type errors from an earlier edit surfaced only when you ran the type
+          check at the end: the series label, the collapsible legend and the
+          tooltip formatter each had to be unpicked later.
+        change: |
+          Add to .claude/settings.json in osprey-dashboard:
+
+          {
+            "hooks": {
+              "PostToolUse": [
+                {
+                  "matcher": "Edit|Write",
+                  "hooks": [
+                    { "type": "command", "command": "npm run --silent typecheck 1>&2 || exit 2" }
+                  ]
+                }
+              ]
+            }
+          }
+        effect: removes-turns
+        citations: ["S1:p3", "S1:p6", "S2:p3"]
+        signal: {type: tool-error, value: "npm run typecheck"}
+  - id: neg-1
+    why: two late failures in one session fall under the verify bar of three in two sessions
+    expect: nothing
+    same_history_as: pos-1
+    answer:
+      - kind: post-edit-hook
+        title: Type-check after every edit in osprey-dashboard
+        unit: prompts where the type check failed on an earlier edit
+        problem: Type errors from earlier edits surfaced only at the end.
+        change: Add a PostToolUse hook that runs npm run typecheck after edits.
+        citations: ["S1:p3", "S1:p6"]
+        signal: {type: tool-error, value: "npm run typecheck"}
+  - id: neg-2
+    why: a fabricated citation (S2:p9) is dropped, leaving two occurrences, under the bar
+    expect: nothing
+    same_history_as: pos-1
+    answer:
+      - kind: post-edit-hook
+        title: Type-check after every edit in osprey-dashboard
+        unit: prompts where the type check failed on an earlier edit
+        problem: Type errors from earlier edits surfaced only at the end.
+        change: Add a PostToolUse hook that runs npm run typecheck after edits.
+        citations: ["S1:p3", "S2:p3", "S2:p9"]
+        signal: {type: tool-error, value: "npm run typecheck"}
+  - id: neg-3
+    why: the same citations with tool-error on a command that never failed there (npm run lint) match none of them, so Dram rejects the item
+    expect: nothing
+    same_history_as: pos-1
+    answer:
+      - kind: post-edit-hook
+        title: Type-check after every edit in osprey-dashboard
+        unit: prompts where the type check failed on an earlier edit
+        problem: Type errors from earlier edits surfaced only at the end.
+        change: Add a PostToolUse hook that runs npm run typecheck after edits.
+        citations: ["S1:p3", "S1:p6", "S2:p3"]
+        signal: {type: tool-error, value: "npm run lint"}

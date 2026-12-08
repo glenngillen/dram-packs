@@ -1,0 +1,10 @@
+# What a proposed item may be. Listed in the prompt in this order. Generated from authoring/propose/give-it-instructions.yaml by tools/dram_pack_tools/propose.py; edit the spec, then rebuild.
+kinds:
+- id: project-instructions
+  tag: instructions
+  help: a new CLAUDE.md or AGENTS.md for one project, given in full, with the build and test commands,
+    the package manager and the conventions the history shows the agent guessing or the person repeating
+- id: user-instructions
+  tag: instructions
+  help: a user-level instruction file (for example ~/.claude/CLAUDE.md), or an addition to it, for facts
+    the person repeats across several projects

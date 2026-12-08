@@ -1,0 +1,11 @@
+# What a proposed item may be. Listed in the prompt in this order. Generated from authoring/propose/clear-between-tasks.yaml by tools/dram_pack_tools/propose.py; edit the spec, then rebuild.
+kinds:
+- id: instructions
+  tag: instructions
+  help: a rule for CLAUDE.md or AGENTS.md, user-level or for one project, that has the agent notice a
+    switch to unrelated work, give a short summary of anything the new task needs, and suggest /clear
+    before starting it
+- id: next-task-command
+  tag: skill
+  help: 'a slash command or skill the person runs when one task is done: it lists what, if anything, the
+    next task needs from this conversation and tells the person to clear before describing it'

@@ -1,0 +1,15 @@
+# What a proposed item may be. Listed in the prompt in this order. Generated from authoring/propose/mind-the-cache.yaml by tools/dram_pack_tools/propose.py; edit the spec, then rebuild.
+kinds:
+- id: handoff-command
+  tag: skill
+  help: a slash command or skill (for example /handoff) that writes a short handoff file with the goal,
+    decisions made, what is done and what is next, to run before a long break and read from a fresh session
+    afterwards
+- id: instructions
+  tag: instructions
+  help: 'a rule for CLAUDE.md or AGENTS.md: when the person says they are stepping away, write the handoff
+    file and tell them to start a fresh session from it on their return'
+- id: resume-hook
+  tag: config
+  help: a SessionStart hook that prints the latest handoff file, so a fresh session picks up the work
+    without resuming the cold one

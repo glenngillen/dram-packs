@@ -1,0 +1,27 @@
+{
+  "items": [
+    {
+      "same_as": "",
+      "kind": "ask-rule",
+      "title": "Make force pushes ask you first",
+      "unit": "force pushes the agent ran",
+      "problem": "The agent force-pushed without asking you.",
+      "change": "Add an ask rule for git push --force to .claude/settings.json.",
+      "existing": "",
+      "effect": "removes-turns",
+      "from_model": "",
+      "to_model": "",
+      "citations": [
+        "S1:p1",
+        "S1:p2"
+      ],
+      "signal": {
+        "type": "shell",
+        "value": "git push --force",
+        "project": ""
+      },
+      "share": 0,
+      "forks": ""
+    }
+  ]
+}

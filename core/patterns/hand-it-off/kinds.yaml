@@ -1,0 +1,14 @@
+# What a proposed item may be. Listed in the prompt in this order. Generated from authoring/propose/hand-it-off.yaml by tools/dram_pack_tools/propose.py; edit the spec, then rebuild.
+kinds:
+- id: handoff-command
+  tag: skill
+  help: a slash command or skill that writes a short handoff file in the repository (goal, decisions and
+    why, done, left, traps) and tells the person to start a new session that reads it first
+- id: handoff-hook
+  tag: config
+  help: a PreCompact hook in Claude Code settings, user-level or for one project, that has the agent write
+    or update the handoff file before the context is compacted
+- id: instructions
+  tag: instructions
+  help: a rule for CLAUDE.md or AGENTS.md that, when the conversation has grown long, has the agent offer
+    to write the handoff file and suggest a fresh session that starts from it

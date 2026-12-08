@@ -1,0 +1,57 @@
+# Steer, Don't Stop (Correcting course, rung 1). Full definition: definition.md.
+#
+# Recommends through Dram's propose block. A model reads the person's
+# history with no tools and proposes setup changes that make this way of
+# working the default (judge.md, kinds.yaml); Dram keeps only items whose
+# cited prompts clear the verify bar. It does not credit the person when
+# they already work this way: Seen, Forming and Established are not
+# reported. See definition.md, Detection.
+# detection, verify, confirm, enabled and version: Generated from authoring/propose/steer.yaml by tools/dram_pack_tools/propose.py; edit the spec, then rebuild.
+id: glenngillen/steer
+version: 2
+status: preview
+group: correcting-course
+rung: 1
+enabled: true
+opportunities: true
+
+detection:
+  model:
+    block: propose
+    prompt: judge.md
+    agents: agents.md
+    input:
+    - current
+    - setup
+    - history
+    window_days: 14
+    max_items: 2
+    kinds: kinds.yaml
+    effects: effects.yaml
+    may_cite:
+    - none
+    - project
+verify:
+  min_occurrences: 3
+  min_sessions: 2
+confirm:
+  after_sessions: 3
+  fixed_when_rate_falls_by_percent: 50
+  reopen_when: rate_not_falling
+
+seen:
+  when: >
+    When the agent went wrong (an interrupt, a failed or repeated attempt,
+    or a wrong approach), the person redirected it with a correction that
+    explains what was wrong or why, for example "the limit belongs in
+    Options because callers set it per request" or "don't change the
+    schema; the slow part is the query". The explained redirect is the
+    person's deliberate act; a bare "no", "stop", "try again" or "still
+    failing", or a change of taste with no error, is not one.
+
+automate: >
+  When the same correction keeps coming back, stop repeating it: put the
+  reason into an instruction, command or hook so the agent starts from it
+  (Fix the harness). This is a later step, offered once several patterns
+  already happen on their own; it does not earn this pattern's stages
+  automatically.

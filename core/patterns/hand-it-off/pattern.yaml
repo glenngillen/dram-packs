@@ -1,0 +1,72 @@
+# Hand It Off (Context, rung 2). Full definition: definition.md.
+#
+# Recommends through Dram's propose block. A model reads the person's
+# history with no tools and proposes setup changes that make this way of
+# working the default (judge.md, kinds.yaml); Dram keeps only items whose
+# cited prompts clear the verify bar. It does not credit the person when
+# they already work this way: Seen, Forming and Established are not
+# reported. See definition.md, Detection.
+# detection, verify, confirm, enabled and version: Generated from authoring/propose/hand-it-off.yaml by tools/dram_pack_tools/propose.py; edit the spec, then rebuild.
+id: glenngillen/hand-it-off
+version: 2
+status: preview
+group: context
+rung: 2
+enabled: true
+opportunities: true
+
+detection:
+  model:
+    block: propose
+    prompt: judge.md
+    agents: agents.md
+    input:
+    - current
+    - setup
+    - history
+    window_days: 14
+    max_items: 2
+    kinds: kinds.yaml
+    effects: effects.yaml
+    may_cite:
+    - none
+    - project
+    - context:
+        default_tokens: 150000
+    - compaction
+verify:
+  min_occurrences: 3
+  min_sessions: 2
+confirm:
+  after_sessions: 3
+  fixed_when_rate_falls_by_percent: 50
+  reopen_when: rate_not_falling
+
+seen:
+  when: >
+    After a long session (more than 150,000 tokens of context, or any
+    compaction), the person started a genuinely fresh session in the same
+    repository within 24 hours and their first prompt pointed at a handoff
+    the earlier session wrote, or pasted its state summary. Resuming or
+    continuing the old session, compaction alone, naming an unrelated file or
+    writing a handoff that is never used does not count.
+
+continuous:
+  held:
+    applies_when: >
+      A session reaches the long-session threshold or is compacted, and work
+      continues in the same repository.
+    holds_when: >
+      A PreCompact or Stop hook, or a saved command, owned by the person or
+      their team wrote a handoff, and the next fresh session in that
+      repository started from it.
+    not_holding_when: >
+      The hook or command was in place and ran, but the next session started
+      without the handoff, or resumed the long session instead.
+
+automate: >
+  Have a hook or saved command write a short handoff (decisions, current
+  state, next steps) when a session gets long or is about to compact, so the
+  next session can start from it. This is a later step, offered once several
+  patterns already happen on their own; it does not replace starting fresh
+  from a handoff yourself.

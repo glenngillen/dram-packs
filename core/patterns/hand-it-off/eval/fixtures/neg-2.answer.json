@@ -1,0 +1,28 @@
+{
+  "items": [
+    {
+      "same_as": "",
+      "kind": "handoff-command",
+      "title": "Add a handoff command for long sessions",
+      "unit": "prompts restating a decision in a long session",
+      "problem": "In a long session you had to restate decisions the agent lost.",
+      "change": "Create a /handoff command that writes HANDOFF.md.",
+      "existing": "",
+      "effect": "removes-turns",
+      "from_model": "",
+      "to_model": "",
+      "citations": [
+        "S1:p4",
+        "S2:p3",
+        "S3:p1"
+      ],
+      "signal": {
+        "type": "context",
+        "value": "150000",
+        "project": ""
+      },
+      "share": 0,
+      "forks": ""
+    }
+  ]
+}

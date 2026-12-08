@@ -1,0 +1,324 @@
+{
+  "activity": {
+    "window": {
+      "start": "2026-11-06T00:00:00Z",
+      "end": "2026-11-20T00:00:00Z"
+    },
+    "sessions": [
+      {
+        "meta": {
+          "session_id": "s1",
+          "source": "claude",
+          "cwd": "/home/dana/code/harbor-ui",
+          "root": "/home/dana/.claude",
+          "git_branches": [
+            "main"
+          ]
+        },
+        "title": "Session 1",
+        "tokens": {},
+        "work_records": [
+          {
+            "id": "s1-w",
+            "intent": "",
+            "tokens": null,
+            "evidence_ids": [
+              "s1-p1",
+              "s1-p1-c1",
+              "s1-p1-c2",
+              "s1-p1-c3",
+              "s1-p1-c4",
+              "s1-p1-c5",
+              "s1-p1-c6",
+              "s1-p1-c7",
+              "s1-p1-c8",
+              "s1-p1-c9",
+              "s1-p1-a",
+              "s1-p2",
+              "s1-p2-c1",
+              "s1-p2-c2",
+              "s1-p2-c3",
+              "s1-p2-c4",
+              "s1-p2-c5",
+              "s1-p2-c6",
+              "s1-p2-c7",
+              "s1-p2-c8",
+              "s1-p2-a"
+            ]
+          }
+        ]
+      },
+      {
+        "meta": {
+          "session_id": "s2",
+          "source": "claude",
+          "cwd": "/home/dana/code/harbor-ui",
+          "root": "/home/dana/.claude",
+          "git_branches": [
+            "main"
+          ]
+        },
+        "title": "Session 2",
+        "tokens": {},
+        "work_records": [
+          {
+            "id": "s2-w",
+            "intent": "",
+            "tokens": null,
+            "evidence_ids": [
+              "s2-p1",
+              "s2-p1-c1",
+              "s2-p1-c2",
+              "s2-p1-c3",
+              "s2-p1-c4",
+              "s2-p1-c5",
+              "s2-p1-c6",
+              "s2-p1-c7",
+              "s2-p1-c8",
+              "s2-p1-c9",
+              "s2-p1-c10",
+              "s2-p1-a"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "evidence": [
+    {
+      "id": "s1-p1",
+      "role": "user",
+      "prompt": true,
+      "ref": null,
+      "text": "Rename fetchUser to getUser everywhere in src.",
+      "timestamp": "2026-11-10T09:00:00Z"
+    },
+    {
+      "id": "s1-p1-c1",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Edit {\"file_path\": \"src/api/users.ts\"}",
+      "timestamp": "2026-11-10T09:00:20Z"
+    },
+    {
+      "id": "s1-p1-c2",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Edit {\"file_path\": \"src/pages/Profile.tsx\"}",
+      "timestamp": "2026-11-10T09:00:40Z"
+    },
+    {
+      "id": "s1-p1-c3",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Edit {\"file_path\": \"src/pages/Settings.tsx\"}",
+      "timestamp": "2026-11-10T09:01:00Z"
+    },
+    {
+      "id": "s1-p1-c4",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Edit {\"file_path\": \"src/hooks/useUser.ts\"}",
+      "timestamp": "2026-11-10T09:01:20Z"
+    },
+    {
+      "id": "s1-p1-c5",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Edit {\"file_path\": \"src/components/Avatar.tsx\"}",
+      "timestamp": "2026-11-10T09:01:40Z"
+    },
+    {
+      "id": "s1-p1-c6",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Edit {\"file_path\": \"src/components/Header.tsx\"}",
+      "timestamp": "2026-11-10T09:02:00Z"
+    },
+    {
+      "id": "s1-p1-c7",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Edit {\"file_path\": \"src/pages/Admin.tsx\"}",
+      "timestamp": "2026-11-10T09:02:20Z"
+    },
+    {
+      "id": "s1-p1-c8",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Edit {\"file_path\": \"src/api/users.test.ts\"}",
+      "timestamp": "2026-11-10T09:02:40Z"
+    },
+    {
+      "id": "s1-p1-c9",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Edit {\"file_path\": \"src/hooks/useUser.test.ts\"}",
+      "timestamp": "2026-11-10T09:03:00Z"
+    },
+    {
+      "id": "s1-p1-a",
+      "role": "assistant",
+      "ref": null,
+      "text": "Renamed fetchUser to getUser in nine files.",
+      "timestamp": "2026-11-10T09:03:10Z"
+    },
+    {
+      "id": "s1-p2",
+      "role": "user",
+      "prompt": true,
+      "ref": null,
+      "text": "Switch all lodash imports to lodash-es named imports.",
+      "timestamp": "2026-11-10T09:30:00Z"
+    },
+    {
+      "id": "s1-p2-c1",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Edit {\"file_path\": \"src/utils/format.ts\"}",
+      "timestamp": "2026-11-10T09:30:20Z"
+    },
+    {
+      "id": "s1-p2-c2",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Edit {\"file_path\": \"src/utils/dates.ts\"}",
+      "timestamp": "2026-11-10T09:30:40Z"
+    },
+    {
+      "id": "s1-p2-c3",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Edit {\"file_path\": \"src/pages/Reports.tsx\"}",
+      "timestamp": "2026-11-10T09:31:00Z"
+    },
+    {
+      "id": "s1-p2-c4",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Edit {\"file_path\": \"src/components/Table.tsx\"}",
+      "timestamp": "2026-11-10T09:31:20Z"
+    },
+    {
+      "id": "s1-p2-c5",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Edit {\"file_path\": \"src/components/Filters.tsx\"}",
+      "timestamp": "2026-11-10T09:31:40Z"
+    },
+    {
+      "id": "s1-p2-c6",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Edit {\"file_path\": \"src/hooks/useDebounce.ts\"}",
+      "timestamp": "2026-11-10T09:32:00Z"
+    },
+    {
+      "id": "s1-p2-c7",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Edit {\"file_path\": \"src/pages/Admin.tsx\"}",
+      "timestamp": "2026-11-10T09:32:20Z"
+    },
+    {
+      "id": "s1-p2-c8",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Edit {\"file_path\": \"src/utils/sort.ts\"}",
+      "timestamp": "2026-11-10T09:32:40Z"
+    },
+    {
+      "id": "s1-p2-a",
+      "role": "assistant",
+      "ref": null,
+      "text": "Updated the lodash imports in eight files.",
+      "timestamp": "2026-11-10T09:32:50Z"
+    },
+    {
+      "id": "s2-p1",
+      "role": "user",
+      "prompt": true,
+      "ref": null,
+      "text": "Replace every logger.warn(message) call with log.warn({ msg }) from the new logging module.",
+      "timestamp": "2026-11-13T09:00:00Z"
+    },
+    {
+      "id": "s2-p1-c1",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Edit {\"file_path\": \"src/api/client.ts\"}",
+      "timestamp": "2026-11-13T09:00:20Z"
+    },
+    {
+      "id": "s2-p1-c2",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Edit {\"file_path\": \"src/api/users.ts\"}",
+      "timestamp": "2026-11-13T09:00:40Z"
+    },
+    {
+      "id": "s2-p1-c3",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Edit {\"file_path\": \"src/api/billing.ts\"}",
+      "timestamp": "2026-11-13T09:01:00Z"
+    },
+    {
+      "id": "s2-p1-c4",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Edit {\"file_path\": \"src/pages/Checkout.tsx\"}",
+      "timestamp": "2026-11-13T09:01:20Z"
+    },
+    {
+      "id": "s2-p1-c5",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Edit {\"file_path\": \"src/pages/Reports.tsx\"}",
+      "timestamp": "2026-11-13T09:01:40Z"
+    },
+    {
+      "id": "s2-p1-c6",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Edit {\"file_path\": \"src/hooks/useSession.ts\"}",
+      "timestamp": "2026-11-13T09:02:00Z"
+    },
+    {
+      "id": "s2-p1-c7",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Edit {\"file_path\": \"src/components/ErrorBoundary.tsx\"}",
+      "timestamp": "2026-11-13T09:02:20Z"
+    },
+    {
+      "id": "s2-p1-c8",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Edit {\"file_path\": \"src/utils/retry.ts\"}",
+      "timestamp": "2026-11-13T09:02:40Z"
+    },
+    {
+      "id": "s2-p1-c9",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Edit {\"file_path\": \"src/utils/storage.ts\"}",
+      "timestamp": "2026-11-13T09:03:00Z"
+    },
+    {
+      "id": "s2-p1-c10",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Edit {\"file_path\": \"src/pages/Admin.tsx\"}",
+      "timestamp": "2026-11-13T09:03:20Z"
+    },
+    {
+      "id": "s2-p1-a",
+      "role": "assistant",
+      "ref": null,
+      "text": "Replaced the warn calls in ten files.",
+      "timestamp": "2026-11-13T09:03:30Z"
+    }
+  ],
+  "usage": []
+}

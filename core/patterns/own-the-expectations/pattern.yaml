@@ -1,0 +1,67 @@
+# Set the expectations yourself (Briefing, rung 4). Full definition: definition.md.
+#
+# Recommends through Dram's propose block. A model reads the person's
+# history with no tools and proposes setup changes that make this way of
+# working the default (judge.md, kinds.yaml); Dram keeps only items whose
+# cited prompts clear the verify bar. It does not credit the person when
+# they already work this way: Seen, Forming and Established are not
+# reported. See definition.md, Detection.
+# detection, verify, confirm, enabled and version: Generated from authoring/propose/own-the-expectations.yaml by tools/dram_pack_tools/propose.py; edit the spec, then rebuild.
+id: glenngillen/own-the-expectations
+version: 2
+status: preview
+group: briefing
+rung: 4
+enabled: true
+opportunities: true
+
+detection:
+  model:
+    block: propose
+    prompt: judge.md
+    agents: agents.md
+    input:
+    - current
+    - setup
+    - history
+    window_days: 14
+    max_items: 2
+    kinds: kinds.yaml
+    effects: effects.yaml
+    may_cite:
+    - none
+    - project
+verify:
+  min_occurrences: 3
+  min_sessions: 2
+confirm:
+  after_sessions: 3
+  fixed_when_rate_falls_by_percent: 50
+  reopen_when: rate_not_falling
+
+seen:
+  when: >
+    On feature or fix work that adds or changes tests, the person wrote the
+    tests or examples, or substantively reviewed and approved agent-written
+    ones, before the implementation, and the implementation was then made to
+    pass them. Agent tests written after the implementation, and unread
+    approval such as "ok, go", do not count.
+
+continuous:
+  held:
+    applies_when: >
+      The person does feature or fix work that adds or changes tests with a
+      test-first instruction or command of their own in place.
+    holds_when: >
+      The rule or command was followed in the window: tests came first, the
+      person reviewed them before implementation, and the implementation was
+      made to pass them.
+    not_holding_when: >
+      With the rule in place, tests were written after the implementation or
+      approved without review, so they mirrored what the code already did.
+
+automate: >
+  Keep a test-first rule or command of your own that has the agent write
+  failing tests, stop for your review, and only then implement. This is a
+  later step, offered once several patterns already happen on their own; the
+  review before implementation is still yours.

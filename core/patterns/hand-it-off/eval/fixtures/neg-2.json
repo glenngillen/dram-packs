@@ -1,0 +1,389 @@
+{
+  "activity": {
+    "window": {
+      "start": "2026-11-06T00:00:00Z",
+      "end": "2026-11-20T00:00:00Z"
+    },
+    "sessions": [
+      {
+        "meta": {
+          "session_id": "s1",
+          "source": "claude",
+          "cwd": "/home/dana/code/ridgeway-billing",
+          "root": "/home/dana/.claude",
+          "git_branches": [
+            "main"
+          ]
+        },
+        "title": "Session 1",
+        "tokens": {},
+        "work_records": [
+          {
+            "id": "s1-w",
+            "intent": "",
+            "tokens": null,
+            "evidence_ids": [
+              "s1-p1",
+              "s1-p1-c1",
+              "s1-p1-c2",
+              "s1-p2",
+              "s1-p2-c1",
+              "s1-p2-c2",
+              "s1-p3",
+              "s1-p3-c1",
+              "s1-p3-compact",
+              "s1-p4",
+              "s1-p4-c1",
+              "s1-p5",
+              "s1-p5-c1",
+              "s1-p5-c2",
+              "s1-p6",
+              "s1-p6-c1"
+            ]
+          }
+        ]
+      },
+      {
+        "meta": {
+          "session_id": "s2",
+          "source": "claude",
+          "cwd": "/home/dana/code/ridgeway-billing",
+          "root": "/home/dana/.claude",
+          "git_branches": [
+            "main"
+          ]
+        },
+        "title": "Session 2",
+        "tokens": {},
+        "work_records": [
+          {
+            "id": "s2-w",
+            "intent": "",
+            "tokens": null,
+            "evidence_ids": [
+              "s2-p1",
+              "s2-p1-c1",
+              "s2-p2",
+              "s2-p2-c1",
+              "s2-p2-a",
+              "s2-p3",
+              "s2-p3-c1"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "evidence": [
+    {
+      "id": "s1-p1",
+      "role": "user",
+      "prompt": true,
+      "ref": null,
+      "text": "Let's do proration for mid-cycle plan changes. Round half-up to the cent, and credit unused days, never refund.",
+      "timestamp": "2026-11-10T09:00:00Z"
+    },
+    {
+      "id": "s1-p1-c1",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Read {\"file_path\": \"src/billing/proration.ts\"}",
+      "timestamp": "2026-11-10T09:00:20Z"
+    },
+    {
+      "id": "s1-p1-c2",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Edit {\"file_path\": \"src/billing/proration.ts\"}",
+      "timestamp": "2026-11-10T09:00:40Z"
+    },
+    {
+      "id": "s1-p2",
+      "role": "user",
+      "prompt": true,
+      "ref": null,
+      "text": "Apply it to upgrades first.",
+      "timestamp": "2026-11-10T09:20:00Z"
+    },
+    {
+      "id": "s1-p2-c1",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Edit {\"file_path\": \"src/billing/upgrade.ts\"}",
+      "timestamp": "2026-11-10T09:20:20Z"
+    },
+    {
+      "id": "s1-p2-c2",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Edit {\"file_path\": \"src/billing/proration.ts\"}",
+      "timestamp": "2026-11-10T09:20:40Z"
+    },
+    {
+      "id": "s1-p3",
+      "role": "user",
+      "prompt": true,
+      "ref": null,
+      "text": "Now downgrades, same rules.",
+      "timestamp": "2026-11-10T09:40:00Z"
+    },
+    {
+      "id": "s1-p3-c1",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Edit {\"file_path\": \"src/billing/downgrade.ts\"}",
+      "timestamp": "2026-11-10T09:40:20Z"
+    },
+    {
+      "id": "s1-p3-compact",
+      "role": "context_event",
+      "ref": null,
+      "text": "compacted",
+      "timestamp": "2026-11-10T09:40:15Z",
+      "context_signal": {
+        "kind": "compaction"
+      }
+    },
+    {
+      "id": "s1-p4",
+      "role": "user",
+      "prompt": true,
+      "ref": null,
+      "text": "We already decided half-up rounding. Why is downgrade using banker's rounding?",
+      "timestamp": "2026-11-10T10:00:00Z"
+    },
+    {
+      "id": "s1-p4-c1",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Edit {\"file_path\": \"src/billing/downgrade.ts\"}",
+      "timestamp": "2026-11-10T10:00:20Z"
+    },
+    {
+      "id": "s1-p5",
+      "role": "user",
+      "prompt": true,
+      "ref": null,
+      "text": "Add tests for the annual plans.",
+      "timestamp": "2026-11-10T10:20:00Z"
+    },
+    {
+      "id": "s1-p5-c1",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Edit {\"file_path\": \"src/billing/proration.test.ts\"}",
+      "timestamp": "2026-11-10T10:20:20Z"
+    },
+    {
+      "id": "s1-p5-c2",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Bash {\"command\": \"npm test -- proration\"}",
+      "timestamp": "2026-11-10T10:20:40Z"
+    },
+    {
+      "id": "s1-p6",
+      "role": "user",
+      "prompt": true,
+      "ref": null,
+      "text": "No refunds, I said credits only. Take the refund call out of the annual path.",
+      "timestamp": "2026-11-10T10:40:00Z"
+    },
+    {
+      "id": "s1-p6-c1",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Edit {\"file_path\": \"src/billing/proration.ts\"}",
+      "timestamp": "2026-11-10T10:40:20Z"
+    },
+    {
+      "id": "s2-p1",
+      "role": "user",
+      "prompt": true,
+      "ref": null,
+      "text": "continue with the proration work",
+      "timestamp": "2026-11-11T09:00:00Z"
+    },
+    {
+      "id": "s2-p1-c1",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Read {\"file_path\": \"src/billing/proration.ts\"}",
+      "timestamp": "2026-11-11T09:00:20Z"
+    },
+    {
+      "id": "s2-p2",
+      "role": "user",
+      "prompt": true,
+      "ref": null,
+      "text": "Wire proration into the invoice preview.",
+      "timestamp": "2026-11-11T09:20:00Z"
+    },
+    {
+      "id": "s2-p2-c1",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Edit {\"file_path\": \"src/invoices/preview.ts\"}",
+      "timestamp": "2026-11-11T09:20:20Z"
+    },
+    {
+      "id": "s2-p2-a",
+      "role": "assistant",
+      "ref": null,
+      "text": "Should unused days be refunded or credited in the preview?",
+      "timestamp": "2026-11-11T09:20:30Z"
+    },
+    {
+      "id": "s2-p3",
+      "role": "user",
+      "prompt": true,
+      "ref": null,
+      "text": "Credited. We settled that yesterday, it's in the proration code already.",
+      "timestamp": "2026-11-11T09:40:00Z"
+    },
+    {
+      "id": "s2-p3-c1",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Edit {\"file_path\": \"src/invoices/preview.ts\"}",
+      "timestamp": "2026-11-11T09:40:20Z"
+    }
+  ],
+  "usage": [
+    {
+      "basis": "reported",
+      "id": "s1-p1-u",
+      "model": "claude-sonnet-4-5",
+      "native": {},
+      "ref": null,
+      "session_id": "s1",
+      "source": "claude",
+      "timestamp": "2026-11-10T09:00:10Z",
+      "tokens": {
+        "input_tokens": 60000,
+        "output_tokens": 800,
+        "total_tokens": 60800
+      }
+    },
+    {
+      "basis": "reported",
+      "id": "s1-p2-u",
+      "model": "claude-sonnet-4-5",
+      "native": {},
+      "ref": null,
+      "session_id": "s1",
+      "source": "claude",
+      "timestamp": "2026-11-10T09:20:10Z",
+      "tokens": {
+        "input_tokens": 105000,
+        "output_tokens": 800,
+        "total_tokens": 105800
+      }
+    },
+    {
+      "basis": "reported",
+      "id": "s1-p3-u",
+      "model": "claude-sonnet-4-5",
+      "native": {},
+      "ref": null,
+      "session_id": "s1",
+      "source": "claude",
+      "timestamp": "2026-11-10T09:40:10Z",
+      "tokens": {
+        "input_tokens": 148000,
+        "output_tokens": 800,
+        "total_tokens": 148800
+      }
+    },
+    {
+      "basis": "reported",
+      "id": "s1-p4-u",
+      "model": "claude-sonnet-4-5",
+      "native": {},
+      "ref": null,
+      "session_id": "s1",
+      "source": "claude",
+      "timestamp": "2026-11-10T10:00:10Z",
+      "tokens": {
+        "input_tokens": 156000,
+        "output_tokens": 800,
+        "total_tokens": 156800
+      }
+    },
+    {
+      "basis": "reported",
+      "id": "s1-p5-u",
+      "model": "claude-sonnet-4-5",
+      "native": {},
+      "ref": null,
+      "session_id": "s1",
+      "source": "claude",
+      "timestamp": "2026-11-10T10:20:10Z",
+      "tokens": {
+        "input_tokens": 170000,
+        "output_tokens": 800,
+        "total_tokens": 170800
+      }
+    },
+    {
+      "basis": "reported",
+      "id": "s1-p6-u",
+      "model": "claude-sonnet-4-5",
+      "native": {},
+      "ref": null,
+      "session_id": "s1",
+      "source": "claude",
+      "timestamp": "2026-11-10T10:40:10Z",
+      "tokens": {
+        "input_tokens": 178000,
+        "output_tokens": 800,
+        "total_tokens": 178800
+      }
+    },
+    {
+      "basis": "reported",
+      "id": "s2-p1-u",
+      "model": "claude-sonnet-4-5",
+      "native": {},
+      "ref": null,
+      "session_id": "s2",
+      "source": "claude",
+      "timestamp": "2026-11-11T09:00:10Z",
+      "tokens": {
+        "input_tokens": 182000,
+        "output_tokens": 800,
+        "total_tokens": 182800
+      }
+    },
+    {
+      "basis": "reported",
+      "id": "s2-p2-u",
+      "model": "claude-sonnet-4-5",
+      "native": {},
+      "ref": null,
+      "session_id": "s2",
+      "source": "claude",
+      "timestamp": "2026-11-11T09:20:10Z",
+      "tokens": {
+        "input_tokens": 188000,
+        "output_tokens": 800,
+        "total_tokens": 188800
+      }
+    },
+    {
+      "basis": "reported",
+      "id": "s2-p3-u",
+      "model": "claude-sonnet-4-5",
+      "native": {},
+      "ref": null,
+      "session_id": "s2",
+      "source": "claude",
+      "timestamp": "2026-11-11T09:40:10Z",
+      "tokens": {
+        "input_tokens": 192000,
+        "output_tokens": 800,
+        "total_tokens": 192800
+      }
+    }
+  ]
+}

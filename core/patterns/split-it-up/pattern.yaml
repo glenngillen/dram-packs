@@ -1,0 +1,69 @@
+# Split It Up (Delegation, rung 2). Full definition: definition.md.
+#
+# Recommends through Dram's propose block. A model reads the person's
+# history with no tools and proposes setup changes that make this way of
+# working the default (judge.md, kinds.yaml); Dram keeps only items whose
+# cited prompts clear the verify bar. It does not credit the person when
+# they already work this way: Seen, Forming and Established are not
+# reported. See definition.md, Detection.
+# detection, verify, confirm, enabled and version: Generated from authoring/propose/split-it-up.yaml by tools/dram_pack_tools/propose.py; edit the spec, then rebuild.
+id: glenngillen/split-it-up
+version: 2
+status: preview
+group: delegation
+rung: 2
+enabled: true
+opportunities: true
+
+detection:
+  model:
+    block: propose
+    prompt: judge.md
+    agents: agents.md
+    input:
+    - current
+    - setup
+    - history
+    window_days: 14
+    max_items: 2
+    kinds: kinds.yaml
+    effects: effects.yaml
+    may_cite:
+    - none
+    - context:
+        default_tokens: 150000
+    - compaction
+    - project
+verify:
+  min_occurrences: 3
+  min_sessions: 2
+confirm:
+  after_sessions: 3
+  fixed_when_rate_falls_by_percent: 50
+  reopen_when: rate_not_falling
+
+seen:
+  when: >
+    A side task was handed to a subagent on purpose: the person asked for a
+    subagent to take it (for example "use a subagent to update the
+    snapshots") and one actually started, or the agent chose a subagent the
+    person defined themselves. A built-in or plugin subagent the agent
+    started on its own is not the person's delegation.
+
+continuous:
+  held:
+    applies_when: >
+      The person's main sessions break off to side tasks in the window.
+    holds_when: >
+      The person's own subagents were invoked for side tasks because an
+      instruction rule they or their team maintain says to, and the side
+      work came back to the main session.
+    not_holding_when: >
+      The rule and the person's subagents were in place, but side tasks the
+      rule covers were still done in the main session instead.
+
+automate: >
+  Define your own subagents for the side tasks you hand off most, and add an
+  instruction rule saying when to use them, so delegation happens without
+  asking. This is a later step, offered once several patterns already
+  happen on their own.

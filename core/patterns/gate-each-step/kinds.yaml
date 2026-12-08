@@ -1,0 +1,12 @@
+# What a proposed item may be. Listed in the prompt in this order. Generated from authoring/propose/gate-each-step.yaml by tools/dram_pack_tools/propose.py; edit the spec, then rebuild.
+kinds:
+- id: post-edit-hook
+  tag: config
+  help: a PostToolUse hook in the project's .claude/settings.json with matcher "Edit|Write" that runs
+    the project's fast type check or linter (the command that failed late in the history) and exits 2
+    with its errors on stderr, so they reach the agent at the edit that caused them
+- id: pre-commit-check
+  tag: config
+  help: a pre-commit check running the same fast type check or linter, for a project whose history shows
+    the agent committing (git commit) with errors found only afterwards; the change says to extend an
+    existing .pre-commit-config.yaml rather than replace it

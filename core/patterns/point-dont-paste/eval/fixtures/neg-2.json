@@ -1,0 +1,284 @@
+{
+  "activity": {
+    "window": {
+      "start": "2026-11-06T00:00:00Z",
+      "end": "2026-11-20T00:00:00Z"
+    },
+    "sessions": [
+      {
+        "meta": {
+          "session_id": "s1",
+          "source": "claude",
+          "cwd": "/home/dana/code/tallyhouse",
+          "root": "/home/dana/.claude",
+          "git_branches": [
+            "main"
+          ]
+        },
+        "title": "Session 1",
+        "tokens": {},
+        "work_records": [
+          {
+            "id": "s1-w",
+            "intent": "",
+            "tokens": null,
+            "evidence_ids": [
+              "s1-p1",
+              "s1-p1-c1",
+              "s1-p1-c2",
+              "s1-p1-c3",
+              "s1-p1-c4",
+              "s1-p1-c5",
+              "s1-p1-c6",
+              "s1-p1-c7",
+              "s1-p1-c8",
+              "s1-p1-a",
+              "s1-p2",
+              "s1-p2-c1",
+              "s1-p2-c2",
+              "s1-p2-c3",
+              "s1-p2-c4",
+              "s1-p2-c5",
+              "s1-p2-c6",
+              "s1-p2-c7",
+              "s1-p2-a"
+            ]
+          }
+        ]
+      },
+      {
+        "meta": {
+          "session_id": "s2",
+          "source": "claude",
+          "cwd": "/home/dana/code/tallyhouse",
+          "root": "/home/dana/.claude",
+          "git_branches": [
+            "main"
+          ]
+        },
+        "title": "Session 2",
+        "tokens": {},
+        "work_records": [
+          {
+            "id": "s2-w",
+            "intent": "",
+            "tokens": null,
+            "evidence_ids": [
+              "s2-p1",
+              "s2-p1-c1",
+              "s2-p1-c2",
+              "s2-p1-c3",
+              "s2-p1-c4",
+              "s2-p1-c5",
+              "s2-p1-c6",
+              "s2-p1-c7",
+              "s2-p1-a"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "evidence": [
+    {
+      "id": "s1-p1",
+      "role": "user",
+      "prompt": true,
+      "ref": null,
+      "text": "Find the bug somewhere in billing, half-cent invoices come out wrong.",
+      "timestamp": "2026-11-10T09:00:00Z"
+    },
+    {
+      "id": "s1-p1-c1",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Grep {\"pattern\": \"round\", \"path\": \".\"}",
+      "timestamp": "2026-11-10T09:00:20Z"
+    },
+    {
+      "id": "s1-p1-c2",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Glob {\"pattern\": \"**/*billing*\"}",
+      "timestamp": "2026-11-10T09:00:40Z"
+    },
+    {
+      "id": "s1-p1-c3",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Read {\"file_path\": \"billing/invoice.py\"}",
+      "timestamp": "2026-11-10T09:01:00Z"
+    },
+    {
+      "id": "s1-p1-c4",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Read {\"file_path\": \"billing/tax.py\"}",
+      "timestamp": "2026-11-10T09:01:20Z"
+    },
+    {
+      "id": "s1-p1-c5",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Read {\"file_path\": \"billing/currency.py\"}",
+      "timestamp": "2026-11-10T09:01:40Z"
+    },
+    {
+      "id": "s1-p1-c6",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Grep {\"pattern\": \"Decimal\", \"path\": \"billing\"}",
+      "timestamp": "2026-11-10T09:02:00Z"
+    },
+    {
+      "id": "s1-p1-c7",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Read {\"file_path\": \"billing/rounding.py\"}",
+      "timestamp": "2026-11-10T09:02:20Z"
+    },
+    {
+      "id": "s1-p1-c8",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Edit {\"file_path\": \"billing/rounding.py\"}",
+      "timestamp": "2026-11-10T09:02:40Z"
+    },
+    {
+      "id": "s1-p1-a",
+      "role": "assistant",
+      "ref": null,
+      "text": "Found it after checking the billing modules; the rounding helper truncates.",
+      "timestamp": "2026-11-10T09:02:50Z"
+    },
+    {
+      "id": "s1-p2",
+      "role": "user",
+      "prompt": true,
+      "ref": null,
+      "text": "The refund thing is double counting again, have a look around.",
+      "timestamp": "2026-11-10T09:30:00Z"
+    },
+    {
+      "id": "s1-p2-c1",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Grep {\"pattern\": \"refund\", \"path\": \".\"}",
+      "timestamp": "2026-11-10T09:30:20Z"
+    },
+    {
+      "id": "s1-p2-c2",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Read {\"file_path\": \"billing/invoice.py\"}",
+      "timestamp": "2026-11-10T09:30:40Z"
+    },
+    {
+      "id": "s1-p2-c3",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Read {\"file_path\": \"jobs/nightly.py\"}",
+      "timestamp": "2026-11-10T09:31:00Z"
+    },
+    {
+      "id": "s1-p2-c4",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Read {\"file_path\": \"api/refunds.py\"}",
+      "timestamp": "2026-11-10T09:31:20Z"
+    },
+    {
+      "id": "s1-p2-c5",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Grep {\"pattern\": \"refund_total\", \"path\": \".\"}",
+      "timestamp": "2026-11-10T09:31:40Z"
+    },
+    {
+      "id": "s1-p2-c6",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Read {\"file_path\": \"billing/refunds.py\"}",
+      "timestamp": "2026-11-10T09:32:00Z"
+    },
+    {
+      "id": "s1-p2-c7",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Edit {\"file_path\": \"billing/refunds.py\"}",
+      "timestamp": "2026-11-10T09:32:20Z"
+    },
+    {
+      "id": "s1-p2-a",
+      "role": "assistant",
+      "ref": null,
+      "text": "The refunds are summed twice, once in the nightly job and once in billing/refunds.py.",
+      "timestamp": "2026-11-10T09:32:30Z"
+    },
+    {
+      "id": "s2-p1",
+      "role": "user",
+      "prompt": true,
+      "ref": null,
+      "text": "Something in billing breaks for zero-amount invoices, can you find it?",
+      "timestamp": "2026-11-14T09:00:00Z"
+    },
+    {
+      "id": "s2-p1-c1",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Glob {\"pattern\": \"billing/**/*.py\"}",
+      "timestamp": "2026-11-14T09:00:20Z"
+    },
+    {
+      "id": "s2-p1-c2",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Grep {\"pattern\": \"amount\", \"path\": \"billing\"}",
+      "timestamp": "2026-11-14T09:00:40Z"
+    },
+    {
+      "id": "s2-p1-c3",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Read {\"file_path\": \"billing/invoice.py\"}",
+      "timestamp": "2026-11-14T09:01:00Z"
+    },
+    {
+      "id": "s2-p1-c4",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Read {\"file_path\": \"billing/tax.py\"}",
+      "timestamp": "2026-11-14T09:01:20Z"
+    },
+    {
+      "id": "s2-p1-c5",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Read {\"file_path\": \"billing/rounding.py\"}",
+      "timestamp": "2026-11-14T09:01:40Z"
+    },
+    {
+      "id": "s2-p1-c6",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Read {\"file_path\": \"billing/pdf.py\"}",
+      "timestamp": "2026-11-14T09:02:00Z"
+    },
+    {
+      "id": "s2-p1-c7",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Edit {\"file_path\": \"billing/pdf.py\"}",
+      "timestamp": "2026-11-14T09:02:20Z"
+    },
+    {
+      "id": "s2-p1-a",
+      "role": "assistant",
+      "ref": null,
+      "text": "The PDF renderer divides by the amount; zero raises.",
+      "timestamp": "2026-11-14T09:02:30Z"
+    }
+  ],
+  "usage": []
+}

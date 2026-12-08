@@ -1,0 +1,11 @@
+# What a proposed item may be. Listed in the prompt in this order. Generated from authoring/propose/harness-carries-it.yaml by tools/dram_pack_tools/propose.py; edit the spec, then rebuild.
+kinds:
+- id: gated-command
+  tag: skill
+  help: a slash command or skill pinned to a lighter model ("model" in its front matter) for routine edits,
+    whose instructions run the repository's existing check commands and report a failure rather than retrying
+    on a bigger model
+- id: instructions
+  tag: instructions
+  help: a rule for CLAUDE.md or AGENTS.md that sends named kinds of routine work to that pinned command
+    or skill and relies on the checks to judge it

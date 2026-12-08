@@ -1,0 +1,778 @@
+{
+  "activity": {
+    "window": {
+      "start": "2026-11-06T00:00:00Z",
+      "end": "2026-11-20T00:00:00Z"
+    },
+    "sessions": [
+      {
+        "meta": {
+          "session_id": "s1",
+          "source": "claude",
+          "cwd": "/home/dana/code/ledgerline-app",
+          "root": "/home/dana/.claude",
+          "git_branches": [
+            "main"
+          ]
+        },
+        "title": "Session 1",
+        "tokens": {},
+        "work_records": [
+          {
+            "id": "s1-w",
+            "intent": "",
+            "tokens": null,
+            "evidence_ids": [
+              "s1-p1",
+              "s1-p1-c1",
+              "s1-p1-c2",
+              "s1-p2",
+              "s1-p2-c1",
+              "s1-p2-c2",
+              "s1-p3",
+              "s1-p3-c1",
+              "s1-p4",
+              "s1-p4-c1",
+              "s1-p4-c2",
+              "s1-p5",
+              "s1-p5-c1",
+              "s1-p6",
+              "s1-p6-c1",
+              "s1-p7",
+              "s1-p7-c1",
+              "s1-p7-c2",
+              "s1-p7-a",
+              "s1-p8",
+              "s1-p8-c1",
+              "s1-p9",
+              "s1-p9-c1",
+              "s1-p9-c2",
+              "s1-p10",
+              "s1-p10-c1",
+              "s1-p11",
+              "s1-p11-c1",
+              "s1-p12",
+              "s1-p12-c1",
+              "s1-p13",
+              "s1-p13-c1",
+              "s1-p13-c2"
+            ]
+          }
+        ]
+      },
+      {
+        "meta": {
+          "session_id": "s2",
+          "source": "claude",
+          "cwd": "/home/dana/code/ledgerline-app",
+          "root": "/home/dana/.claude",
+          "git_branches": [
+            "main"
+          ]
+        },
+        "title": "Session 2",
+        "tokens": {},
+        "work_records": [
+          {
+            "id": "s2-w",
+            "intent": "",
+            "tokens": null,
+            "evidence_ids": [
+              "s2-p1",
+              "s2-p1-c1",
+              "s2-p2",
+              "s2-p2-c1",
+              "s2-p3",
+              "s2-p3-c1",
+              "s2-p4",
+              "s2-p4-c1",
+              "s2-p5",
+              "s2-p5-c1",
+              "s2-p5-c2",
+              "s2-p6",
+              "s2-p6-c1",
+              "s2-p7",
+              "s2-p7-c1",
+              "s2-p7-c2",
+              "s2-p7-a"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "evidence": [
+    {
+      "id": "s1-p1",
+      "role": "user",
+      "prompt": true,
+      "ref": null,
+      "text": "Pick up LL-214, the invoices list should paginate at 50 rows.",
+      "timestamp": "2026-11-10T09:00:00Z"
+    },
+    {
+      "id": "s1-p1-c1",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Read {\"file_path\": \"src/invoices/List.tsx\"}",
+      "timestamp": "2026-11-10T09:00:20Z"
+    },
+    {
+      "id": "s1-p1-c2",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Edit {\"file_path\": \"src/invoices/List.tsx\"}",
+      "timestamp": "2026-11-10T09:00:40Z"
+    },
+    {
+      "id": "s1-p2",
+      "role": "user",
+      "prompt": true,
+      "ref": null,
+      "text": "Keep the page in the URL so back works.",
+      "timestamp": "2026-11-10T09:10:00Z"
+    },
+    {
+      "id": "s1-p2-c1",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Edit {\"file_path\": \"src/invoices/List.tsx\"}",
+      "timestamp": "2026-11-10T09:10:20Z"
+    },
+    {
+      "id": "s1-p2-c2",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Edit {\"file_path\": \"src/invoices/useInvoices.ts\"}",
+      "timestamp": "2026-11-10T09:10:40Z"
+    },
+    {
+      "id": "s1-p3",
+      "role": "user",
+      "prompt": true,
+      "ref": null,
+      "text": "The total count is off by one on the last page.",
+      "timestamp": "2026-11-10T09:20:00Z"
+    },
+    {
+      "id": "s1-p3-c1",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Edit {\"file_path\": \"src/invoices/useInvoices.ts\"}",
+      "timestamp": "2026-11-10T09:20:20Z"
+    },
+    {
+      "id": "s1-p4",
+      "role": "user",
+      "prompt": true,
+      "ref": null,
+      "text": "Add a test for the last page.",
+      "timestamp": "2026-11-10T09:30:00Z"
+    },
+    {
+      "id": "s1-p4-c1",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Write {\"file_path\": \"src/invoices/List.test.tsx\"}",
+      "timestamp": "2026-11-10T09:30:20Z"
+    },
+    {
+      "id": "s1-p4-c2",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Bash {\"command\": \"npm test -- List\"}",
+      "timestamp": "2026-11-10T09:30:40Z"
+    },
+    {
+      "id": "s1-p5",
+      "role": "user",
+      "prompt": true,
+      "ref": null,
+      "text": "Make the page size selector remember the choice.",
+      "timestamp": "2026-11-10T09:40:00Z"
+    },
+    {
+      "id": "s1-p5-c1",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Edit {\"file_path\": \"src/invoices/List.tsx\"}",
+      "timestamp": "2026-11-10T09:40:20Z"
+    },
+    {
+      "id": "s1-p6",
+      "role": "user",
+      "prompt": true,
+      "ref": null,
+      "text": "Good, commit LL-214.",
+      "timestamp": "2026-11-10T09:50:00Z"
+    },
+    {
+      "id": "s1-p6-c1",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Bash {\"command\": \"git commit -am 'LL-214 paginate invoices'\"}",
+      "timestamp": "2026-11-10T09:50:20Z"
+    },
+    {
+      "id": "s1-p7",
+      "role": "user",
+      "prompt": true,
+      "ref": null,
+      "text": "CSV export drops the last row when the file has a trailing newline; find out why.",
+      "timestamp": "2026-11-10T10:00:00Z"
+    },
+    {
+      "id": "s1-p7-c1",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Read {\"file_path\": \"src/export/csv.ts\"}",
+      "timestamp": "2026-11-10T10:00:20Z"
+    },
+    {
+      "id": "s1-p7-c2",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Read {\"file_path\": \"src/invoices/useInvoices.ts\"}",
+      "timestamp": "2026-11-10T10:00:40Z"
+    },
+    {
+      "id": "s1-p7-a",
+      "role": "assistant",
+      "ref": null,
+      "text": "The export reuses the paginated query from useInvoices, so I'll check the page size first.",
+      "timestamp": "2026-11-10T10:00:50Z"
+    },
+    {
+      "id": "s1-p8",
+      "role": "user",
+      "prompt": true,
+      "ref": null,
+      "text": "That's unrelated to pagination, the bug is in the CSV parser. Look at csv.ts only.",
+      "timestamp": "2026-11-10T10:10:00Z"
+    },
+    {
+      "id": "s1-p8-c1",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Edit {\"file_path\": \"src/export/csv.ts\"}",
+      "timestamp": "2026-11-10T10:10:20Z"
+    },
+    {
+      "id": "s1-p9",
+      "role": "user",
+      "prompt": true,
+      "ref": null,
+      "text": "Add a test with a trailing newline.",
+      "timestamp": "2026-11-10T10:20:00Z"
+    },
+    {
+      "id": "s1-p9-c1",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Edit {\"file_path\": \"src/export/csv.test.ts\"}",
+      "timestamp": "2026-11-10T10:20:20Z"
+    },
+    {
+      "id": "s1-p9-c2",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Bash {\"command\": \"npm test -- csv\"}",
+      "timestamp": "2026-11-10T10:20:40Z"
+    },
+    {
+      "id": "s1-p10",
+      "role": "user",
+      "prompt": true,
+      "ref": null,
+      "text": "Also handle CRLF line endings.",
+      "timestamp": "2026-11-10T10:30:00Z"
+    },
+    {
+      "id": "s1-p10-c1",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Edit {\"file_path\": \"src/export/csv.ts\"}",
+      "timestamp": "2026-11-10T10:30:20Z"
+    },
+    {
+      "id": "s1-p11",
+      "role": "user",
+      "prompt": true,
+      "ref": null,
+      "text": "Run the whole export suite.",
+      "timestamp": "2026-11-10T10:40:00Z"
+    },
+    {
+      "id": "s1-p11-c1",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Bash {\"command\": \"npm test -- export\"}",
+      "timestamp": "2026-11-10T10:40:20Z"
+    },
+    {
+      "id": "s1-p12",
+      "role": "user",
+      "prompt": true,
+      "ref": null,
+      "text": "Commit the export fix.",
+      "timestamp": "2026-11-10T10:50:00Z"
+    },
+    {
+      "id": "s1-p12-c1",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Bash {\"command\": \"git commit -am 'Fix CSV trailing newline'\"}",
+      "timestamp": "2026-11-10T10:50:20Z"
+    },
+    {
+      "id": "s1-p13",
+      "role": "user",
+      "prompt": true,
+      "ref": null,
+      "text": "Now add rate limiting to the login endpoint, five attempts a minute.",
+      "timestamp": "2026-11-10T11:00:00Z"
+    },
+    {
+      "id": "s1-p13-c1",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Read {\"file_path\": \"src/auth/login.ts\"}",
+      "timestamp": "2026-11-10T11:00:20Z"
+    },
+    {
+      "id": "s1-p13-c2",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Edit {\"file_path\": \"src/auth/login.ts\"}",
+      "timestamp": "2026-11-10T11:00:40Z"
+    },
+    {
+      "id": "s2-p1",
+      "role": "user",
+      "prompt": true,
+      "ref": null,
+      "text": "The migration for the tax_rate column needs a default for old rows.",
+      "timestamp": "2026-11-13T09:00:00Z"
+    },
+    {
+      "id": "s2-p1-c1",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Edit {\"file_path\": \"db/migrate/20261113_add_tax_rate.rb\"}",
+      "timestamp": "2026-11-13T09:00:20Z"
+    },
+    {
+      "id": "s2-p2",
+      "role": "user",
+      "prompt": true,
+      "ref": null,
+      "text": "Backfill it from the country table instead of a constant.",
+      "timestamp": "2026-11-13T09:10:00Z"
+    },
+    {
+      "id": "s2-p2-c1",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Edit {\"file_path\": \"db/migrate/20261113_add_tax_rate.rb\"}",
+      "timestamp": "2026-11-13T09:10:20Z"
+    },
+    {
+      "id": "s2-p3",
+      "role": "user",
+      "prompt": true,
+      "ref": null,
+      "text": "Run the migration against the test database.",
+      "timestamp": "2026-11-13T09:20:00Z"
+    },
+    {
+      "id": "s2-p3-c1",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Bash {\"command\": \"bin/rails db:migrate RAILS_ENV=test\"}",
+      "timestamp": "2026-11-13T09:20:20Z"
+    },
+    {
+      "id": "s2-p4",
+      "role": "user",
+      "prompt": true,
+      "ref": null,
+      "text": "Add a model validation for the range.",
+      "timestamp": "2026-11-13T09:30:00Z"
+    },
+    {
+      "id": "s2-p4-c1",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Edit {\"file_path\": \"app/models/invoice.rb\"}",
+      "timestamp": "2026-11-13T09:30:20Z"
+    },
+    {
+      "id": "s2-p5",
+      "role": "user",
+      "prompt": true,
+      "ref": null,
+      "text": "Add specs for the validation.",
+      "timestamp": "2026-11-13T09:40:00Z"
+    },
+    {
+      "id": "s2-p5-c1",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Edit {\"file_path\": \"spec/models/invoice_spec.rb\"}",
+      "timestamp": "2026-11-13T09:40:20Z"
+    },
+    {
+      "id": "s2-p5-c2",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Bash {\"command\": \"bundle exec rspec spec/models/invoice_spec.rb\"}",
+      "timestamp": "2026-11-13T09:40:40Z"
+    },
+    {
+      "id": "s2-p6",
+      "role": "user",
+      "prompt": true,
+      "ref": null,
+      "text": "Commit the tax rate work.",
+      "timestamp": "2026-11-13T09:50:00Z"
+    },
+    {
+      "id": "s2-p6-c1",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Bash {\"command\": \"git commit -am 'Add tax_rate'\"}",
+      "timestamp": "2026-11-13T09:50:20Z"
+    },
+    {
+      "id": "s2-p7",
+      "role": "user",
+      "prompt": true,
+      "ref": null,
+      "text": "Different thing. The booking page shows yesterday's date for users in UTC+13; fix the date handling.",
+      "timestamp": "2026-11-13T10:00:00Z"
+    },
+    {
+      "id": "s2-p7-c1",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Read {\"file_path\": \"app/views/bookings/show.html.erb\"}",
+      "timestamp": "2026-11-13T10:00:20Z"
+    },
+    {
+      "id": "s2-p7-c2",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Read {\"file_path\": \"db/migrate/20261113_add_tax_rate.rb\"}",
+      "timestamp": "2026-11-13T10:00:40Z"
+    },
+    {
+      "id": "s2-p7-a",
+      "role": "assistant",
+      "ref": null,
+      "text": "Before the dates, should the tax_rate migration also cover bookings?",
+      "timestamp": "2026-11-13T10:00:50Z"
+    }
+  ],
+  "usage": [
+    {
+      "basis": "reported",
+      "id": "s1-p1-u",
+      "model": "claude-sonnet-4-5",
+      "native": {},
+      "ref": null,
+      "session_id": "s1",
+      "source": "claude",
+      "timestamp": "2026-11-10T09:00:10Z",
+      "tokens": {
+        "input_tokens": 40000,
+        "output_tokens": 800,
+        "total_tokens": 40800
+      }
+    },
+    {
+      "basis": "reported",
+      "id": "s1-p2-u",
+      "model": "claude-sonnet-4-5",
+      "native": {},
+      "ref": null,
+      "session_id": "s1",
+      "source": "claude",
+      "timestamp": "2026-11-10T09:10:10Z",
+      "tokens": {
+        "input_tokens": 62000,
+        "output_tokens": 800,
+        "total_tokens": 62800
+      }
+    },
+    {
+      "basis": "reported",
+      "id": "s1-p3-u",
+      "model": "claude-sonnet-4-5",
+      "native": {},
+      "ref": null,
+      "session_id": "s1",
+      "source": "claude",
+      "timestamp": "2026-11-10T09:20:10Z",
+      "tokens": {
+        "input_tokens": 80000,
+        "output_tokens": 800,
+        "total_tokens": 80800
+      }
+    },
+    {
+      "basis": "reported",
+      "id": "s1-p4-u",
+      "model": "claude-sonnet-4-5",
+      "native": {},
+      "ref": null,
+      "session_id": "s1",
+      "source": "claude",
+      "timestamp": "2026-11-10T09:30:10Z",
+      "tokens": {
+        "input_tokens": 98000,
+        "output_tokens": 800,
+        "total_tokens": 98800
+      }
+    },
+    {
+      "basis": "reported",
+      "id": "s1-p5-u",
+      "model": "claude-sonnet-4-5",
+      "native": {},
+      "ref": null,
+      "session_id": "s1",
+      "source": "claude",
+      "timestamp": "2026-11-10T09:40:10Z",
+      "tokens": {
+        "input_tokens": 115000,
+        "output_tokens": 800,
+        "total_tokens": 115800
+      }
+    },
+    {
+      "basis": "reported",
+      "id": "s1-p6-u",
+      "model": "claude-sonnet-4-5",
+      "native": {},
+      "ref": null,
+      "session_id": "s1",
+      "source": "claude",
+      "timestamp": "2026-11-10T09:50:10Z",
+      "tokens": {
+        "input_tokens": 128000,
+        "output_tokens": 800,
+        "total_tokens": 128800
+      }
+    },
+    {
+      "basis": "reported",
+      "id": "s1-p7-u",
+      "model": "claude-sonnet-4-5",
+      "native": {},
+      "ref": null,
+      "session_id": "s1",
+      "source": "claude",
+      "timestamp": "2026-11-10T10:00:10Z",
+      "tokens": {
+        "input_tokens": 162000,
+        "output_tokens": 800,
+        "total_tokens": 162800
+      }
+    },
+    {
+      "basis": "reported",
+      "id": "s1-p8-u",
+      "model": "claude-sonnet-4-5",
+      "native": {},
+      "ref": null,
+      "session_id": "s1",
+      "source": "claude",
+      "timestamp": "2026-11-10T10:10:10Z",
+      "tokens": {
+        "input_tokens": 170000,
+        "output_tokens": 800,
+        "total_tokens": 170800
+      }
+    },
+    {
+      "basis": "reported",
+      "id": "s1-p9-u",
+      "model": "claude-sonnet-4-5",
+      "native": {},
+      "ref": null,
+      "session_id": "s1",
+      "source": "claude",
+      "timestamp": "2026-11-10T10:20:10Z",
+      "tokens": {
+        "input_tokens": 176000,
+        "output_tokens": 800,
+        "total_tokens": 176800
+      }
+    },
+    {
+      "basis": "reported",
+      "id": "s1-p10-u",
+      "model": "claude-sonnet-4-5",
+      "native": {},
+      "ref": null,
+      "session_id": "s1",
+      "source": "claude",
+      "timestamp": "2026-11-10T10:30:10Z",
+      "tokens": {
+        "input_tokens": 181000,
+        "output_tokens": 800,
+        "total_tokens": 181800
+      }
+    },
+    {
+      "basis": "reported",
+      "id": "s1-p11-u",
+      "model": "claude-sonnet-4-5",
+      "native": {},
+      "ref": null,
+      "session_id": "s1",
+      "source": "claude",
+      "timestamp": "2026-11-10T10:40:10Z",
+      "tokens": {
+        "input_tokens": 186000,
+        "output_tokens": 800,
+        "total_tokens": 186800
+      }
+    },
+    {
+      "basis": "reported",
+      "id": "s1-p12-u",
+      "model": "claude-sonnet-4-5",
+      "native": {},
+      "ref": null,
+      "session_id": "s1",
+      "source": "claude",
+      "timestamp": "2026-11-10T10:50:10Z",
+      "tokens": {
+        "input_tokens": 190000,
+        "output_tokens": 800,
+        "total_tokens": 190800
+      }
+    },
+    {
+      "basis": "reported",
+      "id": "s1-p13-u",
+      "model": "claude-sonnet-4-5",
+      "native": {},
+      "ref": null,
+      "session_id": "s1",
+      "source": "claude",
+      "timestamp": "2026-11-10T11:00:10Z",
+      "tokens": {
+        "input_tokens": 196000,
+        "output_tokens": 800,
+        "total_tokens": 196800
+      }
+    },
+    {
+      "basis": "reported",
+      "id": "s2-p1-u",
+      "model": "claude-sonnet-4-5",
+      "native": {},
+      "ref": null,
+      "session_id": "s2",
+      "source": "claude",
+      "timestamp": "2026-11-13T09:00:10Z",
+      "tokens": {
+        "input_tokens": 35000,
+        "output_tokens": 800,
+        "total_tokens": 35800
+      }
+    },
+    {
+      "basis": "reported",
+      "id": "s2-p2-u",
+      "model": "claude-sonnet-4-5",
+      "native": {},
+      "ref": null,
+      "session_id": "s2",
+      "source": "claude",
+      "timestamp": "2026-11-13T09:10:10Z",
+      "tokens": {
+        "input_tokens": 52000,
+        "output_tokens": 800,
+        "total_tokens": 52800
+      }
+    },
+    {
+      "basis": "reported",
+      "id": "s2-p3-u",
+      "model": "claude-sonnet-4-5",
+      "native": {},
+      "ref": null,
+      "session_id": "s2",
+      "source": "claude",
+      "timestamp": "2026-11-13T09:20:10Z",
+      "tokens": {
+        "input_tokens": 70000,
+        "output_tokens": 800,
+        "total_tokens": 70800
+      }
+    },
+    {
+      "basis": "reported",
+      "id": "s2-p4-u",
+      "model": "claude-sonnet-4-5",
+      "native": {},
+      "ref": null,
+      "session_id": "s2",
+      "source": "claude",
+      "timestamp": "2026-11-13T09:30:10Z",
+      "tokens": {
+        "input_tokens": 88000,
+        "output_tokens": 800,
+        "total_tokens": 88800
+      }
+    },
+    {
+      "basis": "reported",
+      "id": "s2-p5-u",
+      "model": "claude-sonnet-4-5",
+      "native": {},
+      "ref": null,
+      "session_id": "s2",
+      "source": "claude",
+      "timestamp": "2026-11-13T09:40:10Z",
+      "tokens": {
+        "input_tokens": 109000,
+        "output_tokens": 800,
+        "total_tokens": 109800
+      }
+    },
+    {
+      "basis": "reported",
+      "id": "s2-p6-u",
+      "model": "claude-sonnet-4-5",
+      "native": {},
+      "ref": null,
+      "session_id": "s2",
+      "source": "claude",
+      "timestamp": "2026-11-13T09:50:10Z",
+      "tokens": {
+        "input_tokens": 131000,
+        "output_tokens": 800,
+        "total_tokens": 131800
+      }
+    },
+    {
+      "basis": "reported",
+      "id": "s2-p7-u",
+      "model": "claude-sonnet-4-5",
+      "native": {},
+      "ref": null,
+      "session_id": "s2",
+      "source": "claude",
+      "timestamp": "2026-11-13T10:00:10Z",
+      "tokens": {
+        "input_tokens": 158000,
+        "output_tokens": 800,
+        "total_tokens": 158800
+      }
+    }
+  ]
+}

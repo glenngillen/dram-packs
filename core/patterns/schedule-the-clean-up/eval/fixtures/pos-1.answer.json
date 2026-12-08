@@ -1,0 +1,28 @@
+{
+  "items": [
+    {
+      "same_as": "",
+      "kind": "scheduled-job",
+      "title": "Run your dependency update on a schedule",
+      "unit": "dependency updates run by hand",
+      "problem": "You started /deps-update by hand in parcel-relay every few days and then asked for the pull request yourself, so the update waited until you remembered it.",
+      "change": "Create scripts/deps-update.sh in parcel-relay:\n\n#!/usr/bin/env bash\nset -euo pipefail\ncd \"$(dirname \"$0\")/..\"\nclaude -p \"/deps-update, then open a pull request with gh pr create --fill\" \\\n  --allowedTools \"Bash(npm outdated:*)\" \"Bash(npm install:*)\" \"Bash(npm test:*)\" \"Bash(gh pr create:*)\" \"Edit(package.json)\" \"Edit(package-lock.json)\"\n\nSchedule it weekly with this crontab line: 0 7 * * 1 /home/dana/code/parcel-relay/scripts/deps-update.sh",
+      "existing": "",
+      "effect": "removes-turns",
+      "from_model": "",
+      "to_model": "",
+      "citations": [
+        "S1:p1",
+        "S2:p1",
+        "S3:p1"
+      ],
+      "signal": {
+        "type": "skill",
+        "value": "deps-update",
+        "project": ""
+      },
+      "share": 0,
+      "forks": ""
+    }
+  ]
+}

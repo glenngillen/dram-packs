@@ -1,0 +1,12 @@
+# What a proposed item may be. Listed in the prompt in this order. Generated from authoring/propose/gate-done.yaml by tools/dram_pack_tools/propose.py; edit the spec, then rebuild.
+kinds:
+- id: stop-hook
+  tag: config
+  help: a Stop hook in the project's .claude/settings.json that runs the project's real check (the test,
+    build or type-check command that failed after "done" in the history) and exits 2 with the failures
+    on stderr, so the agent keeps working until it passes
+- id: gate-script
+  tag: script
+  help: a script for a user-level Stop hook in ~/.claude/settings.json that finds and runs each repository's
+    own check (make test, npm test, cargo test) and exits 2 on failure, for a person whose failures after
+    "done" come from several projects

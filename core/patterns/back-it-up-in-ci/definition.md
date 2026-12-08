@@ -1,6 +1,6 @@
 # Back it up in CI
 
-Source ID `back-it-up-in-ci`; pattern `glenngillen/back-it-up-in-ci`; Checking the work, rung 7. Confirm agent changes reach the default branch through tested CI. Intended detection: configuration and git/run evidence.
+Source ID `back-it-up-in-ci`; pattern `glenngillen/back-it-up-in-ci`; Checking the work, rung 7. Confirm agent changes reach the default branch through tested CI. Intended recognition: configuration and git/run evidence. Today it recommends through Dram's `propose` block instead; see [Detection](#detection).
 
 Shared rules: [evidence](../../reference/evidence.md), [parameters](../../reference/parameters.md), [progression](../../reference/progression.md), [outcomes](../../reference/outcomes.md), [authoring and readiness](../../reference/authoring.md). This file states only what is specific to this pattern.
 
@@ -24,7 +24,7 @@ Shared rules: [evidence](../../reference/evidence.md), [parameters](../../refere
 
 ## Status
 
-**Disabled** (`enabled: false`). Readiness: authored; structurally valid on the pinned CLI (`dd4ca25`); **not evaluable**. It names blocks (see [why disabled](#why-disabled)), but every case in `eval/cases.jsonl` carries its own unevaluable reason, because no named block can tell the cases apart.
+**Enabled, preview** (`enabled: true`, `status: preview`), checked at Dram `80ec856`. The pattern recommends; it does not recognize. See [Detection](#detection).
 
 ## Applicable work
 
@@ -60,7 +60,7 @@ A failing CI run that the person then fixed before merging still shows the chang
 - **Agent provenance**: the commits must be linked to the person's agent sessions; a commit message alone is weak evidence.
 - **Historical**: the workflow must have existed and run when the change was integrated. Today's workflow file cannot prove a past run.
 - **Completion window**: the merge is the completing event and must fall within the window in the person's local time ([completion windows](../../reference/evidence.md#completion-windows)).
-- **Evidence the pinned CLI (`dd4ca25`) does not supply**: CI run records linked to commits or pull requests; which jobs run tests; default-branch identity; merge linkage (branch or pull request to default branch); agent provenance of commits. This pack cannot add network reads to fetch CI runs. The declared `ci_runs` block has no implemented matching semantics.
+- **Evidence the pinned CLI (`80ec856`) does not supply**: CI run records linked to commits or pull requests; which jobs run tests; default-branch identity; merge linkage (branch or pull request to default branch); agent provenance of commits. This pack cannot add network reads to fetch CI runs.
 
 ## Progression
 
@@ -96,11 +96,20 @@ The source does **not** require branch protection. Its presence may help hold th
 - Escapes after merge (fix-ups or failing CI on agent work) relate to the **Escapes** [outcome](../../reference/outcomes.md); they are not wired.
 - `automate` advice is offered only after the [automation gate](../../reference/progression.md#automation-gate).
 
-## Why disabled
+## Detection
 
-The intended detection links configuration, git history and CI run records. The pinned CLI (revision `dd4ca25`) supplies none of the run or merge linkage. The pattern is bound to `ci_runs` over GitHub Actions and GitLab CI files that name a test runner. In `detection.code` that block is declared and not run, so the pattern would narrow to nothing even if enabled. As a `continuous` mechanism it runs, but it reads the CI files as they are when Dram runs: it proves neither a CI run nor a merge path, and a disabled step still counts. Enabling on it would substitute a weaker definition (a file is not a run, ancestry is not CI), which the pack must not do.
+Dram's `propose` block runs [judge.md](judge.md) through the person's agent CLI with every tool turned off. The model reads SETUP and HISTORY (per prompt: the prompt text, the start of the reply, tool and command names, and flags such as changes-files) and proposes setup changes. Dram keeps an item only when its citations name at least 3 prompts across 2 sessions in the last 14 days, and a structural signal, when one is named, matches those prompts. Generated from `authoring/propose/back-it-up-in-ci.yaml`.
+
+- **Looks for**: the person asking the agent to push to `main`, `master` or `trunk`, and the agent running a push to it. The direct push is the first [opportunity](#opportunities-and-coaching) this definition names.
+- **Proposes** ([kinds.yaml](kinds.yaml)): an instruction rule to commit on a branch and open a pull request instead of pushing to the default branch, a permissions `deny` rule or PreToolUse hook that blocks such a push, or a command or skill that branches, pushes and opens a pull request. Each item is sent to the agent as a setup change, so a habit on its own is never proposed.
+- **Leaves out**: pushes to feature branches, changes that went up as pull requests, repositories where the person says there is no CI or the branch is not the shared one, and unattended or subagent work.
+- **Signal**: `shell` with the push command (used in `pos-101`, `git push origin main`) counts direct pushes and should fall once changes go through pull requests; `project` narrows it to one repository. A push written another way (`git push` while on `main`) does not match, so the model must name the command as it ran.
+- **Narrower than the definition**: the pattern used to be bound to `ci_runs` over GitHub Actions and GitLab CI files, as a code check and a `continuous` mechanism. Those bindings are dropped: a model-only pattern runs no code checks or mechanisms, and SETUP does not include CI files. So the model cannot see whether CI exists or runs tests, whether it ran on a change, which branch is the default (it goes by branch names), merges, or bypassed checks. The second opportunity, a pull request whose CI runs no tests, cannot be detected, and changes that did go through tested CI are never credited: Seen, Forming, Established and Continuous are not reported.
+- **Evaluation**: cases `pos-101` on in `eval/cases.jsonl` replay a hand-recorded model answer against a fixture, so they test Dram's verification (citations, evidence bar, signal, vocabulary, no-grade rule), never the model's judgement. The recognition cases stay unevaluable.
 
 ## Missing capabilities
+
+For recognition, which this pattern does not do yet:
 
 - **CI run evidence**: run records linked to a change's commit, branch or pull request, with the jobs that ran and their result. The pack cannot introduce network reads to fetch them.
 - **Test classification of workflows**: whether a workflow's jobs run tests, as opposed to docs-only, lint-only or formatting-only steps, at the time of the change.
@@ -108,20 +117,14 @@ The intended detection links configuration, git history and CI run records. The 
 - **Merge linkage**: whether a commit reached the default branch through a branch or pull request, or by direct push.
 - **Agent provenance**: linking commits to the person's main sessions.
 - **Historical configuration**: the workflow as it existed when the change was integrated.
-- **`ci_runs` in `detection.code`**: bound but declared and not run. As a mechanism it runs over CI files as they are now; it needs the workflow as it was when the change landed, and run records rather than tool names.
+- **CI configuration as an input**: the pattern names no code check or mechanism now that it recommends through `propose`, and CI workflow files are not part of the model's SETUP.
 
-**Already computed by Dram** (rechecked at `dd4ca25`): nothing relevant beyond what this pattern already binds, which is shell commands (through `tool_call_matches`) and tool names in CI files (through `ci_runs`). CI runs, merge paths and default-branch identity are not recorded anywhere in Dram.
+## Verify before relying on it
 
-## Verify before enabling
-
-- A test workflow with an agent branch merged through a pull request with a linked CI run is recognized; a direct agent push to `main` is rejected.
-- CI integration checks supplementing local gates are recognized; docs-only CI is rejected.
-- A workflow file with no run or merge path is not recognized.
-- A branch named `main` that is not the default branch is handled by actual default-branch identity.
-- Missing run evidence leaves the case unassessed, not a miss.
-- Guided discussion or workflow setup without a qualifying integrated change is not recognized.
-- Unused, held and not-holding mechanism cases produce distinct results.
-- Every case in `eval/cases.jsonl` runs (none unevaluable) and passes on the enabling CLI build.
+- On real history, items cite prompts in which the agent pushed directly to a branch named `main`, `master` or `trunk`; never pushes to feature branches or changes sent up as pull requests.
+- The signal names the push command as the history shows it, and matches every cited prompt.
+- No item claims that CI runs tests or ran on a change, since neither is visible; a push-guard item appears only where SETUP already has a pull-request rule that the history shows being broken.
+- Recognition still needs every capability above; until then the recognition cases stay unevaluable.
 
 ## Open questions
 

@@ -2,10 +2,9 @@
 
 Runs the CLI built from the pinned checkout at ``.tmp/dram`` (see
 reference/compatibility.md for the build command); skipped, with the reason,
-when it has not been built. A red ``pack eval`` verdict is the expected,
-honest result for disabled content: every case is unevaluable and none is
-counted as a pass. Only the shipped patterns (core/) are loaded; drafts/ is
-never packaged.
+when it has not been built. ``pack eval`` must be green: every propose case
+passes against its recorded answer, and every recognition case is reported
+unevaluable, never counted as a pass.
 """
 
 from __future__ import annotations
@@ -19,7 +18,7 @@ import pytest
 from dram_pack_tools.catalogue import coverage, load_catalogue
 from dram_pack_tools.pack import block_refs
 from dram_pack_tools.readers import load_jsonl, load_yaml
-from tests.content.paths import CATALOGUE, CORE_PATTERNS, DRAFT_PATTERNS, PACK, PATTERNS, REPO, shipped
+from tests.content.paths import CATALOGUE, PACK, PATTERNS, REPO
 
 pytestmark = pytest.mark.content
 
@@ -34,18 +33,17 @@ def run(*args):
 
 @pytest.fixture(scope="module")
 def authored():
-    """The shipped patterns: the ones the CLI loads."""
-    return tuple(p for p in coverage(load_catalogue(CATALOGUE), CORE_PATTERNS, DRAFT_PATTERNS).authored if shipped(p))
+    return coverage(load_catalogue(CATALOGUE), PATTERNS).authored
 
 
 def test_cli_validates_the_index_and_pack(authored):
     out = run("pack", "validate", ".")
     assert out.returncode == 0, out.stderr
     assert "1 pack offered" in out.stdout
-    assert f"glenngillen/core                  0.1.0  {len(authored)} pattern" in out.stdout
+    assert f"glenngillen/core                  0.2.0  {len(authored)} pattern" in out.stdout
 
 
-def test_cli_shows_every_pattern_disabled_with_the_blocks_it_names(authored):
+def test_cli_shows_every_pattern_enabled_with_its_propose_block(authored):
     out = run("pack", "show", "--dir", "core", "--json")
     assert out.returncode == 0, out.stderr
     [pack] = json.loads(out.stdout)
@@ -54,19 +52,21 @@ def test_cli_shows_every_pattern_disabled_with_the_blocks_it_names(authored):
     assert sorted(shown) == sorted(f"glenngillen/{p}" for p in authored)
     for pid in authored:
         p = shown[f"glenngillen/{pid}"]
-        assert p["enabled"] is False and p["status"] == "preview", pid
+        assert p["enabled"] is True and p["status"] == "preview", pid
         named = [(r.field, r.name) for r in block_refs(load_yaml(PATTERNS / pid / "pattern.yaml"))]
-        assert [(b["field"], b["name"]) for b in p["blocks"]] == named, pid
+        assert [(b["field"], b["name"]) for b in p["blocks"] if not b["field"].startswith("effects")] == named, pid
 
 
-def test_cli_eval_judges_nothing_and_stays_red(authored):
+def test_cli_eval_passes_every_propose_case_and_runs_no_recognition_case(authored):
     out = run("pack", "eval", "core", "--json")
     report = json.loads(out.stdout)
-    total = sum(len(load_jsonl(PATTERNS / p / "eval" / "cases.jsonl")) for p in authored)
-    assert out.returncode == 1
-    assert (report["passed"], report["failed"], report["errors"]) == (0, 0, 0)
-    assert report["unevaluable"] == total
-    assert sorted(report["unheld"]) == sorted(f"glenngillen/{p}" for p in authored)
+    cases = {p: load_jsonl(PATTERNS / p / "eval" / "cases.jsonl") for p in authored}
+    runs = sum(isinstance(c["expect"], dict) for cs in cases.values() for c in cs)
+    total = sum(len(cs) for cs in cases.values())
+    assert out.returncode == 0, out.stdout[-2000:]
+    assert (report["passed"], report["failed"], report["errors"]) == (runs, 0, 0)
+    assert report["unevaluable"] == total - runs
+    assert not report.get("unheld")
 
 
 BUILT_IN = ["infracost/iac", "infracost/recommend"]
@@ -83,7 +83,7 @@ def installed_state(tmp_path):
     """
     state = tmp_path / "state"
     shutil.copytree(PACK, state / "packs" / "glenngillen" / "core")
-    record = {"id": "glenngillen/core", "repo": "github.com/glenngillen/dram-packs", "ref": "main", "sha": "0" * 40, "digest": "test", "version": "0.1.0", "installed": "2026-12-04T00:00:00Z"}
+    record = {"id": "glenngillen/core", "repo": "github.com/glenngillen/dram-packs", "ref": "main", "sha": "0" * 40, "digest": "test", "version": "0.2.0", "installed": "2026-12-08T00:00:00Z"}
     (state / "packs.json").write_text(json.dumps({"registries": [], "installed": [record]}))
     return state
 
@@ -114,7 +114,7 @@ def test_cli_loads_the_pack_beside_the_built_in_packs_once_trusted(installed_sta
     assert packs["glenngillen/core"]["trust"] == "unverified"
     pattern_ids = [q["id"] for p in packs.values() for q in p["patterns"]]
     assert len(pattern_ids) == len(set(pattern_ids)), "fully qualified pattern IDs collide"
-    assert len(packs["glenngillen/core"]["patterns"]) == len(list(CORE_PATTERNS.iterdir()))
+    assert len(packs["glenngillen/core"]["patterns"]) == len(list(PATTERNS.iterdir()))
 
 
 def test_loading_the_pack_leaves_built_in_packs_unchanged(installed_state, tmp_path):

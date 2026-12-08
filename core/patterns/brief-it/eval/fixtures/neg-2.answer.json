@@ -1,0 +1,28 @@
+{
+  "items": [
+    {
+      "same_as": "",
+      "kind": "brief-command",
+      "title": "Start work with a command that asks for constraints",
+      "unit": "corrections that supplied a constraint after the agent guessed",
+      "problem": "You supplied constraints only after the agent guessed.",
+      "change": "Create a /task command that asks for constraints before editing.",
+      "existing": "",
+      "effect": "removes-turns",
+      "from_model": "",
+      "to_model": "",
+      "citations": [
+        "S1:p2",
+        "S2:p2",
+        "S5:p2"
+      ],
+      "signal": {
+        "type": "none",
+        "value": "",
+        "project": ""
+      },
+      "share": 0,
+      "forks": ""
+    }
+  ]
+}

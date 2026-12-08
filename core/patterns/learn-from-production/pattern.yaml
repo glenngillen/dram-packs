@@ -1,0 +1,72 @@
+# Learn From Production (Checking the work, rung 11). Full definition: definition.md.
+#
+# Recommends through Dram's propose block. A model reads the person's
+# history with no tools and proposes setup changes that make this way of
+# working the default (judge.md, kinds.yaml); Dram keeps only items whose
+# cited prompts clear the verify bar. It does not credit the person when
+# they already work this way: Seen, Forming and Established are not
+# reported. See definition.md, Detection.
+# detection, verify, confirm, enabled and version: Generated from authoring/propose/learn-from-production.yaml by tools/dram_pack_tools/propose.py; edit the spec, then rebuild.
+id: glenngillen/learn-from-production
+version: 2
+status: preview
+group: checking-the-work
+rung: 11
+enabled: true
+opportunities: true
+
+detection:
+  model:
+    block: propose
+    prompt: judge.md
+    agents: agents.md
+    input:
+    - current
+    - setup
+    - history
+    window_days: 14
+    max_items: 2
+    kinds: kinds.yaml
+    effects: effects.yaml
+    may_cite:
+    - none
+    - project
+verify:
+  min_occurrences: 3
+  min_sessions: 2
+confirm:
+  after_sessions: 3
+  fixed_when_rate_falls_by_percent: 50
+  reopen_when: rate_not_falling
+
+seen:
+  when: >
+    On work for a production service, the agent was started from an actual
+    production signal (an alert, error, log excerpt or SLO breach), either
+    supplied by the person in their request or delivered by an owned trigger
+    the person or their team configured, with the person reviewing or merging
+    the fix. The resulting fix included a new check, such as a regression
+    test, that would catch the problem next time. A generic bug request
+    without the signal, an agent starting itself, or a fix without a new
+    preventive check does not count.
+
+continuous:
+  held:
+    applies_when: >
+      The person works on a production service whose alerts or errors occur
+      during the window.
+    holds_when: >
+      An alert or error trigger the person or their team configured started
+      agent fix work automatically, those fixes included a regression check
+      that would catch the problem next time, and the same production problem
+      did not recur on applicable later work.
+    not_holding_when: >
+      The trigger was in place and fired, but its fixes shipped without a
+      preventive check, or the same production problem recurred after a fix
+      it started.
+
+automate: >
+  When fixes from production signals reliably arrive with a regression check,
+  consider having your team's error or alert tooling start that agent work
+  for you, with narrow permissions and a person reviewing the fix. This is a
+  later step, offered once several patterns already happen on their own.

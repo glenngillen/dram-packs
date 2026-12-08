@@ -136,3 +136,24 @@ class TestProperties:
         expected = sorted(i for i, (_, reason) in enumerate(cases, start=1) if reason is None or not reason.strip())
         assert missing == expected
         assert all(d.code == "case-unevaluable-missing" for d in diags)
+
+
+def propose_case(cid, proposes, **extra):
+    out = {"id": cid, "packet": "fixtures/a.json", "expect": {"proposes": proposes}, "why": "because"}
+    out.update(extra)
+    return out
+
+
+def test_propose_cases_run_without_an_unevaluable_reason(tmp_path):
+    cases = [propose_case("pos-101", {"kind": "instructions", "signal": "none"}), propose_case("neg-101", "nothing")]
+    assert case_diagnostics(cases, eval_dir(tmp_path), executable=False, source="c") == []
+
+
+def test_propose_case_polarity(tmp_path):
+    cases = [propose_case("pos-101", "nothing"), propose_case("neg-101", {"kind": "instructions", "signal": "none"})]
+    assert codes(case_diagnostics(cases, eval_dir(tmp_path), executable=False, source="c")) == ["case-polarity", "case-polarity"]
+
+
+def test_a_propose_case_is_never_unevaluable(tmp_path):
+    cases = [propose_case("pos-101", {"kind": "instructions", "signal": "none"}, unevaluable="needs x")]
+    assert codes(case_diagnostics(cases, eval_dir(tmp_path), executable=False, source="c")) == ["case-propose-unevaluable"]

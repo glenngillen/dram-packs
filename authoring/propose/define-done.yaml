@@ -1,0 +1,138 @@
+pattern: define-done
+goal: >
+  on a feature or fix, the person says up front how they will know the work is
+  right (acceptance criteria, examples or the tests that should pass), and the
+  result is checked against them.
+why: >
+  If the agent decides what done means, it finishes when its own idea of the
+  work is complete. Criteria stated before implementation give a check
+  something to judge against, so a mismatch shows up before the work is
+  accepted rather than after.
+look_for:
+  - >
+    A feature or fix request that gave no criteria, examples or tests (a goal
+    alone, or "make sure it works"), whose answer changed files and was
+    accepted, then reopened by the person later, often in a later session,
+    because the result did not match what they meant: behaviour on bad input,
+    who should see something, the format a consumer expects. Cite the
+    reopening prompts.
+  - >
+    The same kind of reopening coming back across sessions, which "done when"
+    lines written before the code, and checked at the end, would have caught.
+leave_out:
+  - Requests that already stated criteria, examples or tests, and reopenings over something those criteria did not cover.
+  - Questions, exploration and reviews, where nothing was implemented.
+  - Bugs found that no criterion would have named (a crash in unrelated code, a flaky test), and changes of mind about what the person wants.
+  - Corrections made in the next prompt while the work was still in progress, before it was accepted.
+setup: >
+  a command or skill that asks for "done when" lines before implementation and
+  checks the result against each at the end (for example a /spec command), a
+  spec template with a "Done when" section the person fills in, or an
+  instruction-file rule that has the agent ask for acceptance criteria before
+  implementing a feature or fix that names none.
+kinds:
+  - id: done-when-command
+    tag: skill
+    help: >
+      a slash command or skill to start a feature or fix with: it asks for two
+      or three "done when" lines before any edit, implements against them, and
+      ends by reporting each line as checked, with how
+  - id: instructions
+    tag: instructions
+    help: >
+      a rule for CLAUDE.md or AGENTS.md, user-level or for one project, that has
+      the agent ask for acceptance criteria before implementing a feature or
+      fix that states none, and report each criterion against the result
+      before calling the work done
+may_cite: [none, project]
+signal_hint: >
+  A missing criterion has no structural test, so "none" is expected;
+  "project" fits when the reopenings are all in one project.
+effects: [removes-turns]
+max_items: 2
+cases:
+  - id: pos-1
+    why: three accepted features reopened for not matching intent, in two sessions after the requests that gave no criteria; the item cites the three reopenings
+    expect: {kind: done-when-command, signal: none}
+    history:
+      - cwd: /home/dana/code/orchard-jobs
+        turns:
+          - prompt: Add retries to the webhook delivery job. Make sure it's done properly.
+            calls: [{edit: jobs/webhook_delivery.rb}, {edit: lib/retry_policy.rb}]
+            reply: Added exponential backoff retries to webhook delivery.
+          - prompt: Add an archived filter to the projects list.
+            calls: [{edit: app/controllers/projects_controller.rb}, {edit: app/views/projects/index.html.erb}]
+            reply: The projects list now has an archived filter.
+          - prompt: Add a CSV export for invoices.
+            calls: [{write: app/services/invoice_export.rb}, {edit: config/routes.rb}]
+            reply: Added /invoices/export.csv.
+      - day: 2
+        cwd: /home/dana/code/orchard-jobs
+        turns:
+          - prompt: The webhook retries go on forever when the payload is invalid. That's not what I meant, a 4xx should fail straight away and only 5xx should retry.
+            calls: [{edit: jobs/webhook_delivery.rb}, {edit: lib/retry_policy.rb}]
+            reply: 4xx responses now fail without retrying.
+          - prompt: Members can see archived projects through the filter. Only admins should ever see archived ones.
+            calls: [{edit: app/controllers/projects_controller.rb}]
+            reply: The archived filter is now admin-only.
+      - day: 4
+        cwd: /home/dana/code/orchard-jobs
+        turns:
+          - prompt: The invoice export writes dollars with decimals and no header. The finance import needs integer cents and a header row.
+            calls: [{edit: app/services/invoice_export.rb}]
+            reply: The export writes a header row and amounts in cents.
+    answer:
+      - kind: done-when-command
+        title: Start features with "done when" lines
+        unit: features reopened for not matching what you meant
+        problem: >
+          You accepted the retries, the archived filter and the invoice export,
+          then reopened each: retries on bad input, members seeing archived
+          projects, and the wrong amount format. None of the requests said how
+          the result would be judged.
+        change: |
+          Create .claude/commands/feature.md:
+
+          ---
+          description: Start a feature or fix with acceptance criteria
+          ---
+          The work: $ARGUMENTS
+
+          Before editing, ask me for two or three "done when" lines (behaviour on bad input, who may see what, formats other systems expect) unless the request already gives them. Wait for my answer.
+          When you finish, list each line and how you checked it: a test you ran, or the exact behaviour you observed.
+        effect: removes-turns
+        citations: ["S2:p1", "S2:p2", "S3:p1"]
+        signal: none
+  - id: neg-1
+    why: two reopenings in one session fall under the verify bar of three in two sessions
+    expect: nothing
+    same_history_as: pos-1
+    answer:
+      - kind: done-when-command
+        title: Start features with "done when" lines
+        unit: features reopened for not matching what you meant
+        problem: You reopened accepted work that did not match what you meant.
+        change: Create a /feature command that asks for done-when lines.
+        citations: ["S2:p1", "S2:p2"]
+  - id: neg-2
+    why: a fabricated citation (S6:p1) is dropped, leaving two occurrences, under the bar
+    expect: nothing
+    same_history_as: pos-1
+    answer:
+      - kind: done-when-command
+        title: Start features with "done when" lines
+        unit: features reopened for not matching what you meant
+        problem: You reopened accepted work that did not match what you meant.
+        change: Create a /feature command that asks for done-when lines.
+        citations: ["S2:p1", "S3:p1", "S6:p1"]
+  - id: neg-3
+    why: citing the original requests from one session only, rather than the reopenings, stays under the two-session bar
+    expect: nothing
+    same_history_as: pos-1
+    answer:
+      - kind: done-when-command
+        title: Start features with "done when" lines
+        unit: features reopened for not matching what you meant
+        problem: You reopened accepted work that did not match what you meant.
+        change: Create a /feature command that asks for done-when lines.
+        citations: ["S1:p1", "S1:p2", "S1:p3"]

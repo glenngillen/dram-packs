@@ -1,0 +1,28 @@
+{
+  "items": [
+    {
+      "same_as": "",
+      "kind": "instructions",
+      "title": "Have the agent stop before migrations, applies and deletions",
+      "unit": "risky commands you declined at the permission prompt",
+      "problem": "The agent ran into a migration with a large backfill, a deletion of files still in use and a terraform apply on its own, and you had to decline each at the permission prompt and then ask for what you wanted to see first.",
+      "change": "Add to ~/.claude/CLAUDE.md:\n\n## Stop before risky steps\nBefore running a database migration, terraform apply, a deploy or release, or deleting data, files or cloud resources: stop, say exactly what you are about to run and what it affects (rows, files, resources), show the migration or plan, and wait for my decision. Do not run it until I reply.",
+      "existing": "",
+      "effect": "removes-turns",
+      "from_model": "",
+      "to_model": "",
+      "citations": [
+        "S1:p1",
+        "S1:p3",
+        "S2:p1"
+      ],
+      "signal": {
+        "type": "declined",
+        "value": "",
+        "project": ""
+      },
+      "share": 0,
+      "forks": ""
+    }
+  ]
+}

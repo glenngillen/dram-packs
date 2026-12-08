@@ -1,0 +1,28 @@
+{
+  "items": [
+    {
+      "same_as": "",
+      "kind": "instructions",
+      "title": "Have the agent suggest a clear when you change task",
+      "unit": "prompts that started unrelated work on top of a large earlier context",
+      "problem": "You started unrelated work in the same conversation after a long stretch on another task.",
+      "change": "Add a task-switch rule to ~/.claude/CLAUDE.md.",
+      "existing": "",
+      "effect": "removes-turns",
+      "from_model": "",
+      "to_model": "",
+      "citations": [
+        "S1:p7",
+        "S1:p13",
+        "S2:p7"
+      ],
+      "signal": {
+        "type": "context",
+        "value": "400000",
+        "project": ""
+      },
+      "share": 0,
+      "forks": ""
+    }
+  ]
+}

@@ -1,0 +1,132 @@
+pattern: isolate-the-run
+goal: >
+  unattended and parallel agent runs each get their own working copy (a git
+  worktree, a clone or a container), so they cannot trample each other or the
+  person's own changes.
+why: >
+  Two agents editing the same directory overwrite each other's files and mix
+  their changes, and switching branches in one session rewrites the files
+  another is working on. A separate working copy keeps each run's changes
+  apart.
+look_for:
+  - >
+    A prompt where the person reports that an agent run collided with other
+    work in the same checkout: their own uncommitted changes overwritten,
+    reverted or swept into the agent's commit; another session switching or
+    stashing the branch under them; two sessions' edits mixed in the same
+    files or the same migration number taken twice. Cite those reporting
+    prompts.
+  - >
+    The same kind of collision coming back across sessions in one project,
+    especially where sessions in that project overlap in time.
+leave_out:
+  - Merge conflicts with teammates' pushed work, conflicts on pull or rebase, and CI failures, which are not two local runs sharing a checkout.
+  - A single session undoing its own earlier edit.
+  - Collisions the person caused by hand outside any agent run, unless an agent run's changes were among those lost or mixed.
+  - Sessions in different projects; a separate directory per run cannot be proven from HISTORY, so never propose this from directory names alone.
+setup: >
+  an instruction rule or command that starts parallel or unattended runs in
+  their own git worktree or clone, a script that creates one per run, or a
+  hook that stops the agent switching branches or stashing in the shared
+  checkout.
+kinds:
+  - id: worktree-command
+    tag: skill
+    help: >
+      a slash command or skill (for example /new-worktree) that creates a git
+      worktree for the task beside the repository, on a new branch, and tells
+      the person how to start the parallel or unattended run in it; never
+      touching the current checkout's uncommitted changes
+  - id: instructions
+    tag: instructions
+    help: >
+      a rule for CLAUDE.md or AGENTS.md, user-level or for one project, that
+      parallel and unattended work happens in its own worktree, and that the
+      agent never switches branches, stashes, resets or commits files it did
+      not change in a checkout another session may be using
+  - id: hook
+    tag: config
+    help: >
+      a PreToolUse hook on Bash that blocks git checkout, git switch, git
+      stash and git add -A in the main checkout and tells the agent to use a
+      worktree instead, for a project where shared-checkout collisions keep
+      happening
+may_cite: [none, project]
+signal_hint: >
+  A collision between runs in one checkout has no structural test in
+  HISTORY, so "none" is expected; "project" fits when the collisions are all
+  in one project.
+rules:
+  - Never propose deleting, resetting or stashing the person's uncommitted changes as part of the change.
+effects: [removes-turns]
+max_items: 2
+cases:
+  - id: pos-1
+    why: three reports of agent runs colliding with other work in the same checkout, across two days with overlapping sessions; the item cites all three
+    expect: {kind: worktree-command, signal: none}
+    history:
+      - cwd: /home/dana/code/marlow-booking
+        hour: 0
+        turns:
+          - prompt: Add the cancellation fee to the booking summary.
+            calls: [{edit: src/booking/summary.ts}, {edit: src/booking/fees.ts}]
+            reply: Added the fee line to the summary.
+          - prompt: My edits to fees.ts are gone. The other session switched to its own branch in this directory while you were working, and now your change is on the wrong branch.
+            calls: [{bash: "git status"}, {bash: "git log --oneline -3"}]
+            reply: The working copy is on feature/reminders now; your fee edits are not in it.
+      - cwd: /home/dana/code/marlow-booking
+        day: 0
+        hour: 1
+        turns:
+          - prompt: Add SMS reminders for bookings tomorrow.
+            calls: [{bash: "git switch -c feature/reminders"}, {edit: src/reminders/sms.ts}, {edit: db/migrations/0042_reminders.sql}]
+            reply: Created feature/reminders and added the SMS sender and a migration.
+          - prompt: You committed my half-finished summary.ts changes from the other session along with the reminders. Take them out of that commit.
+            calls: [{bash: "git reset --soft HEAD~1"}, {bash: "git restore --staged src/booking/summary.ts"}, {bash: "git commit -m reminders"}]
+            reply: The commit now holds only the reminder files.
+      - cwd: /home/dana/code/marlow-booking
+        day: 3
+        turns:
+          - prompt: Both sessions added a migration numbered 0043 in the same folder and they overwrote each other. Sort out which one is which.
+            calls: [{bash: "ls db/migrations"}, {read: db/migrations/0043_waitlist.sql}, {edit: db/migrations/0044_deposits.sql}]
+            reply: Renumbered the deposits migration to 0044 and restored the waitlist one.
+    answer:
+      - kind: worktree-command
+        title: Start each parallel run in its own worktree
+        unit: collisions between runs in one checkout
+        problem: >
+          Your sessions in marlow-booking shared one checkout: a branch switch
+          lost your fee edits, a commit swept in another session's changes,
+          and two migrations overwrote each other.
+        change: |
+          Create .claude/commands/new-worktree.md in marlow-booking:
+
+          ---
+          description: Create a separate git worktree for a parallel or unattended task.
+          ---
+          Create a worktree for the task named in $ARGUMENTS: run git worktree add ../marlow-booking-worktrees/$ARGUMENTS -b $ARGUMENTS from the repository root. Do not switch branches, stash or commit in the current checkout. Then tell me the command to start the new session in that directory.
+        effect: removes-turns
+        citations: ["S1:p2", "S2:p2", "S3:p1"]
+        signal: none
+  - id: neg-1
+    why: two reports from the first day fall under the verify bar of three
+    expect: nothing
+    same_history_as: pos-1
+    answer:
+      - kind: worktree-command
+        title: Start each parallel run in its own worktree
+        unit: collisions between runs in one checkout
+        problem: Your sessions collided in one checkout.
+        change: Add a worktree command.
+        citations: ["S1:p2", "S2:p2"]
+  - id: neg-2
+    why: a fabricated citation (S3:p5) is dropped, leaving two occurrences, under the bar
+    expect: nothing
+    same_history_as: pos-1
+    answer:
+      - kind: worktree-command
+        title: Start each parallel run in its own worktree
+        unit: collisions between runs in one checkout
+        problem: Your sessions collided in one checkout.
+        change: Add a worktree command.
+        citations: ["S1:p2", "S3:p1", "S3:p5"]

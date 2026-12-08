@@ -1,0 +1,28 @@
+{
+  "items": [
+    {
+      "same_as": "",
+      "kind": "user-command",
+      "title": "Keep one pr-description command for every repository",
+      "unit": "prompts that used or copied a project's own pr-description",
+      "problem": "You have a separate pr-description command in lanternfish-api, quillmark and now orchard-jobs. You fixed the section order in one copy by hand to match another, and copied it again for a new repository.",
+      "change": "Create ~/.claude/commands/pr-description.md from the lanternfish-api copy (with Testing before Risks). Then compare it with .claude/commands/pr-description.md in quillmark and orchard-jobs, show me any differences, and once I agree remove the three project copies so every repository uses the user-level command.",
+      "existing": "",
+      "effect": "removes-turns",
+      "from_model": "",
+      "to_model": "",
+      "citations": [
+        "S1:p2",
+        "S2:p3",
+        "S3:p1"
+      ],
+      "signal": {
+        "type": "none",
+        "value": "",
+        "project": ""
+      },
+      "share": 0,
+      "forks": ""
+    }
+  ]
+}

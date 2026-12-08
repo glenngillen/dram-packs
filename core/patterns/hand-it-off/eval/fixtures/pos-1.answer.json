@@ -1,0 +1,28 @@
+{
+  "items": [
+    {
+      "same_as": "",
+      "kind": "handoff-command",
+      "title": "Add a handoff command for long sessions",
+      "unit": "prompts restating a decision in a long session",
+      "problem": "In long proration sessions you had to restate decisions the agent lost: half-up rounding, credits instead of refunds, and the same credit rule again after you carried the session on the next day.",
+      "change": "Create .claude/commands/handoff.md in ridgeway-billing:\n\n---\ndescription: Write a handoff for continuing this work in a new session\n---\nWrite HANDOFF.md in the repository root with: the goal; each decision we made and why; what is done; what is left, in order; traps to avoid. Keep it under 40 lines and overwrite any earlier HANDOFF.md. Then tell me to start a new session whose first prompt is \"Read HANDOFF.md and continue\".",
+      "existing": "",
+      "effect": "shrinks-context",
+      "from_model": "",
+      "to_model": "",
+      "citations": [
+        "S1:p4",
+        "S1:p6",
+        "S2:p3"
+      ],
+      "signal": {
+        "type": "context",
+        "value": "150000",
+        "project": ""
+      },
+      "share": 0,
+      "forks": ""
+    }
+  ]
+}

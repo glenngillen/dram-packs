@@ -1,0 +1,120 @@
+pattern: two-at-once
+goal: >
+  while one session works through a long agent turn, the person runs an
+  independent task in a second session in its own working copy.
+why: >
+  A long agent turn is waiting time. An independent task in a second session
+  can use it, but only in its own worktree or clone, so neither session
+  changes the other's files; a command that sets that up makes it a habit
+  rather than an effort.
+look_for:
+  - >
+    Prompts whose answer kept the person waiting several minutes (a long wait
+    on the prompt, many tool calls, long test or build runs) in a main
+    session, with no prompt from any other session of theirs during that wait
+    and no background work. Cite those prompts.
+  - >
+    The same long waits recurring across sessions while SETUP has no command,
+    skill or script that creates a separate worktree or clone and starts a
+    session in it.
+leave_out:
+  - Waits shorter than a few minutes, and prompts whose answer mostly waited on the person (a question back, a declined call).
+  - Prompts during which another session of the person's sent prompts in the same minutes, or background work ran.
+  - Work the person is plainly doing step by step with the agent, where a second task would compete for their attention (reviewing each edit, answering questions mid-turn).
+  - Subagents the session started, and unattended jobs; those are not a second session the person runs.
+setup: >
+  a command, skill or script that creates a git worktree or a second clone for
+  a side task and starts a new agent session in it, or an instruction rule
+  that names where side-task worktrees live.
+kinds:
+  - id: side-task-script
+    tag: script
+    help: >
+      a script (for example bin/side-task) that creates a git worktree on a
+      new branch beside the repository and starts a new agent session in it,
+      refusing to reuse a directory another session is using
+  - id: worktree-command
+    tag: skill
+    help: >
+      a slash command or skill that creates a separate worktree for a named
+      side task and prints the exact command to open a second session there,
+      without touching the current session's directory or uncommitted changes
+may_cite: [project, none]
+signal_hint: >
+  No signal counts waiting with nothing else running, so "none" is expected;
+  "project" fits when the long waits are all in one project.
+effects: [reduces-work]
+rules:
+  - Never propose two sessions in one directory, on different branches or not; the second session always gets its own worktree or clone.
+max_items: 2
+cases:
+  - id: pos-1
+    why: three long agent turns across two sessions with no other session working during them; a side-task script cites all three with no signal
+    expect: {kind: side-task-script, signal: none}
+    history:
+      - cwd: /home/dana/code/lanternfish-api
+        turns:
+          - prompt: Refactor the store package to use the new repository interface and keep the integration tests green.
+            calls: [{read: store/orders.go}, {edit: store/orders.go}, {edit: store/customers.go}, {edit: store/invoices.go}, {bash: go test ./store/...}, {edit: store/invoices.go}, {bash: go test ./store/...}, {bash: go test ./...}]
+            reply: The store package now uses the repository interface; all integration tests pass.
+          - minute: 45
+            prompt: Run the full integration suite against the docker database and fix anything that breaks.
+            calls: [{bash: make integration}, {edit: store/orders_test.go}, {bash: make integration}, {edit: handlers/order.go}, {bash: make integration}]
+            reply: Two tests failed on the new interface; both are fixed and the suite passes.
+      - day: 2
+        cwd: /home/dana/code/lanternfish-api
+        turns:
+          - prompt: Migrate the handlers to the new router, one package at a time, running the tests after each.
+            calls: [{edit: handlers/order.go}, {bash: go test ./handlers/...}, {edit: handlers/customer.go}, {bash: go test ./handlers/...}, {edit: handlers/invoice.go}, {bash: go test ./handlers/...}, {bash: go test ./...}]
+            reply: All three handler packages are on the new router and the tests pass.
+          - minute: 50
+            prompt: Good. Update the README's routing section.
+            calls: [{edit: README.md}]
+            reply: Updated the routing section.
+    answer:
+      - kind: side-task-script
+        title: Start side tasks in their own worktree while a long turn runs
+        unit: long agent turns with nothing else running
+        problem: >
+          You waited through long turns on the store refactor, the integration
+          suite and the router migration with no other work running, though
+          small independent tasks like the README update were waiting.
+        change: |
+          Create bin/side-task and make it executable:
+
+          #!/usr/bin/env bash
+          # Usage: bin/side-task NAME — a worktree for an independent task, then a new session in it.
+          set -euo pipefail
+          name="${1:?usage: bin/side-task NAME}"
+          root="$(git rev-parse --show-toplevel)"
+          dir="$(dirname "$root")/$(basename "$root")-$name"
+          [ -e "$dir" ] && { echo "$dir already exists; pick another name" >&2; exit 1; }
+          git -C "$root" worktree add -b "side/$name" "$dir"
+          cd "$dir" && exec claude
+        effect: reduces-work
+        citations: ["S1:p1", "S1:p2", "S2:p1"]
+        signal: none
+  - id: neg-1
+    why: two long turns in one session fall under the verify bar of three in two sessions
+    expect: nothing
+    same_history_as: pos-1
+    answer:
+      - kind: side-task-script
+        title: Start side tasks in their own worktree
+        unit: long agent turns with nothing else running
+        problem: You waited through long turns with no other work running.
+        change: Create bin/side-task to open a worktree and a second session.
+        effect: reduces-work
+        citations: ["S1:p1", "S1:p2"]
+  - id: neg-2
+    why: a fabricated citation (S3:p1) is dropped, leaving two occurrences, under the bar
+    expect: nothing
+    same_history_as: pos-1
+    answer:
+      - kind: side-task-script
+        title: Start side tasks in their own worktree
+        unit: long agent turns with nothing else running
+        problem: You waited through long turns with no other work running.
+        change: Create bin/side-task to open a worktree and a second session.
+        effect: reduces-work
+        citations: ["S1:p1", "S2:p1", "S3:p1"]

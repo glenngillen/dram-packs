@@ -1,0 +1,28 @@
+{
+  "items": [
+    {
+      "same_as": "",
+      "kind": "done-when-command",
+      "title": "Start features with \"done when\" lines",
+      "unit": "features reopened for not matching what you meant",
+      "problem": "You reopened accepted work that did not match what you meant.",
+      "change": "Create a /feature command that asks for done-when lines.",
+      "existing": "",
+      "effect": "removes-turns",
+      "from_model": "",
+      "to_model": "",
+      "citations": [
+        "S2:p1",
+        "S3:p1",
+        "S6:p1"
+      ],
+      "signal": {
+        "type": "none",
+        "value": "",
+        "project": ""
+      },
+      "share": 0,
+      "forks": ""
+    }
+  ]
+}

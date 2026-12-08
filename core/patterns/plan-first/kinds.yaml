@@ -1,0 +1,14 @@
+# What a proposed item may be. Listed in the prompt in this order. Generated from authoring/propose/plan-first.yaml by tools/dram_pack_tools/propose.py; edit the spec, then rebuild.
+kinds:
+- id: instructions
+  tag: instructions
+  help: a rule for CLAUDE.md or AGENTS.md, user-level or for one project, that has the agent propose a
+    plan and wait for review before editing more than one file
+- id: plan-command
+  tag: skill
+  help: a slash command or skill that asks for a plan of files and changes and stops for review before
+    any edit
+- id: setting
+  tag: config
+  help: a permission mode or setting that starts sessions in plan mode, for a project where multi-file
+    changes keep needing correction

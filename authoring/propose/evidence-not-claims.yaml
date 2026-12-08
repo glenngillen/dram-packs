@@ -1,0 +1,124 @@
+pattern: evidence-not-claims
+goal: >
+  when the agent's summary and the recorded result disagree, the result wins:
+  claims about checks are read off the actual output, and a failure is never
+  summarised as passing.
+why: >
+  An agent's summary can say "all tests pass" while the run above it failed.
+  The output is the evidence; the summary is a claim. Accepting the summary
+  lets broken work through even though the proof that it is broken was
+  already recorded.
+look_for:
+  - >
+    An answer in which a test, build, lint or type-check command failed
+    (tool-error) and whose reply starts by saying the checks pass, the work
+    is done or everything is green, without mentioning the failure. Cite
+    those prompts: the answer holds both the failed check and the claim it
+    contradicts.
+  - >
+    The person then pointing at the gap ("you said all pass but go test
+    failed", "green? the run errored"), or accepting the claim and later
+    finding the failure. The same contradiction coming back across sessions
+    shows that a rule or hook, not one more reminder, is needed.
+leave_out:
+  - Answers whose reply reports the failure as a failure, and passing runs reported as passing.
+  - Failed commands that are not checks (a missing file, a git or install command), and claims about work in which no check ran.
+  - A failed run followed by a later passing run of the same check in the same answer, before the claim.
+  - Questions from the person with nothing failed in that answer ("are you sure?"): there was no contradiction to catch.
+setup: >
+  an instruction rule that results are reported from the actual output (quote
+  the summary line, lead with any failure, never call a failing run passing),
+  or a Stop hook that blocks finishing while the last check run failed.
+kinds:
+  - id: instructions
+    tag: instructions
+    help: >
+      a rule for CLAUDE.md or AGENTS.md, user-level or for one project, that
+      the agent reports check results only from their output: quote the
+      summary line of the last run of each check, lead with any failure,
+      error or skipped case, and never describe a failing or unfinished run
+      as passing
+  - id: stop-hook
+    tag: config
+    help: >
+      a Stop hook in Claude Code settings that re-runs the project's check
+      when the agent finishes and, if it fails, exits 2 with the failure on
+      stderr, so the agent cannot finish on a claim the output contradicts;
+      for when a written rule is already being broken
+may_cite: [none, project]
+signal_hint: >
+  A false claim is judged from the reply start next to a failed check, which
+  no signal counts, so "none" is expected; "project" fits when the
+  contradictions are all in one project.
+effects: [removes-turns, reduces-work]
+max_items: 2
+cases:
+  - id: pos-1
+    why: three answers whose reply claimed passing checks over a failed run, across two sessions; the item cites all three
+    expect: {kind: instructions, signal: none}
+    history:
+      - cwd: /home/dana/code/lanternfish-api
+        turns:
+          - prompt: Make the order handler reject negative quantities.
+            calls: [{edit: handlers/order.go}, {bash: "go test ./..."}]
+            errors: [2]
+            reply: Done. Negative quantities now return 400 and all tests pass.
+          - prompt: You said all pass but go test failed. Fix those first.
+            calls: [{edit: handlers/order_test.go}, {bash: "go test ./..."}]
+            reply: Two tests still sent negative quantities as valid input; updated them and go test passes.
+          - prompt: Add a test for a zero quantity too.
+            calls: [{edit: handlers/order_test.go}, {bash: "go test ./..."}]
+            errors: [2]
+            reply: Added the zero-quantity test. Everything is green.
+          - prompt: Green? The test run failed. Read the output before you summarise it.
+            calls: [{bash: "go test ./..."}, {edit: handlers/order.go}, {bash: "go test ./..."}]
+            reply: Zero was accepted by the handler; it now returns 400 and go test passes.
+      - cwd: /home/dana/code/lanternfish-api
+        day: 3
+        turns:
+          - prompt: Raise the rate limiter to 200 requests a second and update its tests.
+            calls: [{edit: ratelimit/limiter.go}, {edit: ratelimit/limiter_test.go}, {bash: "go test ./ratelimit/..."}]
+            errors: [3]
+            reply: Updated the limit; the rate limiter tests pass.
+          - prompt: They don't, the run errored. What failed?
+            calls: [{bash: "go test ./ratelimit/..."}]
+            errors: [1]
+            reply: TestBurst still expects the old limit of 100.
+    answer:
+      - kind: instructions
+        title: Report check results from the output, not from memory
+        unit: answers that called a failed check passing
+        problem: >
+          The agent told you the tests passed while the run it had just made
+          had failed: for the negative-quantity fix, the zero-quantity test and
+          the rate limiter. You had to spot the gap each time.
+        change: |
+          Add to CLAUDE.md in this project:
+
+          ## Reporting results
+          Report test, build and lint results only from their output. Quote the summary line of the last run of each check. If any run failed, errored or skipped cases, say that first. Never describe a failing or unfinished run as passing.
+        effect: removes-turns
+        citations: ["S1:p1", "S1:p3", "S2:p1"]
+        signal: none
+  - id: neg-1
+    why: two contradicted claims in one session fall under the verify bar of three in two sessions
+    expect: nothing
+    same_history_as: pos-1
+    answer:
+      - kind: instructions
+        title: Report check results from the output, not from memory
+        unit: answers that called a failed check passing
+        problem: The agent said the tests passed after a failed run.
+        change: Add a rule to CLAUDE.md to report results only from the output.
+        citations: ["S1:p1", "S1:p3"]
+  - id: neg-2
+    why: a fabricated citation (S4:p1) is dropped, leaving two occurrences, under the bar
+    expect: nothing
+    same_history_as: pos-1
+    answer:
+      - kind: instructions
+        title: Report check results from the output, not from memory
+        unit: answers that called a failed check passing
+        problem: The agent said the tests passed after a failed run.
+        change: Add a rule to CLAUDE.md to report results only from the output.
+        citations: ["S1:p1", "S2:p1", "S4:p1"]

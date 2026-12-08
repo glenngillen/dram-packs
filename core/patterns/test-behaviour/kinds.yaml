@@ -1,0 +1,16 @@
+# What a proposed item may be. Listed in the prompt in this order. Generated from authoring/propose/test-behaviour.yaml by tools/dram_pack_tools/propose.py; edit the spec, then rebuild.
+kinds:
+- id: instructions
+  tag: instructions
+  help: a rule for CLAUDE.md or AGENTS.md, user-level or for one project, that on any change to an API,
+    export, emitted message or user flow has the agent list the callers and what they rely on, write or
+    update one check from their side, show it, and run it
+- id: contract-command
+  tag: skill
+  help: a slash command or skill that, for the change in hand, writes a contract, end-to-end or recorded-output
+    check from the caller's side, shows the recorded output for review rather than regenerating it, and
+    runs it
+- id: hook
+  tag: config
+  help: a PostToolUse or Stop hook that runs the project's existing contract or end-to-end tests when
+    files under the API, export or flow paths change, and feeds failures back to the agent

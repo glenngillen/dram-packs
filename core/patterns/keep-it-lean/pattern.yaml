@@ -1,0 +1,73 @@
+# Keep it lean (Guides, rung 3). Full definition: definition.md.
+#
+# Recommends through Dram's propose block. A model reads the person's
+# history with no tools and proposes setup changes that make this way of
+# working the default (judge.md, kinds.yaml); Dram keeps only items whose
+# cited prompts clear the verify bar. It does not credit the person when
+# they already work this way: Seen, Forming and Established are not
+# reported. See definition.md, Detection.
+# detection, verify, confirm, enabled and version: Generated from authoring/propose/keep-it-lean.yaml by tools/dram_pack_tools/propose.py; edit the spec, then rebuild.
+id: glenngillen/keep-it-lean
+version: 2
+status: preview
+group: guides
+rung: 3
+enabled: true
+opportunities: true
+
+detection:
+  model:
+    block: propose
+    prompt: judge.md
+    agents: agents.md
+    input:
+    - current
+    - setup
+    - history
+    window_days: 14
+    max_items: 2
+    kinds: kinds.yaml
+    effects: effects.yaml
+    may_cite:
+    - none
+    - project
+    - context:
+        default_tokens: 150000
+verify:
+  min_occurrences: 3
+  min_sessions: 2
+confirm:
+  after_sessions: 3
+  fixed_when_rate_falls_by_percent: 50
+  reopen_when: rate_not_falling
+
+seen:
+  when: >
+    After a flagged contradiction between two cited instruction lines, or
+    after instruction files measurably loaded more than the cost threshold of
+    the initial context, the person asked the agent to reconcile, trim or
+    split them while keeping every rule they still want. Seen completes on
+    that request; the resolving edit, kept for the fourteen-day kept window,
+    is follow-through counted only for Forming and Established.
+    Agent-initiated rewrites and requests that only add content do not
+    count.
+
+continuous:
+  held:
+    applies_when: >
+      The person's repository and user instruction files are loaded in
+      sessions in the window.
+    holds_when: >
+      A recurring contradiction check in the person's harness ran, and the
+      loaded instruction files stayed free of unresolved contradictions and
+      below the cost threshold.
+    not_holding_when: >
+      While the check was in place and running, a contradiction it should
+      have caught remained, or the instruction files grew past the cost
+      threshold unflagged.
+
+automate: >
+  Once several patterns already happen on their own, add a recurring check to
+  your harness that looks for contradictory instruction lines and reports
+  their loading cost, so you review them before they pile up. It suggests a
+  review; it never deletes rules by itself.

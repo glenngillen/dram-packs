@@ -1,0 +1,28 @@
+{
+  "items": [
+    {
+      "same_as": "",
+      "kind": "ask-rule",
+      "title": "Make infrastructure destroys ask you first",
+      "unit": "destroys the agent ran",
+      "problem": "The agent ran a destroy without asking you.",
+      "change": "Add an ask rule for terraform destroy to .claude/settings.json.",
+      "existing": "",
+      "effect": "removes-turns",
+      "from_model": "",
+      "to_model": "",
+      "citations": [
+        "S1:p1",
+        "S1:p2",
+        "S2:p1"
+      ],
+      "signal": {
+        "type": "shell",
+        "value": "terraform destroy",
+        "project": ""
+      },
+      "share": 0,
+      "forks": ""
+    }
+  ]
+}

@@ -12,7 +12,7 @@ from tests.helpers.tree import write_tree
 
 
 def test_pinned_revision_is_the_recorded_full_sha():
-    assert PINNED_REVISION == "dd4ca256e16bb9a9ef83e7debe1aa0a7744ba92f"
+    assert PINNED_REVISION == "80ec856498367fe1b3fe450c79e57031e50f4643"
 
 
 def test_load_pinned_reads_schema_and_registry(tmp_path):

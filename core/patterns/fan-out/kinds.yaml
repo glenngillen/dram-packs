@@ -1,0 +1,16 @@
+# What a proposed item may be. Listed in the prompt in this order. Generated from authoring/propose/fan-out.yaml by tools/dram_pack_tools/propose.py; edit the spec, then rebuild.
+kinds:
+- id: fan-out-command
+  tag: skill
+  help: a slash command or skill that takes the list of parts and the task, starts one subagent per part
+    in the same turn with a short brief and a result to return, waits for all of them, and ends with one
+    combined summary of results and failures
+- id: instructions
+  tag: instructions
+  help: a rule for CLAUDE.md or AGENTS.md, user-level or for one project, that when the same change or
+    investigation applies to three or more independent parts, the agent uses one subagent per part at
+    the same time and brings their results together before replying
+- id: subagent
+  tag: skill
+  help: a subagent file in .claude/agents/<name>.md that does the repeated per-part task (for example
+    updating one service's client) and returns a short fixed-shape result the main session can combine

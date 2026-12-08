@@ -1,0 +1,28 @@
+{
+  "items": [
+    {
+      "same_as": "",
+      "kind": "fan-out-command",
+      "title": "Have parallel subagents finish with one combined summary",
+      "unit": "prompts asking for finished subagent results",
+      "problem": "Your per-service subagents finished in the background and their results waited until you came back to ask for them to be found and put together.",
+      "change": "Create .claude/commands/each-service.md in harbourline:\n\n---\ndescription: Run the same check in each listed service with one subagent per service, wait for all of them, and combine the results.\n---\nThe services are the first words of $ARGUMENTS, before the colon; the task is the rest.\nStart one subagent per service in the same turn, not in the background. Brief each with the task, its service directory, and what to return.\nWait for all of them, then reply with one combined list, deduplicated, naming the service for each entry.",
+      "existing": "",
+      "effect": "removes-turns",
+      "from_model": "",
+      "to_model": "",
+      "citations": [
+        "S1:p2",
+        "S1:p4",
+        "S2:p2"
+      ],
+      "signal": {
+        "type": "background-unseen",
+        "value": "",
+        "project": ""
+      },
+      "share": 0,
+      "forks": ""
+    }
+  ]
+}

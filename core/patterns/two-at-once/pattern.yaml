@@ -1,0 +1,75 @@
+# Two at Once (Delegation, rung 6). Full definition: definition.md.
+#
+# Recommends through Dram's propose block. A model reads the person's
+# history with no tools and proposes setup changes that make this way of
+# working the default (judge.md, kinds.yaml); Dram keeps only items whose
+# cited prompts clear the verify bar. It does not credit the person when
+# they already work this way: Seen, Forming and Established are not
+# reported. See definition.md, Detection.
+# detection, verify, confirm, enabled and version: Generated from authoring/propose/two-at-once.yaml by tools/dram_pack_tools/propose.py; edit the spec, then rebuild.
+id: glenngillen/two-at-once
+version: 2
+status: preview
+group: delegation
+rung: 6
+enabled: true
+opportunities: true
+
+detection:
+  model:
+    block: propose
+    prompt: judge.md
+    agents: agents.md
+    input:
+    - current
+    - setup
+    - history
+    window_days: 14
+    max_items: 2
+    kinds: kinds.yaml
+    effects: effects.yaml
+    may_cite:
+    - project
+    - none
+verify:
+  min_occurrences: 3
+  min_sessions: 2
+confirm:
+  after_sessions: 3
+  fixed_when_rate_falls_by_percent: 50
+  reopen_when: rate_not_falling
+
+seen:
+  when: >
+    Two of the person's main sessions, each in its own separate working copy
+    and at least one of them interactive, did real editing in overlapping
+    minutes: the person started work in each with a prompt (the first may
+    precede the overlap) and both made edits during the overlap. An idle second session, two sessions sharing
+    one directory, or a session with its own subagent does not count. The
+    overlap must fall during an agent turn lasting at least five minutes
+    (long_turn) in one of the sessions; paired editing while every turn is
+    shorter than that is outside applicable work.
+
+continuous:
+  held:
+    applies_when: >
+      The person has a command or script they own that starts isolated
+      parallel sessions, and has agent turns long enough to wait on.
+    holds_when: >
+      The owned command or script started isolated parallel sessions in the
+      window, and each pair it started did qualifying paired work: each
+      session in its own working copy, at least one of them interactive, both
+      making edits during overlapping minutes, and the overlap falling during
+      an agent turn of at least five minutes (long_turn) in one of them.
+      Pairs that overlapped only during shorter turns, or with no interactive
+      session, are outside applicable work and do not show it holding.
+    not_holding_when: >
+      While in place, the command or script started sessions that shared a
+      working copy, or one of them sat idle while the person waited through
+      a long turn.
+
+automate: >
+  Once running two isolated sessions is a habit, a command or script you own
+  can create the working copies and start both sessions, so the setup is the
+  same each time. This is a later step, offered once several patterns
+  already happen on their own.

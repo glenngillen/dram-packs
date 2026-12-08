@@ -1,0 +1,28 @@
+{
+  "items": [
+    {
+      "same_as": "",
+      "kind": "instructions",
+      "title": "Have the agent ask why before it retries",
+      "unit": "bare redirects followed by the same approach again",
+      "problem": "When you said \"still failing\", \"try again\" or \"no\", the agent tried the same idea again: a longer timeout, then another, and title sorting twice, until you explained the actual cause.",
+      "change": "Add to ~/.claude/CLAUDE.md:\n\n## After a failed attempt\nIf an attempt fails, or I reply \"no\", \"try again\" or \"still failing\" without a reason, do not retry the same approach. Say in one sentence what you think went wrong and what you would change, then wait for me to tell you what is actually wrong.",
+      "existing": "",
+      "effect": "removes-turns",
+      "from_model": "",
+      "to_model": "",
+      "citations": [
+        "S1:p2",
+        "S1:p3",
+        "S2:p2"
+      ],
+      "signal": {
+        "type": "none",
+        "value": "",
+        "project": ""
+      },
+      "share": 0,
+      "forks": ""
+    }
+  ]
+}

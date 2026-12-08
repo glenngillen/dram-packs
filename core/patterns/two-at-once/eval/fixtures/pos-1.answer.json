@@ -1,0 +1,28 @@
+{
+  "items": [
+    {
+      "same_as": "",
+      "kind": "side-task-script",
+      "title": "Start side tasks in their own worktree while a long turn runs",
+      "unit": "long agent turns with nothing else running",
+      "problem": "You waited through long turns on the store refactor, the integration suite and the router migration with no other work running, though small independent tasks like the README update were waiting.",
+      "change": "Create bin/side-task and make it executable:\n\n#!/usr/bin/env bash\n# Usage: bin/side-task NAME — a worktree for an independent task, then a new session in it.\nset -euo pipefail\nname=\"${1:?usage: bin/side-task NAME}\"\nroot=\"$(git rev-parse --show-toplevel)\"\ndir=\"$(dirname \"$root\")/$(basename \"$root\")-$name\"\n[ -e \"$dir\" ] && { echo \"$dir already exists; pick another name\" >&2; exit 1; }\ngit -C \"$root\" worktree add -b \"side/$name\" \"$dir\"\ncd \"$dir\" && exec claude",
+      "existing": "",
+      "effect": "reduces-work",
+      "from_model": "",
+      "to_model": "",
+      "citations": [
+        "S1:p1",
+        "S1:p2",
+        "S2:p1"
+      ],
+      "signal": {
+        "type": "none",
+        "value": "",
+        "project": ""
+      },
+      "share": 0,
+      "forks": ""
+    }
+  ]
+}

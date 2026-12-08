@@ -1,0 +1,68 @@
+# Test Behaviour (Checking the work, rung 9). Full definition: definition.md.
+#
+# Recommends through Dram's propose block. A model reads the person's
+# history with no tools and proposes setup changes that make this way of
+# working the default (judge.md, kinds.yaml); Dram keeps only items whose
+# cited prompts clear the verify bar. It does not credit the person when
+# they already work this way: Seen, Forming and Established are not
+# reported. See definition.md, Detection.
+# detection, verify, confirm, enabled and version: Generated from authoring/propose/test-behaviour.yaml by tools/dram_pack_tools/propose.py; edit the spec, then rebuild.
+id: glenngillen/test-behaviour
+version: 2
+status: preview
+group: checking-the-work
+rung: 9
+enabled: true
+opportunities: true
+
+detection:
+  model:
+    block: propose
+    prompt: judge.md
+    agents: agents.md
+    input:
+    - current
+    - setup
+    - history
+    window_days: 14
+    max_items: 2
+    kinds: kinds.yaml
+    effects: effects.yaml
+    may_cite:
+    - none
+    - project
+verify:
+  min_occurrences: 3
+  min_sessions: 2
+confirm:
+  after_sessions: 3
+  fixed_when_rate_falls_by_percent: 50
+  reopen_when: rate_not_falling
+
+seen:
+  when: >
+    On a change to an API, output or user flow that callers or users rely on,
+    the person requested or wrote a behaviour-level check (a contract test, an
+    end-to-end check, a recorded side effect) or reviewed an approval fixture
+    or snapshot, and the check was then run. Implementation-only tests the
+    agent wrote after the code, and snapshot updates nobody reviewed, do not
+    count.
+
+continuous:
+  held:
+    applies_when: >
+      The person makes behaviour-changing changes to APIs, outputs or user
+      flows in the window.
+    holds_when: >
+      Relevant behaviour checks ran automatically on those changes, from a
+      hook or CI the person or their team owns, and their results were used.
+    not_holding_when: >
+      A behaviour-changing change was accepted without its behaviour checks
+      running, or broke a caller the automatic checks should have covered,
+      while they were in place.
+
+automate: >
+  Have the behaviour checks for your APIs and flows run automatically from a
+  hook or CI on every change, so callers are checked without you asking. This
+  is a later step, offered once several patterns already happen on their own;
+  it does not replace deciding which behaviour matters.

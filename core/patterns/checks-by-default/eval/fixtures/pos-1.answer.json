@@ -1,0 +1,28 @@
+{
+  "items": [
+    {
+      "same_as": "",
+      "kind": "instructions",
+      "title": "Make the agent run pytest and ruff after every change",
+      "unit": "prompts asking for the project's checks by hand",
+      "problem": "You asked for pytest and ruff by hand after each change in quillmark; the agent ran neither after its edits until you did, and they found an unused import and a missed rename.",
+      "change": "Add to CLAUDE.md in quillmark:\n\n## Checks after changes\nAfter changing any Python file, run `pytest` and `ruff check .` before you reply. Fix what they report, or say plainly what still fails.",
+      "existing": "",
+      "effect": "removes-turns",
+      "from_model": "",
+      "to_model": "",
+      "citations": [
+        "S1:p2",
+        "S1:p4",
+        "S2:p2"
+      ],
+      "signal": {
+        "type": "none",
+        "value": "",
+        "project": ""
+      },
+      "share": 0,
+      "forks": ""
+    }
+  ]
+}
