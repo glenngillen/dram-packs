@@ -1,0 +1,10 @@
+# What a proposed item may be. Listed in the prompt in this order. Generated from authoring/propose/save-it.yaml by tools/dram_pack_tools/propose.py; edit the spec, then rebuild.
+kinds:
+- id: new-command
+  tag: skill
+  help: a new slash command or skill of the person's own, with its full content and file path, carrying
+    the wording and steps the retyped prompts share, with $ARGUMENTS for the part that changes
+- id: extend-command
+  tag: skill
+  help: an edit to a command or skill SETUP already has, quoting what to add, so it covers what the person
+    keeps typing out by hand instead of running it

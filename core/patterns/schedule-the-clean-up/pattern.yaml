@@ -1,0 +1,71 @@
+# Schedule the Clean-up (Checking the work, rung 10). Full definition: definition.md.
+#
+# Recommends through Dram's propose block. A model reads the person's
+# history with no tools and proposes setup changes that make this way of
+# working the default (judge.md, kinds.yaml); Dram keeps only items whose
+# cited prompts clear the verify bar. It does not credit the person when
+# they already work this way: Seen, Forming and Established are not
+# reported. See definition.md, Detection.
+# detection, verify, confirm, enabled and version: Generated from authoring/propose/schedule-the-clean-up.yaml by tools/dram_pack_tools/propose.py; edit the spec, then rebuild.
+id: glenngillen/schedule-the-clean-up
+version: 2
+status: preview
+group: checking-the-work
+rung: 10
+enabled: true
+opportunities: true
+
+detection:
+  model:
+    block: propose
+    prompt: judge.md
+    agents: agents.md
+    input:
+    - current
+    - setup
+    - history
+    window_days: 14
+    max_items: 2
+    kinds: kinds.yaml
+    effects: effects.yaml
+    may_cite:
+    - none
+    - skill
+    - shell
+    - project
+verify:
+  min_occurrences: 3
+  min_sessions: 2
+confirm:
+  after_sessions: 3
+  fixed_when_rate_falls_by_percent: 50
+  reopen_when: rate_not_falling
+
+seen:
+  when: >
+    For a person who maintains at least one repository, a headless
+    maintenance session was launched by a schedule or trigger the person or
+    their team owns, and its output was used: a pull request merged, an issue
+    filed and acted on, or the result otherwise taken up. A headless run
+    alone, an unused scheduled report or one-off interactive maintenance does
+    not count.
+
+continuous:
+  held:
+    applies_when: >
+      The person maintains at least one repository and owns a scheduled or
+      triggered maintenance run for it during the window.
+    holds_when: >
+      The scheduled run happened according to its schedule throughout the
+      window and its output was used each time it produced something worth
+      acting on.
+    not_holding_when: >
+      The schedule was in place but runs stopped happening, or its output
+      repeatedly went unused, while the maintenance chore it covers was still
+      being done by hand.
+
+automate: >
+  Once a maintenance run you rely on works, keep it on a schedule your team
+  owns and make acting on its output part of the routine. This is a later
+  step, offered once several patterns already happen on their own; it never
+  replaces looking at what the run produced.

@@ -1,0 +1,68 @@
+# Script it (Guides, rung 5). Full definition: definition.md.
+#
+# Recommends through Dram's propose block. A model reads the person's
+# history with no tools and proposes setup changes that make this way of
+# working the default (judge.md, kinds.yaml); Dram keeps only items whose
+# cited prompts clear the verify bar. It does not credit the person when
+# they already work this way: Seen, Forming and Established are not
+# reported. See definition.md, Detection.
+# detection, verify, confirm, enabled and version: Generated from authoring/propose/script-it.yaml by tools/dram_pack_tools/propose.py; edit the spec, then rebuild.
+id: glenngillen/script-it
+version: 2
+status: preview
+group: guides
+rung: 5
+enabled: true
+opportunities: true
+
+detection:
+  model:
+    block: propose
+    prompt: judge.md
+    agents: agents.md
+    input:
+    - current
+    - setup
+    - history
+    window_days: 14
+    max_items: 2
+    kinds: kinds.yaml
+    effects: effects.yaml
+    may_cite:
+    - none
+    - project
+    - redo
+    - shell
+verify:
+  min_occurrences: 3
+  min_sessions: 2
+confirm:
+  after_sessions: 3
+  fixed_when_rate_falls_by_percent: 50
+  reopen_when: rate_not_falling
+
+seen:
+  when: >
+    For a mechanical change across many files (a rename, a migration,
+    boilerplate), the person asked for a script, codemod or tool and it was
+    run and made the change; or the person configured a language or MCP tool
+    that the agent then used to make it. Unprompted throwaway scripts and
+    scripts written but never run do not count.
+
+continuous:
+  held:
+    applies_when: >
+      The person makes a mechanical change across many files in a repository
+      with a saved script or command wrapper for that kind of change.
+    holds_when: >
+      The repository-saved script or wrapper is reused and makes the change,
+      rather than the agent editing each file by hand.
+    not_holding_when: >
+      The same kind of mechanical change is made by hand file by file while
+      the saved script or wrapper for it was in place.
+
+automate: >
+  Keep the scripts and codemods that worked in the repository, behind a
+  command your agent can run, so the next rename or migration starts from
+  them. This is a later step, offered once several patterns already happen on
+  their own; it does not replace reviewing what a script will change.

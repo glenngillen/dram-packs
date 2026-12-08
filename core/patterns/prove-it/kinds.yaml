@@ -1,0 +1,12 @@
+# What a proposed item may be. Listed in the prompt in this order. Generated from authoring/propose/prove-it.yaml by tools/dram_pack_tools/propose.py; edit the spec, then rebuild.
+kinds:
+- id: instructions
+  tag: instructions
+  help: a rule for CLAUDE.md or AGENTS.md, user-level or for one project, that the agent never reports
+    a code change as done until it has run the project's checks after its last edit, and that it shows
+    the command and the summary lines of its output, saying plainly when anything failed; name the project's
+    real check commands from the history
+- id: proof-command
+  tag: skill
+  help: a slash command or skill the person runs after "done" that has the agent run the checks covering
+    the files it changed, after its last edit, and paste the actual output rather than a summary

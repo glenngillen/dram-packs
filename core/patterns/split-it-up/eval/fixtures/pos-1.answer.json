@@ -1,0 +1,28 @@
+{
+  "items": [
+    {
+      "same_as": "",
+      "kind": "subagent",
+      "title": "Send side tasks to a subagent",
+      "unit": "side tasks done in a full main session",
+      "problem": "You broke off from the pagination and synonym work to update snapshots, look into the search client and fix a flaky test, and the agent did each one in the main session; afterwards you had to restate what the main work was.",
+      "change": "Create .claude/agents/side-task.md in this project:\n\n---\nname: side-task\ndescription: Use for a side task that comes up in the middle of other work (updating snapshots, researching a library, fixing an unrelated flaky test). Do the task and return a short summary of what changed or what was found.\ntools: Read, Grep, Glob, Bash, Edit\n---\nDo only the side task in the brief. Return a short summary: what you changed, with file paths, or what you found. Do not touch files outside the side task.",
+      "existing": "",
+      "effect": "shrinks-context",
+      "from_model": "",
+      "to_model": "",
+      "citations": [
+        "S1:p2",
+        "S1:p4",
+        "S2:p2"
+      ],
+      "signal": {
+        "type": "context",
+        "value": "150000",
+        "project": ""
+      },
+      "share": 0,
+      "forks": ""
+    }
+  ]
+}

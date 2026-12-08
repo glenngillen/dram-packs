@@ -1,0 +1,17 @@
+# What a proposed item may be. Listed in the prompt in this order. Generated from authoring/propose/script-it.yaml by tools/dram_pack_tools/propose.py; edit the spec, then rebuild.
+kinds:
+- id: instructions
+  tag: instructions
+  help: a rule for CLAUDE.md or AGENTS.md, user-level or for one project, that for a mechanical change
+    across many files has the agent write a codemod or script, show it for review, and run it, rather
+    than editing each file
+- id: saved-script
+  tag: script
+  help: a script saved in the repository, given in full with its path, for a kind of mechanical change
+    the history shows coming back (a scaffold for a new endpoint or migration, a symbol rename), plus
+    the instruction line that tells the agent to use it
+- id: code-tool
+  tag: config
+  help: the exact configuration of a language server or code-intelligence tool (an MCP server or plugin)
+    the agent can use for renames and moves across files, for a language the history shows renamed by
+    hand

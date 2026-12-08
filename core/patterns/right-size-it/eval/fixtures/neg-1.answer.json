@@ -1,0 +1,27 @@
+{
+  "items": [
+    {
+      "same_as": "",
+      "kind": "routine-command",
+      "title": "Send routine edits to a lighter model",
+      "unit": "routine prompts on the premium model",
+      "problem": "You asked for routine edits on your premium model.",
+      "change": "Create a /routine command pinned to a lighter model.",
+      "existing": "",
+      "effect": "reprices",
+      "from_model": "claude-opus-4-1",
+      "to_model": "claude-sonnet-4-5",
+      "citations": [
+        "S1:p2",
+        "S1:p3"
+      ],
+      "signal": {
+        "type": "model",
+        "value": "claude-opus-4-1",
+        "project": ""
+      },
+      "share": 0,
+      "forks": ""
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+# What a proposed item may be. Listed in the prompt in this order. Generated from authoring/propose/back-it-up-in-ci.yaml by tools/dram_pack_tools/propose.py; edit the spec, then rebuild.
+kinds:
+- id: instructions
+  tag: instructions
+  help: 'a rule for CLAUDE.md or AGENTS.md, user-level or for one project: never push to the default branch;
+    commit on a new branch, push it and open a pull request (gh pr create) so CI runs before merge, and
+    tell the person if the repository''s CI does not run tests'
+- id: push-guard
+  tag: config
+  help: a permissions "deny" rule such as "Bash(git push origin main:*)" in Claude Code settings, or a
+    PreToolUse hook on Bash that exits 2 on a push to the default branch, for when a written rule is still
+    broken
+- id: pr-command
+  tag: skill
+  help: a slash command or skill that creates a branch, commits, pushes it and opens a pull request, so
+    sending a change through CI is one step

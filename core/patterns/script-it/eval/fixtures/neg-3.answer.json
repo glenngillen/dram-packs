@@ -1,0 +1,28 @@
+{
+  "items": [
+    {
+      "same_as": "",
+      "kind": "instructions",
+      "title": "Your scripting score is low",
+      "unit": "mechanical changes made by editing each file by hand",
+      "problem": "Mechanical changes were made file by file.",
+      "change": "Add a codemod rule to CLAUDE.md.",
+      "existing": "",
+      "effect": "reduces-work",
+      "from_model": "",
+      "to_model": "",
+      "citations": [
+        "S1:p1",
+        "S1:p2",
+        "S2:p1"
+      ],
+      "signal": {
+        "type": "none",
+        "value": "",
+        "project": ""
+      },
+      "share": 0,
+      "forks": ""
+    }
+  ]
+}

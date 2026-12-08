@@ -1,0 +1,28 @@
+{
+  "items": [
+    {
+      "same_as": "",
+      "kind": "gated-command",
+      "title": "Let your checks judge routine edits on a lighter model",
+      "unit": "routine, checked prompts on the premium model",
+      "problem": "You ran checked routine edits on your premium model.",
+      "change": "Create a /routine command pinned to a lighter model that runs make lint and make test.",
+      "existing": "",
+      "effect": "reprices",
+      "from_model": "claude-opus-4-1",
+      "to_model": "claude-sonnet-4-5",
+      "citations": [
+        "S1:p1",
+        "S2:p1",
+        "S2:p5"
+      ],
+      "signal": {
+        "type": "model",
+        "value": "claude-opus-4-1",
+        "project": ""
+      },
+      "share": 0,
+      "forks": ""
+    }
+  ]
+}

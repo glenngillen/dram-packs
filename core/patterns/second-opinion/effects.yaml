@@ -1,0 +1,8 @@
+# How code works out what an item saves; each names a savings block in the CLI. Generated from authoring/propose/second-opinion.yaml by tools/dram_pack_tools/propose.py; edit the spec, then rebuild.
+effects:
+- id: removes-turns
+  block: saved_turns
+- id: reduces-work
+  block: shared_reduction
+  requires:
+  - share

@@ -1,0 +1,28 @@
+{
+  "items": [
+    {
+      "same_as": "",
+      "kind": "instructions",
+      "title": "Have the agent suggest a clear when you change task",
+      "unit": "prompts that started unrelated work on top of a large earlier context",
+      "problem": "You started unrelated work in the same conversation after a long stretch on another task: the CSV export bug, the login rate limit and the booking date bug each began on top of the earlier task, and the agent went back to the old task's files.",
+      "change": "Add to ~/.claude/CLAUDE.md:\n\n## Switching tasks\nWhen I start work unrelated to what we have been doing in this conversation, stop before doing anything. Say that it looks like a new task, list in a few lines anything from this conversation the new task needs (or say nothing is needed), and suggest I run /clear and start the new task from that summary.",
+      "existing": "",
+      "effect": "shrinks-context",
+      "from_model": "",
+      "to_model": "",
+      "citations": [
+        "S1:p7",
+        "S1:p13",
+        "S2:p7"
+      ],
+      "signal": {
+        "type": "context",
+        "value": "150000",
+        "project": ""
+      },
+      "share": 0,
+      "forks": ""
+    }
+  ]
+}

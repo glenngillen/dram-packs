@@ -1,0 +1,28 @@
+{
+  "items": [
+    {
+      "same_as": "",
+      "kind": "worktree-command",
+      "title": "Start each parallel run in its own worktree",
+      "unit": "collisions between runs in one checkout",
+      "problem": "Your sessions in marlow-booking shared one checkout: a branch switch lost your fee edits, a commit swept in another session's changes, and two migrations overwrote each other.",
+      "change": "Create .claude/commands/new-worktree.md in marlow-booking:\n\n---\ndescription: Create a separate git worktree for a parallel or unattended task.\n---\nCreate a worktree for the task named in $ARGUMENTS: run git worktree add ../marlow-booking-worktrees/$ARGUMENTS -b $ARGUMENTS from the repository root. Do not switch branches, stash or commit in the current checkout. Then tell me the command to start the new session in that directory.",
+      "existing": "",
+      "effect": "removes-turns",
+      "from_model": "",
+      "to_model": "",
+      "citations": [
+        "S1:p2",
+        "S2:p2",
+        "S3:p1"
+      ],
+      "signal": {
+        "type": "none",
+        "value": "",
+        "project": ""
+      },
+      "share": 0,
+      "forks": ""
+    }
+  ]
+}

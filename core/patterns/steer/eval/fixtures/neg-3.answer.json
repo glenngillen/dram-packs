@@ -1,0 +1,28 @@
+{
+  "items": [
+    {
+      "same_as": "",
+      "kind": "instructions",
+      "title": "Grade your redirects higher by giving reasons",
+      "unit": "bare redirects followed by the same approach again",
+      "problem": "When you said \"still failing\" or \"try again\", the agent tried the same idea again.",
+      "change": "Add an after-failure rule to ~/.claude/CLAUDE.md.",
+      "existing": "",
+      "effect": "removes-turns",
+      "from_model": "",
+      "to_model": "",
+      "citations": [
+        "S1:p2",
+        "S1:p3",
+        "S2:p2"
+      ],
+      "signal": {
+        "type": "none",
+        "value": "",
+        "project": ""
+      },
+      "share": 0,
+      "forks": ""
+    }
+  ]
+}

@@ -1,0 +1,71 @@
+# Give it instructions (Guides, rung 1). Full definition: definition.md.
+#
+# Recommends through Dram's propose block. A model reads the person's
+# history with no tools and proposes setup changes that make this way of
+# working the default (judge.md, kinds.yaml); Dram keeps only items whose
+# cited prompts clear the verify bar. It does not credit the person when
+# they already work this way: Seen, Forming and Established are not
+# reported. See definition.md, Detection.
+# detection, verify, confirm, enabled and version: Generated from authoring/propose/give-it-instructions.yaml by tools/dram_pack_tools/propose.py; edit the spec, then rebuild.
+id: glenngillen/give-it-instructions
+version: 2
+status: preview
+group: guides
+rung: 1
+enabled: true
+opportunities: true
+
+detection:
+  model:
+    block: propose
+    prompt: judge.md
+    agents: agents.md
+    input:
+    - current
+    - setup
+    - history
+    window_days: 14
+    max_items: 2
+    kinds: kinds.yaml
+    effects: effects.yaml
+    may_cite:
+    - none
+    - project
+    - tool-error
+    - shell
+verify:
+  min_occurrences: 3
+  min_sessions: 2
+confirm:
+  after_sessions: 3
+  fixed_when_rate_falls_by_percent: 50
+  reopen_when: rate_not_falling
+
+seen:
+  when: >
+    In a repository with at least three of the person's sessions in the
+    window, the agent read a non-trivial CLAUDE.md, AGENTS.md or rules file
+    in a session: one with real content such as build commands or
+    conventions, not a heading, an empty file, an unfilled template or
+    auto-memory.
+
+continuous:
+  held:
+    applies_when: >
+      The person works in a repository with at least three of their sessions
+      in the window.
+    holds_when: >
+      Every applicable repository's sessions loaded meaningful instructions,
+      either the repository's own file or a user-level instruction file that
+      applies everywhere and was substantively updated in the last four
+      weeks.
+    not_holding_when: >
+      An applicable repository's sessions ran without loading meaningful
+      instructions while the file or user-level instructions were in place.
+
+automate: >
+  Keep a user-level instruction file with the conventions you carry between
+  projects, and refresh it when a correction recurs. Then every repository
+  starts with them, including ones you have not set up yet. This is a later
+  step, offered once several patterns already happen on their own; it does
+  not replace writing a project's own instructions.

@@ -1,0 +1,28 @@
+{
+  "items": [
+    {
+      "same_as": "",
+      "kind": "instructions",
+      "title": "Make the agent run pytest and ruff after every change",
+      "unit": "prompts asking for the project's checks by hand",
+      "problem": "You asked for pytest and ruff by hand after changes.",
+      "change": "Add a rule to CLAUDE.md to run pytest and ruff after changing code.",
+      "existing": "",
+      "effect": "removes-turns",
+      "from_model": "",
+      "to_model": "",
+      "citations": [
+        "S1:p2",
+        "S2:p2",
+        "S3:p4"
+      ],
+      "signal": {
+        "type": "none",
+        "value": "",
+        "project": ""
+      },
+      "share": 0,
+      "forks": ""
+    }
+  ]
+}

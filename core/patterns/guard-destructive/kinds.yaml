@@ -1,0 +1,15 @@
+# What a proposed item may be. Listed in the prompt in this order. Generated from authoring/propose/guard-destructive.yaml by tools/dram_pack_tools/propose.py; edit the spec, then rebuild.
+kinds:
+- id: ask-rule
+  tag: config
+  help: '"ask" or "deny" rules in .claude/settings.json (project) or ~/.claude/settings.json (user) for
+    the destructive commands the agent actually ran, spelled as they were run'
+- id: guard-hook
+  tag: config
+  help: a PreToolUse hook on Bash that exits 2 with a reason when the command matches a destructive form
+    (force push, hard reset, recursive delete, infrastructure apply or destroy), for spellings a prefix
+    rule misses
+- id: instructions
+  tag: instructions
+  help: a rule for CLAUDE.md or AGENTS.md naming the repository's destructive commands and saying to stop
+    and ask before running any of them, offered only together with a rule or hook, never in place of one

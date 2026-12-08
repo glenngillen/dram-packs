@@ -1,0 +1,73 @@
+# Scope Permissions (Safety, rung 2). Full definition: definition.md.
+#
+# Recommends through Dram's propose block. A model reads the person's
+# history with no tools and proposes setup changes that make this way of
+# working the default (judge.md, kinds.yaml); Dram keeps only items whose
+# cited prompts clear the verify bar. It does not credit the person when
+# they already work this way: Seen, Forming and Established are not
+# reported. See definition.md, Detection.
+# detection, verify, confirm, enabled and version: Generated from authoring/propose/scope-permissions.yaml by tools/dram_pack_tools/propose.py; edit the spec, then rebuild.
+id: glenngillen/scope-permissions
+version: 2
+status: preview
+group: safety
+rung: 2
+enabled: true
+opportunities: true
+
+detection:
+  model:
+    block: propose
+    prompt: judge.md
+    agents: agents.md
+    input:
+    - current
+    - setup
+    - history
+    window_days: 14
+    max_items: 2
+    kinds: kinds.yaml
+    effects: effects.yaml
+    may_cite:
+    - declined
+    - shell
+    - project
+    - none
+verify:
+  min_occurrences: 3
+  min_sessions: 2
+confirm:
+  after_sessions: 3
+  fixed_when_rate_falls_by_percent: 50
+  reopen_when: rate_not_falling
+
+seen:
+  when: >
+    A session ran under an effective, scoped allow list that the person or
+    their team configured (approving the specific commands and tools the
+    work needs, such as running the tests or checking git status), without
+    bypassing permissions. "Effective" means after settings precedence: a
+    narrow file that a broader setting overrides does not count. An
+    unrestricted entry such as `Bash(*)` is not scoped. A bypassed session
+    inside a qualifying sandbox is neither credit nor a miss here.
+
+continuous:
+  held:
+    applies_when: >
+      The person has main sessions in the window, interactive or unattended,
+      other than permission-bypassed sessions inside a qualifying sandbox,
+      which are excluded.
+    holds_when: >
+      Every applicable session, including unattended ones, ran under an
+      effective scoped allow list without bypassing permissions, and no
+      broad entry took effect.
+    not_holding_when: >
+      While the scoped configuration was in place, a session bypassed
+      permissions outside a sandbox, or a broader setting took precedence so
+      that the session effectively ran with unrestricted approval.
+
+automate: >
+  Keep a scoped allow list in your user-level or team settings for the
+  commands you approve in every project, and use it for unattended runs as
+  well as interactive ones. This is a later step, offered once several
+  patterns already happen on their own; it never means approving everything.

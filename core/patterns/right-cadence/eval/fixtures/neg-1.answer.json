@@ -1,0 +1,27 @@
+{
+  "items": [
+    {
+      "same_as": "",
+      "kind": "instructions",
+      "title": "Run targeted tests per edit and the full suite once at the end",
+      "unit": "premium answers that ran the full suite after each edit",
+      "problem": "The agent ran the whole suite after each edit on your premium model.",
+      "change": "Add a checks cadence rule to CLAUDE.md.",
+      "existing": "",
+      "effect": "reduces-work",
+      "from_model": "",
+      "to_model": "",
+      "citations": [
+        "S1:p1",
+        "S1:p2"
+      ],
+      "signal": {
+        "type": "none",
+        "value": "",
+        "project": ""
+      },
+      "share": 0,
+      "forks": ""
+    }
+  ]
+}

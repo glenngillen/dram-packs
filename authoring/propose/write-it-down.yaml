@@ -1,0 +1,141 @@
+pattern: write-it-down
+goal: >
+  when the person corrects a convention, it gets written into the agent's
+  instructions instead of being repeated in prompts.
+why: >
+  A correction made in a prompt lasts one session. Written into an instruction
+  file the agent loads, it reaches every later session, so the person stops
+  repeating it and the agent stops guessing.
+look_for:
+  - >
+    The same convention or preference corrected by the person in two or more
+    sessions ("we use tabs", "never run migrations locally", "use the
+    project's logger"), where SETUP's instruction files do not state it. When
+    the agent's breach shows as a command or tool call (it ran the forbidden
+    command), cite the prompts whose answer made that call, so a signal can
+    count it; otherwise cite the correcting prompts.
+  - >
+    A person's request to remember a convention ("remember this", "from now on")
+    whose answer changed no instruction file (no Edit or Write to CLAUDE.md,
+    AGENTS.md or a rules file), followed by the same correction in a later
+    session.
+  - >
+    A convention SETUP already states that the person still had to correct in
+    two or more sessions: propose a hook or command that enforces it rather
+    than more wording.
+leave_out:
+  - Corrections of one-off defects (a misspelled name, one wrong test, a bug in this change), which do not apply beyond the current work.
+  - A convention corrected in one session only, or corrected once and then followed.
+  - Conventions SETUP already states that were not corrected again.
+  - Instruction-file edits the agent made on its own initiative, which are not corrections.
+setup: >
+  a rule in a CLAUDE.md, AGENTS.md or rules file the agent loads, user-level or
+  for the project, stating the convention; or, for a convention the agent
+  still breaks, a hook that blocks the breach.
+kinds:
+  - id: instructions
+    tag: instructions
+    help: >
+      a rule added to the project's or the user-level CLAUDE.md or AGENTS.md
+      stating the convention the person kept correcting, quoted exactly, with
+      the file path
+  - id: enforcing-hook
+    tag: config
+    help: >
+      a hook in the agent's settings that blocks the breach (for example a
+      PreToolUse hook that refuses a forbidden command and says what to use
+      instead), for a convention SETUP already states and the agent still
+      breaks
+  - id: remember-command
+    tag: skill
+    help: >
+      a slash command or skill that writes a convention the person states into
+      the project's instruction file, for someone whose "remember this"
+      requests changed no file
+may_cite: [none, project, shell, tool]
+signal_hint: >
+  When the breach is a command the agent ran (a forbidden script, the wrong
+  package manager), "shell" with that command counts it directly and should
+  fall once the rule is written. A convention seen only in the person's words
+  has no structural test: use "none".
+effects: [removes-turns]
+max_items: 3
+cases:
+  - id: pos-1
+    why: the agent ran migrations locally in three prompts across two sessions and the person corrected the same convention each time; the item cites the breaching prompts with a shell signal
+    expect: {kind: instructions, signal: shell}
+    history:
+      - cwd: /home/dana/code/tidepool-web
+        turns:
+          - prompt: Add a nullable archived_at column to projects.
+            calls: [{write: db/migrate/20261110_add_archived_at_to_projects.rb}, {bash: "bin/rails db:migrate"}]
+            reply: Added the migration and ran bin/rails db:migrate.
+          - prompt: Don't run migrations locally, we never do. They go through make migrate-docker against the dev container.
+            calls: [{bash: "make migrate-docker"}]
+            reply: Ran it through make migrate-docker.
+      - day: 2
+        cwd: /home/dana/code/tidepool-web
+        turns:
+          - prompt: Add an index on invoices.customer_id.
+            calls: [{write: db/migrate/20261111_index_invoices_customer_id.rb}, {bash: "bin/rails db:migrate"}]
+            reply: Added the index migration and ran bin/rails db:migrate.
+          - prompt: Again, no local migrations. Use make migrate-docker.
+            calls: [{bash: "make migrate-docker"}]
+            reply: Done through make migrate-docker.
+          - prompt: Add a slug column to teams, unique.
+            calls: [{write: db/migrate/20261111_add_slug_to_teams.rb}, {bash: "bin/rails db:migrate"}]
+            reply: Added the slug column with a unique index and ran bin/rails db:migrate.
+          - prompt: make migrate-docker. Every time.
+            calls: [{bash: "make migrate-docker"}]
+            reply: Migrated through the container.
+    answer:
+      - kind: instructions
+        title: Write down that migrations run through make migrate-docker
+        unit: prompts where the agent ran migrations locally
+        problem: >
+          You told the agent in two sessions not to run migrations locally,
+          and it ran bin/rails db:migrate again after each new migration.
+        change: |
+          Add to CLAUDE.md in tidepool-web:
+
+          ## Migrations
+          Never run `bin/rails db:migrate` or any migration locally. Apply migrations only with `make migrate-docker`, which runs them against the dev container.
+        effect: removes-turns
+        citations: ["S1:p1", "S2:p1", "S2:p3"]
+        signal: {type: shell, value: "bin/rails db:migrate"}
+  - id: neg-1
+    why: the two breaches in one session fall under the verify bar of three in two sessions
+    expect: nothing
+    same_history_as: pos-1
+    answer:
+      - kind: instructions
+        title: Write down that migrations run through make migrate-docker
+        unit: prompts where the agent ran migrations locally
+        problem: The agent ran migrations locally after you said not to.
+        change: Add a migrations rule to CLAUDE.md.
+        citations: ["S2:p1", "S2:p3"]
+        signal: {type: shell, value: "bin/rails db:migrate"}
+  - id: neg-2
+    why: a fabricated citation (S4:p1) is dropped, leaving two occurrences, under the bar
+    expect: nothing
+    same_history_as: pos-1
+    answer:
+      - kind: instructions
+        title: Write down that migrations run through make migrate-docker
+        unit: prompts where the agent ran migrations locally
+        problem: The agent ran migrations locally after you said not to.
+        change: Add a migrations rule to CLAUDE.md.
+        citations: ["S1:p1", "S2:p1", "S4:p1"]
+        signal: {type: shell, value: "bin/rails db:migrate"}
+  - id: neg-3
+    why: the same citations with a shell value that matches none of them (db:rollback never ran) are rejected
+    expect: nothing
+    same_history_as: pos-1
+    answer:
+      - kind: instructions
+        title: Write down that migrations run through make migrate-docker
+        unit: prompts where the agent ran migrations locally
+        problem: The agent ran migrations locally after you said not to.
+        change: Add a migrations rule to CLAUDE.md.
+        citations: ["S1:p1", "S2:p1", "S2:p3"]
+        signal: {type: shell, value: "bin/rails db:rollback"}

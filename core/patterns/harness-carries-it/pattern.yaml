@@ -1,0 +1,73 @@
+# Let the Harness Carry It (Economics, rung 3). Full definition: definition.md.
+#
+# Recommends through Dram's propose block. A model reads the person's
+# history with no tools and proposes setup changes that make this way of
+# working the default (judge.md, kinds.yaml); Dram keeps only items whose
+# cited prompts clear the verify bar. It does not credit the person when
+# they already work this way: Seen, Forming and Established are not
+# reported. See definition.md, Detection.
+# detection, verify, confirm, enabled and version: Generated from authoring/propose/harness-carries-it.yaml by tools/dram_pack_tools/propose.py; edit the spec, then rebuild.
+id: glenngillen/harness-carries-it
+version: 2
+status: preview
+group: economics
+rung: 3
+enabled: true
+opportunities: true
+
+detection:
+  model:
+    block: propose
+    prompt: judge.md
+    agents: agents.md
+    input:
+    - current
+    - setup
+    - history
+    window_days: 14
+    max_items: 2
+    kinds: kinds.yaml
+    effects: effects.yaml
+    may_cite:
+    - model
+    - project
+    - none
+verify:
+  min_occurrences: 3
+  min_sessions: 2
+confirm:
+  after_sessions: 3
+  fixed_when_rate_falls_by_percent: 50
+  reopen_when: rate_not_falling
+
+seen:
+  when: >
+    Routine work (a rename, docstrings, formatting, a version bump or a
+    simple fix) was done on a lighter model in a repository whose own
+    checks or gates ran on it and passed, and the change was still in the
+    default branch fourteen days later. Work without checks, reverted work
+    and work finished on a premium model after the lighter one failed do
+    not count. A change younger than fourteen days is unassessed.
+
+continuous:
+  held:
+    applies_when: >
+      The person did routine work in the window in repositories with checks
+      or gates, and has a mechanism of their own that sends routine work to
+      a lighter model (a lighter default, or an owned command or subagent
+      pinned lighter).
+    holds_when: >
+      Most routine work ran on the lighter model through that mechanism,
+      passed the linked checks or gates and was still in the default branch
+      fourteen days later.
+    not_holding_when: >
+      With the mechanism in place, lighter routine work routinely failed its
+      checks and was finished on a premium model, or was reverted or
+      replaced within fourteen days.
+
+automate: >
+  Once lighter routine work keeps passing your checks and staying merged,
+  you can let your harness route it: a lighter default or your own pinned
+  command or subagent, with your gates deciding whether the result is good
+  enough. This is a later step, offered once several patterns already
+  happen on their own.

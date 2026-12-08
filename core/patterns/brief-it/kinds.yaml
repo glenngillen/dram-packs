@@ -1,0 +1,11 @@
+# What a proposed item may be. Listed in the prompt in this order. Generated from authoring/propose/brief-it.yaml by tools/dram_pack_tools/propose.py; edit the spec, then rebuild.
+kinds:
+- id: brief-command
+  tag: skill
+  help: 'a slash command or skill to start a piece of work with: it takes the goal, asks for what must
+    be reused and what must not change when they are missing, and only then starts editing'
+- id: instructions
+  tag: instructions
+  help: a rule for CLAUDE.md or AGENTS.md, user-level or for one project, that records a fact the person
+    kept supplying after a wrong guess, or has the agent ask what to reuse and what must stay unchanged
+    before editing when a request names neither

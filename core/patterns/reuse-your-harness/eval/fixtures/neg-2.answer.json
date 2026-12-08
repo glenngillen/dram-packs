@@ -1,0 +1,28 @@
+{
+  "items": [
+    {
+      "same_as": "",
+      "kind": "user-command",
+      "title": "Keep one pr-description command for every repository",
+      "unit": "prompts that used or copied a project's own pr-description",
+      "problem": "You keep a separate pr-description command in each repository.",
+      "change": "Move pr-description into ~/.claude/commands.",
+      "existing": "",
+      "effect": "removes-turns",
+      "from_model": "",
+      "to_model": "",
+      "citations": [
+        "S1:p2",
+        "S2:p3",
+        "S4:p1"
+      ],
+      "signal": {
+        "type": "none",
+        "value": "",
+        "project": ""
+      },
+      "share": 0,
+      "forks": ""
+    }
+  ]
+}

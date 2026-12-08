@@ -1,0 +1,10 @@
+# What a proposed item may be. Listed in the prompt in this order. Generated from authoring/propose/right-size-it.yaml by tools/dram_pack_tools/propose.py; edit the spec, then rebuild.
+kinds:
+- id: routine-command
+  tag: skill
+  help: a slash command or skill for one kind of routine work the person keeps asking for (docstrings,
+    a version bump, a rename), with a lighter model in its "model" front matter
+- id: default-model
+  tag: model
+  help: a lighter default "model" in settings for a project whose work is mostly routine, with an instruction-file
+    note on when to switch to the premium model for hard work

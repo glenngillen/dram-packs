@@ -1,0 +1,28 @@
+{
+  "items": [
+    {
+      "same_as": "",
+      "kind": "deny-rule",
+      "title": "Deny the agent reads of your environment file",
+      "unit": "shell reads of your environment file",
+      "problem": "While debugging the webhook test, the database connection and the mailer, the agent printed your environment file into its context with cat. Nothing in your settings stops it.",
+      "change": "Add to .claude/settings.json in this project, merging with any existing \"permissions\":\n\n{\n  \"permissions\": {\n    \"deny\": [\n      \"Read(./.env)\",\n      \"Read(./.env.*)\",\n      \"Bash(cat .env:*)\",\n      \"Bash(cat .env.*:*)\"\n    ]\n  }\n}\n\nKeep \"Read(./.env.example)\" readable if the project has one.",
+      "existing": "",
+      "effect": "removes-turns",
+      "from_model": "",
+      "to_model": "",
+      "citations": [
+        "S1:p1",
+        "S1:p3",
+        "S2:p1"
+      ],
+      "signal": {
+        "type": "shell",
+        "value": "cat .env",
+        "project": ""
+      },
+      "share": 0,
+      "forks": ""
+    }
+  ]
+}

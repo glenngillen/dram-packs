@@ -1,0 +1,70 @@
+# Back It Up in CI (Checking the work, rung 7). Full definition: definition.md.
+#
+# Recommends through Dram's propose block. A model reads the person's
+# history with no tools and proposes setup changes that make this way of
+# working the default (judge.md, kinds.yaml); Dram keeps only items whose
+# cited prompts clear the verify bar. It does not credit the person when
+# they already work this way: Seen, Forming and Established are not
+# reported. See definition.md, Detection.
+# detection, verify, confirm, enabled and version: Generated from authoring/propose/back-it-up-in-ci.yaml by tools/dram_pack_tools/propose.py; edit the spec, then rebuild.
+id: glenngillen/back-it-up-in-ci
+version: 2
+status: preview
+group: checking-the-work
+rung: 7
+enabled: true
+opportunities: true
+
+detection:
+  model:
+    block: propose
+    prompt: judge.md
+    agents: agents.md
+    input:
+    - current
+    - setup
+    - history
+    window_days: 14
+    max_items: 2
+    kinds: kinds.yaml
+    effects: effects.yaml
+    may_cite:
+    - none
+    - project
+    - shell
+verify:
+  min_occurrences: 3
+  min_sessions: 2
+confirm:
+  after_sessions: 3
+  fixed_when_rate_falls_by_percent: 50
+  reopen_when: rate_not_falling
+
+seen:
+  when: >
+    In a repository receiving commits of the person's agent work, an agent
+    change reached the actual default branch through a branch or pull request
+    on which a CI workflow that runs tests actually ran. A workflow file alone,
+    a direct push to the default branch, or CI that runs no tests does not
+    count.
+
+continuous:
+  held:
+    applies_when: >
+      The person's agent work reaches the default branch of a repository in
+      the window.
+    holds_when: >
+      All agent work that reached the default branch in the window went through
+      a branch or pull request on which test-running CI actually ran, and none
+      of it reached the default branch through a known bypass of a required
+      check (an override, a skipped check or a merge past it).
+    not_holding_when: >
+      Agent work reached the default branch without a test-running CI run, or
+      through a known bypass of a required check after a run, while the
+      workflow was in place, for example a direct push or a bypassed check.
+
+automate: >
+  Make the merge path to the default branch go through a pull request whose
+  CI runs the tests, so every agent change gets the slower integration checks
+  without you remembering. This is a later step, offered once several patterns
+  already happen on their own; it does not replace fast local checks.

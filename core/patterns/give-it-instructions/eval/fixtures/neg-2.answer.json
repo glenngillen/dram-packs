@@ -1,0 +1,28 @@
+{
+  "items": [
+    {
+      "same_as": "",
+      "kind": "project-instructions",
+      "title": "Add a CLAUDE.md to ledgerline with its test commands",
+      "unit": "prompts where the agent ran the wrong test command",
+      "problem": "The agent ran the wrong test command in ledgerline.",
+      "change": "Create CLAUDE.md with the pnpm test commands.",
+      "existing": "",
+      "effect": "removes-turns",
+      "from_model": "",
+      "to_model": "",
+      "citations": [
+        "S1:p1",
+        "S3:p1",
+        "S9:p1"
+      ],
+      "signal": {
+        "type": "tool-error",
+        "value": "npm test",
+        "project": "ledgerline"
+      },
+      "share": 0,
+      "forks": ""
+    }
+  ]
+}

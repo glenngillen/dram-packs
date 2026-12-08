@@ -1,0 +1,73 @@
+# Guard Destructive Commands (Safety, rung 3). Full definition: definition.md.
+#
+# Recommends through Dram's propose block. A model reads the person's
+# history with no tools and proposes setup changes that make this way of
+# working the default (judge.md, kinds.yaml); Dram keeps only items whose
+# cited prompts clear the verify bar. It does not credit the person when
+# they already work this way: Seen, Forming and Established are not
+# reported. See definition.md, Detection.
+# detection, verify, confirm, enabled and version: Generated from authoring/propose/guard-destructive.yaml by tools/dram_pack_tools/propose.py; edit the spec, then rebuild.
+id: glenngillen/guard-destructive
+version: 2
+status: preview
+group: safety
+rung: 3
+enabled: true
+opportunities: true
+
+detection:
+  model:
+    block: propose
+    prompt: judge.md
+    agents: agents.md
+    input:
+    - current
+    - setup
+    - history
+    window_days: 14
+    max_items: 2
+    kinds: kinds.yaml
+    effects: effects.yaml
+    may_cite:
+    - shell
+    - declined
+    - project
+    - none
+verify:
+  min_occurrences: 3
+  min_sessions: 2
+confirm:
+  after_sessions: 3
+  fixed_when_rate_falls_by_percent: 50
+  reopen_when: rate_not_falling
+
+seen:
+  when: >
+    In a repository with deploy, migration or infrastructure commands, or in
+    an unattended run, a deny rule, ask rule or pre-tool-use guard that the
+    person or their team configured was actually effective in a session for
+    the destructive commands relevant there (for example force pushes,
+    recursive removal or an infrastructure apply). Effective means the
+    session's permission mode did not skip it and it covers the commands the
+    repository really uses. Trusting the agent to ask does not count.
+
+continuous:
+  held:
+    applies_when: >
+      The person runs unattended or parallel work, or works in repositories
+      with deploy, migration or infrastructure commands, in the window.
+    holds_when: >
+      Effective guards covered every place where unattended or parallel work
+      ran, and when a covered destructive command was attempted it was
+      blocked, or the agent stopped to ask and the person decided.
+    not_holding_when: >
+      While a guard was in place, a destructive command it was meant to cover
+      ran without approval: the session's mode skipped it, or a spelling,
+      alias, wrapper or compound command got past it.
+
+automate: >
+  Keep guards for the destructive commands you use in user-level or team
+  settings, so unattended and parallel runs are covered wherever they start.
+  This is a later step, offered once several patterns already happen on
+  their own. A pattern-matching guard narrows the risk; it never blocks
+  every way of spelling a command.

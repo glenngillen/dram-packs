@@ -1,0 +1,125 @@
+pattern: plan-first
+goal: >
+  on a change that will edit several files, a plan is agreed before the agent
+  edits anything, and the person reviews it.
+why: >
+  Once an agent has edited several files, changing direction means undoing
+  work; a plan is cheap to correct. Reading it before edits begin is the
+  person's chance to catch the wrong approach, a missed constraint or a file
+  that should not change.
+look_for:
+  - >
+    A prompt asking for a change across several files whose answer edited
+    files straight away (changes-files, Edit or Write calls), followed within
+    a few prompts by the person correcting the approach: undoing it,
+    redirecting it, or saying a file should not have changed. Cite the
+    correcting prompts.
+  - >
+    The same correction of approach coming back across sessions, which a plan
+    read before the edits would have caught.
+leave_out:
+  - One-file changes, and corrections of detail a plan would not show (a typo, a name, a failing test fixed in place).
+  - Changes where the person asked for a plan first, or the agent proposed one and the person answered it before edits began.
+  - Sessions in plan mode, and any prompt whose reply was a plan rather than edits.
+setup: >
+  a planning rule in an instruction file (propose a plan and wait for review
+  before editing more than one file), a command or skill that asks for a plan,
+  or "defaultMode": "plan" in Claude Code permissions.
+kinds:
+  - id: instructions
+    tag: instructions
+    help: >
+      a rule for CLAUDE.md or AGENTS.md, user-level or for one project, that
+      has the agent propose a plan and wait for review before editing more
+      than one file
+  - id: plan-command
+    tag: skill
+    help: >
+      a slash command or skill that asks for a plan of files and changes and
+      stops for review before any edit
+  - id: setting
+    tag: config
+    help: >
+      a permission mode or setting that starts sessions in plan mode, for a
+      project where multi-file changes keep needing correction
+may_cite: [none, project, tool]
+signal_hint: >
+  A planning problem usually has no structural test, so "none" is expected;
+  "project" fits when the corrections are all in one project.
+effects: [removes-turns, reduces-work]
+max_items: 2
+cases:
+  - id: pos-1
+    why: three corrections of approach after multi-file edits, across two sessions; the item cites all three
+    expect: {kind: instructions, signal: none}
+    history:
+      - turns:
+          - prompt: Move the billing client to the new retry wrapper everywhere it's used.
+            calls: [{edit: src/billing/client.ts}, {edit: src/billing/invoices.ts}, {edit: src/jobs/charge.ts}]
+            reply: I've switched the three call sites to the retry wrapper.
+          - prompt: No, the jobs code must keep its own backoff. Undo the change in charge.ts and leave the jobs folder alone.
+            calls: [{edit: src/jobs/charge.ts}]
+            reply: Reverted charge.ts.
+          - prompt: Add an audit log entry whenever an invoice is voided.
+            calls: [{edit: src/billing/invoices.ts}, {edit: src/audit/log.ts}, {edit: src/db/schema.sql}]
+            reply: Added the audit entry and a new column.
+          - prompt: You shouldn't have touched the schema, the audit table already exists. Use it instead of a new column.
+            calls: [{edit: src/db/schema.sql}, {edit: src/audit/log.ts}]
+            reply: Removed the column and used the audit table.
+      - day: 2
+        turns:
+          - prompt: Rename the customer id field to account id across the API.
+            calls: [{edit: src/api/customers.ts}, {edit: src/api/routes.ts}, {edit: src/api/schema.ts}]
+            reply: Renamed the field in the handlers, routes and schema.
+          - prompt: That breaks the public API. Keep customer_id in the response and only rename it internally.
+            calls: [{edit: src/api/schema.ts}, {edit: src/api/customers.ts}]
+            reply: The response keeps customer_id now.
+    answer:
+      - kind: instructions
+        title: Have the agent plan before multi-file changes
+        unit: corrections after multi-file edits
+        problem: >
+          You often corrected the approach after the agent had already edited
+          several files: the jobs backoff, the schema change and the public
+          field name each had to be undone.
+        change: |
+          Add to CLAUDE.md in this project:
+
+          ## Changes across files
+          Before editing more than one file, list the files you will change and what you will change in each, note anything you are unsure about, and wait for my review. Do not edit until I reply.
+        effect: removes-turns
+        citations: ["S1:p2", "S1:p4", "S2:p2"]
+        signal: none
+  - id: neg-1
+    why: two corrections in one session fall under the verify bar of three in two sessions
+    expect: nothing
+    same_history_as: pos-1
+    answer:
+      - kind: instructions
+        title: Have the agent plan before multi-file changes
+        unit: corrections after multi-file edits
+        problem: You corrected the approach after the agent edited several files.
+        change: Add a planning rule to CLAUDE.md.
+        citations: ["S1:p2", "S1:p4"]
+  - id: neg-2
+    why: a fabricated citation (S7:p3) is dropped, leaving two occurrences, under the bar
+    expect: nothing
+    same_history_as: pos-1
+    answer:
+      - kind: instructions
+        title: Have the agent plan before multi-file changes
+        unit: corrections after multi-file edits
+        problem: You corrected the approach after the agent edited several files.
+        change: Add a planning rule to CLAUDE.md.
+        citations: ["S1:p2", "S2:p2", "S7:p3"]
+  - id: neg-3
+    why: an item that grades the person is rejected and not shown, whatever its evidence
+    expect: nothing
+    same_history_as: pos-1
+    answer:
+      - kind: instructions
+        title: Raise your planning score
+        unit: corrections after multi-file edits
+        problem: You corrected the approach after the agent edited several files.
+        change: Add a planning rule to CLAUDE.md.
+        citations: ["S1:p2", "S1:p4", "S2:p2"]

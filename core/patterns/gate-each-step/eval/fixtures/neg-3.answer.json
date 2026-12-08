@@ -1,0 +1,28 @@
+{
+  "items": [
+    {
+      "same_as": "",
+      "kind": "post-edit-hook",
+      "title": "Type-check after every edit in osprey-dashboard",
+      "unit": "prompts where the type check failed on an earlier edit",
+      "problem": "Type errors from earlier edits surfaced only at the end.",
+      "change": "Add a PostToolUse hook that runs npm run typecheck after edits.",
+      "existing": "",
+      "effect": "removes-turns",
+      "from_model": "",
+      "to_model": "",
+      "citations": [
+        "S1:p3",
+        "S1:p6",
+        "S2:p3"
+      ],
+      "signal": {
+        "type": "tool-error",
+        "value": "npm run lint",
+        "project": ""
+      },
+      "share": 0,
+      "forks": ""
+    }
+  ]
+}

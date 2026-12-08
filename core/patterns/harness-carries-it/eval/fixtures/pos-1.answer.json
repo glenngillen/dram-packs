@@ -1,0 +1,28 @@
+{
+  "items": [
+    {
+      "same_as": "",
+      "kind": "gated-command",
+      "title": "Let your checks judge routine edits on a lighter model",
+      "unit": "routine, checked prompts on the premium model",
+      "problem": "You ran type hints, a settings rename and a version bump on your premium model, and each time your lint and tests ran on the change and passed. Those checks are what decide the work is good, whichever model made it.",
+      "change": "Create .claude/commands/routine.md:\n\n---\ndescription: Routine edits (renames, type hints, docstrings, version bumps, changelog entries), judged by this repository's checks\nmodel: claude-sonnet-4-5\n---\nMake this routine change, keeping it minimal: $ARGUMENTS Then run `make lint` and `make test`. If either fails and one fix does not make it pass, stop and report the failing output; do not widen the change.",
+      "existing": "",
+      "effect": "reprices",
+      "from_model": "claude-opus-4-1",
+      "to_model": "claude-sonnet-4-5",
+      "citations": [
+        "S1:p1",
+        "S1:p2",
+        "S2:p1"
+      ],
+      "signal": {
+        "type": "model",
+        "value": "claude-opus-4-1",
+        "project": ""
+      },
+      "share": 0,
+      "forks": ""
+    }
+  ]
+}

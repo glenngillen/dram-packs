@@ -1,0 +1,150 @@
+pattern: split-it-up
+goal: >
+  a side task that comes up in the middle of other work is handed to a
+  subagent, which brings back only the result, while the main session keeps
+  its focus.
+why: >
+  Side tasks fill the main session's context with detail it does not need.
+  Handing them to a subagent keeps the main conversation focused and brings
+  back only the result.
+look_for:
+  - >
+    A prompt in the middle of a session's main work that brings in a side
+    task (update snapshots, research a library or an API, fix an unrelated
+    flaky test, dig through logs) which the main agent did itself, with many
+    Read, Grep or Bash calls and no Task call, while the context grew large;
+    followed by the person returning to the main work and having to restate
+    it ("back to the pagination change, where were we?"). Cite the prompts
+    that brought in the side task.
+  - >
+    The same kind of side task done in the main session across sessions,
+    which a subagent and a rule naming when to use it would carry.
+leave_out:
+  - Prompts whose answer already called Task or another subagent tool for the side task.
+  - The session's main work itself, and sessions with only one task.
+  - Side tasks so small they took one or two calls, or that needed the main session's context to do (a fix to the code just written).
+setup: >
+  a subagent in .claude/agents/ for this kind of side task (for example a
+  researcher or snapshot updater) together with an instruction rule saying
+  when to use it, or a command or skill with "context: fork" that runs the
+  side task in a subagent.
+kinds:
+  - id: subagent
+    tag: skill
+    help: >
+      a subagent file in .claude/agents/<name>.md for the side task that keeps
+      coming up (name, description saying when to use it, the tools it needs
+      and what short result to return), with its full content
+  - id: instructions
+    tag: instructions
+    help: >
+      a rule for CLAUDE.md or AGENTS.md, user-level or for one project, that
+      sends side tasks of the kind seen (research, snapshot updates, unrelated
+      test fixes) to a subagent with a short brief and keeps only its result
+      in the main session; name an existing subagent from SETUP when there is
+      one
+  - id: forked-command
+    tag: skill
+    help: >
+      a slash command or skill with "context: fork" for a side task the person
+      starts by hand each time, so it runs in a subagent and returns a summary
+may_cite: [none, {context: {default_tokens: 150000}}, compaction, project]
+signal_hint: >
+  "context" with a token floor fits when the cited side-task prompts ran in a
+  main session whose context was already large; once side tasks go to a
+  subagent, those prompts run small in the main session. "compaction" fits
+  when the side tasks pushed the session into compaction.
+effects: [shrinks-context, removes-turns]
+max_items: 2
+cases:
+  - id: pos-1
+    why: three side tasks done in the main session at a large context, with the person restating the main work afterwards, across two sessions; the context signal matches all three
+    expect: {kind: subagent, signal: context}
+    history:
+      - cwd: /home/dana/code/quayside-search
+        usage: {model: claude-sonnet-4-5, input_tokens: 70000}
+        turns:
+          - prompt: Add cursor pagination to the search endpoint.
+            calls: [{read: src/search/handler.ts}, {edit: src/search/handler.ts}, {edit: src/search/cursor.ts}]
+            reply: Added a cursor type and wired it into the handler.
+          - prompt: Before we go on, the snapshot tests for the result cards are out of date, update them.
+            calls: [{bash: "npm test -- results"}, {read: test/__snapshots__/cards.snap}, {read: src/ui/ResultCard.tsx}, {bash: "npm test -- results -u"}, {read: test/__snapshots__/cards.snap}]
+            tokens: 168000
+            reply: Updated the result card snapshots.
+          - prompt: Back to pagination. Where were we? The cursor has to be opaque, I said that at the start.
+            calls: [{edit: src/search/cursor.ts}]
+            reply: Made the cursor an opaque base64 token.
+          - prompt: Also, check how the elastic client library handles search_after so we use it correctly.
+            calls: [{bash: "ls node_modules/@elastic/elasticsearch/lib"}, {read: node_modules/@elastic/elasticsearch/lib/api/types.d.ts}, {bash: "grep -rn search_after node_modules/@elastic/elasticsearch"}]
+            tokens: 185000
+            reply: The client passes search_after through as an array of sort values.
+      - cwd: /home/dana/code/quayside-search
+        day: 2
+        usage: {model: claude-sonnet-4-5, input_tokens: 70000}
+        turns:
+          - prompt: Add synonym support to the query builder.
+            calls: [{read: src/search/query.ts}, {edit: src/search/query.ts}]
+            reply: Added a synonyms option to the query builder.
+          - prompt: The facets test is flaky again, find out why and fix it.
+            calls: [{bash: "npm test -- facets"}, {bash: "npm test -- facets"}, {read: test/facets.test.ts}, {read: src/search/facets.ts}, {edit: test/facets.test.ts}]
+            tokens: 172000
+            reply: The test depended on result order; it now sorts before comparing.
+          - prompt: OK, back to synonyms. Remind me what you changed in the query builder?
+            reply: I added a synonyms option that expands terms before the match clause.
+    answer:
+      - kind: subagent
+        title: Send side tasks to a subagent
+        unit: side tasks done in a full main session
+        problem: >
+          You broke off from the pagination and synonym work to update
+          snapshots, look into the search client and fix a flaky test, and the
+          agent did each one in the main session; afterwards you had to
+          restate what the main work was.
+        change: |
+          Create .claude/agents/side-task.md in this project:
+
+          ---
+          name: side-task
+          description: Use for a side task that comes up in the middle of other work (updating snapshots, researching a library, fixing an unrelated flaky test). Do the task and return a short summary of what changed or what was found.
+          tools: Read, Grep, Glob, Bash, Edit
+          ---
+          Do only the side task in the brief. Return a short summary: what you changed, with file paths, or what you found. Do not touch files outside the side task.
+        effect: shrinks-context
+        citations: ["S1:p2", "S1:p4", "S2:p2"]
+        signal: {type: context, value: 150000}
+  - id: neg-1
+    why: two side tasks in one session fall under the verify bar of three in two sessions
+    expect: nothing
+    same_history_as: pos-1
+    answer:
+      - kind: subagent
+        title: Send side tasks to a subagent
+        unit: side tasks done in a full main session
+        problem: You did side tasks in the main session.
+        change: Add a side-task subagent.
+        citations: ["S1:p2", "S1:p4"]
+        signal: {type: context, value: 150000}
+  - id: neg-2
+    why: a fabricated citation (S2:p7) is dropped, leaving two occurrences, under the bar
+    expect: nothing
+    same_history_as: pos-1
+    answer:
+      - kind: subagent
+        title: Send side tasks to a subagent
+        unit: side tasks done in a full main session
+        problem: You did side tasks in the main session.
+        change: Add a side-task subagent.
+        citations: ["S1:p2", "S2:p2", "S2:p7"]
+        signal: {type: context, value: 150000}
+  - id: neg-3
+    why: the same citations with a context floor above any cited prompt's size match none of them, so Dram rejects the item
+    expect: nothing
+    same_history_as: pos-1
+    answer:
+      - kind: subagent
+        title: Send side tasks to a subagent
+        unit: side tasks done in a full main session
+        problem: You did side tasks in the main session.
+        change: Add a side-task subagent.
+        citations: ["S1:p2", "S1:p4", "S2:p2"]
+        signal: {type: context, value: 500000}

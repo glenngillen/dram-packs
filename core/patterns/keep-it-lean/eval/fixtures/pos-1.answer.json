@@ -1,0 +1,28 @@
+{
+  "items": [
+    {
+      "same_as": "",
+      "kind": "split",
+      "title": "Move the release checklist out of CLAUDE.md into a skill",
+      "unit": "session openings that start with a large context",
+      "problem": "Your sessions in basalt-sdk start with a large context even for a one-line fix, because CLAUDE.md carries the full release checklist and the per-platform publishing notes in every session.",
+      "change": "Create .claude/skills/release/SKILL.md:\n\n---\nname: release\ndescription: Use when cutting or publishing a basalt-sdk release.\n---\n(Move the \"## Release checklist\" and \"## Publishing per platform\" sections of CLAUDE.md here unchanged.)\n\nIn CLAUDE.md, replace those two sections with:\n\n## Releases\nFor anything about cutting or publishing a release, use the release skill.",
+      "existing": "",
+      "effect": "shrinks-context",
+      "from_model": "",
+      "to_model": "",
+      "citations": [
+        "S1:p1",
+        "S2:p1",
+        "S3:p1"
+      ],
+      "signal": {
+        "type": "context",
+        "value": "90000",
+        "project": ""
+      },
+      "share": 0,
+      "forks": ""
+    }
+  ]
+}

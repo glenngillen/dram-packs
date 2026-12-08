@@ -1,0 +1,28 @@
+{
+  "items": [
+    {
+      "same_as": "",
+      "kind": "project-instructions",
+      "title": "Add a CLAUDE.md to ledgerline with its test commands",
+      "unit": "prompts where the agent ran the wrong test command",
+      "problem": "ledgerline has no instruction file, so the agent ran npm test in a pnpm workspace and you told it the right command again in each session.",
+      "change": "Create CLAUDE.md at the root of ledgerline:\n\n# ledgerline\npnpm workspace; never use npm or yarn here.\n\n## Tests\nRun one package's tests with `pnpm --filter <package> test`, for example `pnpm --filter ledger test` or `pnpm --filter import test`.",
+      "existing": "",
+      "effect": "removes-turns",
+      "from_model": "",
+      "to_model": "",
+      "citations": [
+        "S1:p1",
+        "S2:p1",
+        "S3:p1"
+      ],
+      "signal": {
+        "type": "tool-error",
+        "value": "npm test",
+        "project": "ledgerline"
+      },
+      "share": 0,
+      "forks": ""
+    }
+  ]
+}

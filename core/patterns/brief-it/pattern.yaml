@@ -1,0 +1,70 @@
+# Brief it (Briefing, rung 1). Full definition: definition.md.
+#
+# Recommends through Dram's propose block. A model reads the person's
+# history with no tools and proposes setup changes that make this way of
+# working the default (judge.md, kinds.yaml); Dram keeps only items whose
+# cited prompts clear the verify bar. It does not credit the person when
+# they already work this way: Seen, Forming and Established are not
+# reported. See definition.md, Detection.
+# detection, verify, confirm, enabled and version: Generated from authoring/propose/brief-it.yaml by tools/dram_pack_tools/propose.py; edit the spec, then rebuild.
+id: glenngillen/brief-it
+version: 2
+status: preview
+group: briefing
+rung: 1
+enabled: true
+opportunities: true
+
+detection:
+  model:
+    block: propose
+    prompt: judge.md
+    agents: agents.md
+    input:
+    - current
+    - setup
+    - history
+    window_days: 14
+    max_items: 2
+    kinds: kinds.yaml
+    effects: effects.yaml
+    may_cite:
+    - none
+    - project
+verify:
+  min_occurrences: 3
+  min_sessions: 2
+confirm:
+  after_sessions: 3
+  fixed_when_rate_falls_by_percent: 50
+  reopen_when: rate_not_falling
+
+seen:
+  when: >
+    The person's first request of a piece of work, including a new task
+    within a session, gave the agent the goal plus at least one substantive
+    constraint or relevant contextual fact the work needed. Seen completes
+    when that brief is sent; evidence that the later work applied the
+    context without guessing is corroboration, counted only for Forming and
+    Established. A goal alone, background irrelevant to the work, or an
+    agent-written brief accepted with "ok" does not count.
+
+continuous:
+  held:
+    applies_when: >
+      The person starts a new piece of work with a saved command, skill or
+      issue template they use that asks for the goal and the constraints.
+    holds_when: >
+      The person used that command, skill or template in the window, the
+      requests it produced carried the goal and a substantive constraint, and
+      the work that followed did not have to guess about them.
+    not_holding_when: >
+      Work started through the template still lacked the constraints that
+      mattered, and the person had to correct a wrong assumption the brief
+      should have prevented.
+
+automate: >
+  Save a command, skill or issue template of your own that asks for the goal,
+  what done looks like and what must not change, and start new work with it.
+  This is a later step, offered once several patterns already happen on their
+  own; it does not replace thinking about the brief for each task.

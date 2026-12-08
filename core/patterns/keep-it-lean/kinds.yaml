@@ -1,0 +1,15 @@
+# What a proposed item may be. Listed in the prompt in this order. Generated from authoring/propose/keep-it-lean.yaml by tools/dram_pack_tools/propose.py; edit the spec, then rebuild.
+kinds:
+- id: reconcile
+  tag: instructions
+  help: an edit to an instruction file that replaces two conflicting lines with one, quoting both lines
+    and the replacement, keeping the rule the history shows the person wants
+- id: split
+  tag: instructions
+  help: a reorganisation that moves a section of an instruction file that applies only to some work into
+    a file loaded on demand (a skill, or a nested or path-scoped rules file), keeping every rule, with
+    the new file's full content and the lines removed from the original
+- id: lean-check
+  tag: skill
+  help: a slash command or skill that reads the instruction files, lists conflicting lines with both quoted
+    and the sections that apply only to some work, and suggests a review without deleting anything

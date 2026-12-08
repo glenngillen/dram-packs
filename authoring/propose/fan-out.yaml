@@ -1,0 +1,187 @@
+pattern: fan-out
+goal: >
+  for work that splits cleanly into three or more independent parts (the same
+  change in many places, independent investigations), several subagents work
+  on the parts at the same time and their results are brought together and
+  used.
+why: >
+  Independent parts do not need to wait for each other. Running one subagent
+  per part at the same time, then combining what they found, gets the whole
+  picture in one pass; it only helps if the combined result is used.
+look_for:
+  - >
+    A prompt asking for the same change or the same investigation across
+    three or more named parts that do not depend on each other (services,
+    packages, apps, regions), whose answer worked through them one after
+    another in the main session (runs of Read, Edit or Bash calls part by
+    part, no Task call). Cite those prompts.
+  - >
+    Subagents started for parts of such work (Task calls) whose background
+    results finished well before the person's next prompt, where that prompt
+    asked for the results to be found or put together ("what did the
+    subagents find? combine it"). Cite those later prompts.
+leave_out:
+  - Work with fewer than three parts, and parts that depend on each other's results (a shared library change followed by its callers).
+  - Prompts whose answer already ran three or more Task calls for the parts and combined their results in the same reply.
+  - Sequential steps of one change (migrate, then backfill, then switch reads), which are not independent parts.
+setup: >
+  a command or skill that runs one subagent per part and combines their
+  results in one summary (for example /each-service), or an instruction rule
+  that sends independent repeated work to parallel subagents. Any proposal
+  stays within the permissions SETUP already has.
+kinds:
+  - id: fan-out-command
+    tag: skill
+    help: >
+      a slash command or skill that takes the list of parts and the task,
+      starts one subagent per part in the same turn with a short brief and a
+      result to return, waits for all of them, and ends with one combined
+      summary of results and failures
+  - id: instructions
+    tag: instructions
+    help: >
+      a rule for CLAUDE.md or AGENTS.md, user-level or for one project, that
+      when the same change or investigation applies to three or more
+      independent parts, the agent uses one subagent per part at the same
+      time and brings their results together before replying
+  - id: subagent
+    tag: skill
+    help: >
+      a subagent file in .claude/agents/<name>.md that does the repeated
+      per-part task (for example updating one service's client) and returns
+      a short fixed-shape result the main session can combine
+may_cite: [none, background-unseen, project]
+signal_hint: >
+  Serial work through independent parts has no structural test, so "none" is
+  expected for it. "background-unseen" fits the second case: parallel results
+  that finished and waited before the person asked for them; a command that
+  waits for its subagents and combines them in the same turn leaves nothing
+  waiting.
+rules:
+  - Never propose skipping or bypassing permission checks to make parallel work smoother.
+effects: [removes-turns, reduces-work]
+max_items: 2
+cases:
+  - id: pos-1
+    why: three requests for the same work across four or more independent services, each done service by service in the main session, across two sessions; the item cites all three
+    expect: {kind: fan-out-command, signal: none}
+    history:
+      - cwd: /home/dana/code/harbourline
+        turns:
+          - prompt: Bump the logging client to v3 in the billing, auth, notifications and search services and fix any call sites.
+            calls: [{edit: services/billing/package.json}, {edit: services/billing/src/log.ts}, {bash: "npm test --workspace billing"}, {edit: services/auth/package.json}, {edit: services/auth/src/log.ts}, {bash: "npm test --workspace auth"}, {edit: services/notifications/package.json}, {bash: "npm test --workspace notifications"}, {edit: services/search/package.json}, {bash: "npm test --workspace search"}]
+            reply: Updated all four services one at a time; tests pass in each.
+          - prompt: For each of billing, auth, notifications and search, find every place we read a secret from env instead of the vault client.
+            calls: [{bash: "grep -rn process.env services/billing/src"}, {bash: "grep -rn process.env services/auth/src"}, {bash: "grep -rn process.env services/notifications/src"}, {bash: "grep -rn process.env services/search/src"}]
+            reply: "Here is what I found, service by service: billing has two, auth one, notifications none, search three."
+      - cwd: /home/dana/code/harbourline
+        day: 3
+        turns:
+          - prompt: Add the health check endpoint to billing, auth, notifications, search and payouts, same shape as in gateway.
+            calls: [{read: services/gateway/src/health.ts}, {write: services/billing/src/health.ts}, {write: services/auth/src/health.ts}, {write: services/notifications/src/health.ts}, {write: services/search/src/health.ts}, {write: services/payouts/src/health.ts}]
+            reply: Added the health endpoint to the five services, one after another.
+    answer:
+      - kind: fan-out-command
+        title: Add a command that runs one subagent per service
+        unit: per-service changes done one service at a time
+        problem: >
+          You asked for the same logging bump, secret audit and health check
+          across the harbourline services, and the agent worked through the
+          services one after another in your session.
+        change: |
+          Create .claude/commands/each-service.md in harbourline:
+
+          ---
+          description: Run the same task in each listed service with one subagent per service, then combine the results.
+          ---
+          The services are the first words of $ARGUMENTS, before the colon; the task is the rest.
+          Start one subagent per service in the same turn. Brief each with the task, its service directory, and what to return: files changed, test result, anything it could not do.
+          Wait for all of them, then reply with one combined summary listing each service's result and every failure.
+        effect: removes-turns
+        citations: ["S1:p1", "S1:p2", "S2:p1"]
+        signal: none
+  - id: neg-1
+    why: two requests in one session fall under the verify bar of three in two sessions
+    expect: nothing
+    same_history_as: pos-1
+    answer:
+      - kind: fan-out-command
+        title: Add a command that runs one subagent per service
+        unit: per-service changes done one service at a time
+        problem: The agent worked through the services one after another.
+        change: Add a fan-out command.
+        citations: ["S1:p1", "S1:p2"]
+  - id: neg-2
+    why: a fabricated citation (S3:p2) is dropped, leaving two occurrences, under the bar
+    expect: nothing
+    same_history_as: pos-1
+    answer:
+      - kind: fan-out-command
+        title: Add a command that runs one subagent per service
+        unit: per-service changes done one service at a time
+        problem: The agent worked through the services one after another.
+        change: Add a fan-out command.
+        citations: ["S1:p1", "S2:p1", "S3:p2"]
+  - id: pos-2
+    why: parallel subagent results finished and waited before the person asked for them to be combined, three times across two sessions; the background-unseen signal matches all three cited prompts
+    expect: {kind: fan-out-command, signal: background-unseen}
+    history:
+      - cwd: /home/dana/code/harbourline
+        turns:
+          - prompt: Use a background subagent per service to check billing, auth and search for calls to the deprecated rates API.
+            calls: ['Task {"subagent_type": "general-purpose", "description": "billing rates API calls", "run_in_background": true}', 'Task {"subagent_type": "general-purpose", "description": "auth rates API calls", "run_in_background": true}', 'Task {"subagent_type": "general-purpose", "description": "search rates API calls", "run_in_background": true}']
+            reply: Started three background subagents.
+          - prompt: What did the subagents find? Put it in one list.
+            minute: 75
+            background_done_minutes_before: 40
+            reply: "Combined: billing has four calls, auth none, search two."
+          - prompt: Same again for notifications, payouts and gateway, checking for the old retry helper.
+            minute: 90
+            calls: ['Task {"subagent_type": "general-purpose", "description": "notifications retry helper", "run_in_background": true}', 'Task {"subagent_type": "general-purpose", "description": "payouts retry helper", "run_in_background": true}', 'Task {"subagent_type": "general-purpose", "description": "gateway retry helper", "run_in_background": true}']
+            reply: Started three background subagents.
+          - prompt: Gather what they found into one table.
+            minute: 150
+            background_done_minutes_before: 35
+            reply: Here is the table of retry helper uses.
+      - cwd: /home/dana/code/harbourline
+        day: 2
+        turns:
+          - prompt: Background subagents, one per service for billing, auth, search and payouts, list the feature flags each reads.
+            calls: ['Task {"subagent_type": "general-purpose", "description": "billing flags", "run_in_background": true}', 'Task {"subagent_type": "general-purpose", "description": "auth flags", "run_in_background": true}', 'Task {"subagent_type": "general-purpose", "description": "search flags", "run_in_background": true}', 'Task {"subagent_type": "general-purpose", "description": "payouts flags", "run_in_background": true}']
+            reply: Started four background subagents.
+          - prompt: Did those finish? Merge their lists and drop duplicates.
+            minute: 80
+            background_done_minutes_before: 30
+            reply: Merged the flag lists.
+    answer:
+      - kind: fan-out-command
+        title: Have parallel subagents finish with one combined summary
+        unit: prompts asking for finished subagent results
+        problem: >
+          Your per-service subagents finished in the background and their
+          results waited until you came back to ask for them to be found and
+          put together.
+        change: |
+          Create .claude/commands/each-service.md in harbourline:
+
+          ---
+          description: Run the same check in each listed service with one subagent per service, wait for all of them, and combine the results.
+          ---
+          The services are the first words of $ARGUMENTS, before the colon; the task is the rest.
+          Start one subagent per service in the same turn, not in the background. Brief each with the task, its service directory, and what to return.
+          Wait for all of them, then reply with one combined list, deduplicated, naming the service for each entry.
+        effect: removes-turns
+        citations: ["S1:p2", "S1:p4", "S2:p2"]
+        signal: background-unseen
+  - id: neg-3
+    why: the pos-1 citations with a background-unseen signal match none of them (no background work finished before those prompts), so Dram rejects the item
+    expect: nothing
+    same_history_as: pos-1
+    answer:
+      - kind: fan-out-command
+        title: Add a command that runs one subagent per service
+        unit: per-service changes done one service at a time
+        problem: The agent worked through the services one after another.
+        change: Add a fan-out command.
+        citations: ["S1:p1", "S1:p2", "S2:p1"]
+        signal: background-unseen

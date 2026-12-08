@@ -1,0 +1,70 @@
+# Hands Off (Delegation, rung 4). Full definition: definition.md.
+#
+# Recommends through Dram's propose block. A model reads the person's
+# history with no tools and proposes setup changes that make this way of
+# working the default (judge.md, kinds.yaml); Dram keeps only items whose
+# cited prompts clear the verify bar. It does not credit the person when
+# they already work this way: Seen, Forming and Established are not
+# reported. See definition.md, Detection.
+# detection, verify, confirm, enabled and version: Generated from authoring/propose/hands-off.yaml by tools/dram_pack_tools/propose.py; edit the spec, then rebuild.
+id: glenngillen/hands-off
+version: 2
+status: preview
+group: delegation
+rung: 4
+enabled: true
+opportunities: true
+
+detection:
+  model:
+    block: propose
+    prompt: judge.md
+    agents: agents.md
+    input:
+    - current
+    - setup
+    - history
+    window_days: 14
+    max_items: 2
+    kinds: kinds.yaml
+    effects: effects.yaml
+    may_cite:
+    - none
+    - skill
+    - project
+verify:
+  min_occurrences: 3
+  min_sessions: 2
+confirm:
+  after_sessions: 3
+  fixed_when_rate_falls_by_percent: 50
+  reopen_when: rate_not_falling
+
+seen:
+  when: >
+    The person ran one of their own commands or skills, already run
+    interactively at least three times, as an unattended run (headless, or at
+    least fifteen minutes of agent work without a person prompt), and then
+    actually used its output: the notes were published, the labels applied,
+    the result merged or acted on. An ad-hoc headless prompt, a run whose
+    output was discarded, or a launch by software acting on its own behalf
+    does not count.
+
+continuous:
+  held:
+    applies_when: >
+      The person has an owned command or skill they run repeatedly, with a
+      schedule or trigger they or their team configured to run it unattended.
+    holds_when: >
+      The configured schedule or trigger ran the owned workflow in the window
+      and its output was used each time it was produced.
+    not_holding_when: >
+      The trigger ran but its output went unused or was redone by hand, or
+      runs failed without anyone acting on them, while the trigger was in
+      place.
+
+automate: >
+  When an owned command runs unattended reliably and its output keeps being
+  used, a schedule or trigger you configure can run it for you, with the same
+  scoped unattended permissions. This is a later step, offered once several
+  patterns already happen on their own.

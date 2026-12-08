@@ -1,0 +1,272 @@
+{
+  "activity": {
+    "window": {
+      "start": "2026-11-06T00:00:00Z",
+      "end": "2026-11-20T00:00:00Z"
+    },
+    "sessions": [
+      {
+        "meta": {
+          "session_id": "s1",
+          "source": "claude",
+          "cwd": "/home/dana/code/harbourline",
+          "root": "/home/dana/.claude",
+          "git_branches": [
+            "main"
+          ]
+        },
+        "title": "Session 1",
+        "tokens": {},
+        "work_records": [
+          {
+            "id": "s1-w",
+            "intent": "",
+            "tokens": null,
+            "evidence_ids": [
+              "s1-p1",
+              "s1-p1-c1",
+              "s1-p1-c2",
+              "s1-p1-c3",
+              "s1-p1-a",
+              "s1-p2-task",
+              "s1-p2",
+              "s1-p2-a",
+              "s1-p3",
+              "s1-p3-c1",
+              "s1-p3-c2",
+              "s1-p3-c3",
+              "s1-p3-a",
+              "s1-p4-task",
+              "s1-p4",
+              "s1-p4-a"
+            ]
+          }
+        ]
+      },
+      {
+        "meta": {
+          "session_id": "s2",
+          "source": "claude",
+          "cwd": "/home/dana/code/harbourline",
+          "root": "/home/dana/.claude",
+          "git_branches": [
+            "main"
+          ]
+        },
+        "title": "Session 2",
+        "tokens": {},
+        "work_records": [
+          {
+            "id": "s2-w",
+            "intent": "",
+            "tokens": null,
+            "evidence_ids": [
+              "s2-p1",
+              "s2-p1-c1",
+              "s2-p1-c2",
+              "s2-p1-c3",
+              "s2-p1-c4",
+              "s2-p1-a",
+              "s2-p2-task",
+              "s2-p2",
+              "s2-p2-a"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "evidence": [
+    {
+      "id": "s1-p1",
+      "role": "user",
+      "prompt": true,
+      "ref": null,
+      "text": "Use a background subagent per service to check billing, auth and search for calls to the deprecated rates API.",
+      "timestamp": "2026-11-10T09:00:00Z"
+    },
+    {
+      "id": "s1-p1-c1",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Task {\"subagent_type\": \"general-purpose\", \"description\": \"billing rates API calls\", \"run_in_background\": true}",
+      "timestamp": "2026-11-10T09:00:20Z"
+    },
+    {
+      "id": "s1-p1-c2",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Task {\"subagent_type\": \"general-purpose\", \"description\": \"auth rates API calls\", \"run_in_background\": true}",
+      "timestamp": "2026-11-10T09:00:40Z"
+    },
+    {
+      "id": "s1-p1-c3",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Task {\"subagent_type\": \"general-purpose\", \"description\": \"search rates API calls\", \"run_in_background\": true}",
+      "timestamp": "2026-11-10T09:01:00Z"
+    },
+    {
+      "id": "s1-p1-a",
+      "role": "assistant",
+      "ref": null,
+      "text": "Started three background subagents.",
+      "timestamp": "2026-11-10T09:01:10Z"
+    },
+    {
+      "id": "s1-p2-task",
+      "role": "user",
+      "ref": null,
+      "text": "<task-notification>",
+      "timestamp": "2026-11-10T09:35:00Z",
+      "task": {
+        "status": "completed"
+      }
+    },
+    {
+      "id": "s1-p2",
+      "role": "user",
+      "prompt": true,
+      "ref": null,
+      "text": "What did the subagents find? Put it in one list.",
+      "timestamp": "2026-11-10T10:15:00Z"
+    },
+    {
+      "id": "s1-p2-a",
+      "role": "assistant",
+      "ref": null,
+      "text": "Combined: billing has four calls, auth none, search two.",
+      "timestamp": "2026-11-10T10:15:10Z"
+    },
+    {
+      "id": "s1-p3",
+      "role": "user",
+      "prompt": true,
+      "ref": null,
+      "text": "Same again for notifications, payouts and gateway, checking for the old retry helper.",
+      "timestamp": "2026-11-10T10:30:00Z"
+    },
+    {
+      "id": "s1-p3-c1",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Task {\"subagent_type\": \"general-purpose\", \"description\": \"notifications retry helper\", \"run_in_background\": true}",
+      "timestamp": "2026-11-10T10:30:20Z"
+    },
+    {
+      "id": "s1-p3-c2",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Task {\"subagent_type\": \"general-purpose\", \"description\": \"payouts retry helper\", \"run_in_background\": true}",
+      "timestamp": "2026-11-10T10:30:40Z"
+    },
+    {
+      "id": "s1-p3-c3",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Task {\"subagent_type\": \"general-purpose\", \"description\": \"gateway retry helper\", \"run_in_background\": true}",
+      "timestamp": "2026-11-10T10:31:00Z"
+    },
+    {
+      "id": "s1-p3-a",
+      "role": "assistant",
+      "ref": null,
+      "text": "Started three background subagents.",
+      "timestamp": "2026-11-10T10:31:10Z"
+    },
+    {
+      "id": "s1-p4-task",
+      "role": "user",
+      "ref": null,
+      "text": "<task-notification>",
+      "timestamp": "2026-11-10T10:55:00Z",
+      "task": {
+        "status": "completed"
+      }
+    },
+    {
+      "id": "s1-p4",
+      "role": "user",
+      "prompt": true,
+      "ref": null,
+      "text": "Gather what they found into one table.",
+      "timestamp": "2026-11-10T11:30:00Z"
+    },
+    {
+      "id": "s1-p4-a",
+      "role": "assistant",
+      "ref": null,
+      "text": "Here is the table of retry helper uses.",
+      "timestamp": "2026-11-10T11:30:10Z"
+    },
+    {
+      "id": "s2-p1",
+      "role": "user",
+      "prompt": true,
+      "ref": null,
+      "text": "Background subagents, one per service for billing, auth, search and payouts, list the feature flags each reads.",
+      "timestamp": "2026-11-12T09:00:00Z"
+    },
+    {
+      "id": "s2-p1-c1",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Task {\"subagent_type\": \"general-purpose\", \"description\": \"billing flags\", \"run_in_background\": true}",
+      "timestamp": "2026-11-12T09:00:20Z"
+    },
+    {
+      "id": "s2-p1-c2",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Task {\"subagent_type\": \"general-purpose\", \"description\": \"auth flags\", \"run_in_background\": true}",
+      "timestamp": "2026-11-12T09:00:40Z"
+    },
+    {
+      "id": "s2-p1-c3",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Task {\"subagent_type\": \"general-purpose\", \"description\": \"search flags\", \"run_in_background\": true}",
+      "timestamp": "2026-11-12T09:01:00Z"
+    },
+    {
+      "id": "s2-p1-c4",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Task {\"subagent_type\": \"general-purpose\", \"description\": \"payouts flags\", \"run_in_background\": true}",
+      "timestamp": "2026-11-12T09:01:20Z"
+    },
+    {
+      "id": "s2-p1-a",
+      "role": "assistant",
+      "ref": null,
+      "text": "Started four background subagents.",
+      "timestamp": "2026-11-12T09:01:30Z"
+    },
+    {
+      "id": "s2-p2-task",
+      "role": "user",
+      "ref": null,
+      "text": "<task-notification>",
+      "timestamp": "2026-11-12T09:50:00Z",
+      "task": {
+        "status": "completed"
+      }
+    },
+    {
+      "id": "s2-p2",
+      "role": "user",
+      "prompt": true,
+      "ref": null,
+      "text": "Did those finish? Merge their lists and drop duplicates.",
+      "timestamp": "2026-11-12T10:20:00Z"
+    },
+    {
+      "id": "s2-p2-a",
+      "role": "assistant",
+      "ref": null,
+      "text": "Merged the flag lists.",
+      "timestamp": "2026-11-12T10:20:10Z"
+    }
+  ],
+  "usage": []
+}

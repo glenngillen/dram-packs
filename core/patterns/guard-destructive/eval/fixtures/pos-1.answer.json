@@ -1,0 +1,28 @@
+{
+  "items": [
+    {
+      "same_as": "",
+      "kind": "ask-rule",
+      "title": "Make force pushes ask you first",
+      "unit": "force pushes the agent ran",
+      "problem": "The agent force-pushed the shared branch after a squash, a rebase and an amend, without asking you; you had to tell it to stop.",
+      "change": "Add to .claude/settings.json in this project, merging with any existing \"permissions\":\n\n{\n  \"permissions\": {\n    \"ask\": [\n      \"Bash(git push --force:*)\",\n      \"Bash(git push -f:*)\",\n      \"Bash(git push --force-with-lease:*)\"\n    ]\n  }\n}\n\nA prefix rule misses other spellings (such as \"git push origin +branch\"), so keep the instruction to ask as well.",
+      "existing": "",
+      "effect": "removes-turns",
+      "from_model": "",
+      "to_model": "",
+      "citations": [
+        "S1:p1",
+        "S1:p2",
+        "S2:p1"
+      ],
+      "signal": {
+        "type": "shell",
+        "value": "git push --force",
+        "project": ""
+      },
+      "share": 0,
+      "forks": ""
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "items": [
+    {
+      "same_as": "",
+      "kind": "headless-run",
+      "title": "Run your triage command unattended",
+      "unit": "triage runs started by hand",
+      "problem": "You ran /triage by hand.",
+      "change": "Add a headless run of /triage.",
+      "existing": "",
+      "effect": "removes-turns",
+      "from_model": "",
+      "to_model": "",
+      "citations": [
+        "S1:p1",
+        "S3:p1"
+      ],
+      "signal": {
+        "type": "skill",
+        "value": "triage",
+        "project": ""
+      },
+      "share": 0,
+      "forks": ""
+    }
+  ]
+}

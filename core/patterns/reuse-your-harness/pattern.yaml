@@ -1,0 +1,65 @@
+# Reuse your harness (Guides, rung 6). Full definition: definition.md.
+#
+# Recommends through Dram's propose block. A model reads the person's
+# history with no tools and proposes setup changes that make this way of
+# working the default (judge.md, kinds.yaml); Dram keeps only items whose
+# cited prompts clear the verify bar. It does not credit the person when
+# they already work this way: Seen, Forming and Established are not
+# reported. See definition.md, Detection.
+# detection, verify, confirm, enabled and version: Generated from authoring/propose/reuse-your-harness.yaml by tools/dram_pack_tools/propose.py; edit the spec, then rebuild.
+id: glenngillen/reuse-your-harness
+version: 2
+status: preview
+group: guides
+rung: 6
+enabled: true
+opportunities: true
+
+detection:
+  model:
+    block: propose
+    prompt: judge.md
+    agents: agents.md
+    input:
+    - current
+    - setup
+    - history
+    window_days: 14
+    max_items: 2
+    kinds: kinds.yaml
+    effects: effects.yaml
+    may_cite:
+    - none
+    - skill
+verify:
+  min_occurrences: 3
+  min_sessions: 2
+confirm:
+  after_sessions: 3
+  fixed_when_rate_falls_by_percent: 50
+  reopen_when: rate_not_falling
+
+seen:
+  when: >
+    The person worked in at least two repositories in the window and the same
+    command, skill, hook or rule they own was used in at least two of them,
+    through their user configuration, their own plugin or a template they
+    maintain. Diverged copies and built-in or third-party plugins they did not
+    build do not count.
+
+continuous:
+  held:
+    applies_when: >
+      The person works in at least two repositories in the window.
+    holds_when: >
+      Their maintained harness applied to every repository they worked in, was
+      actually used there, and was updated in the last four weeks.
+    not_holding_when: >
+      A repository they worked in ran without the shared harness while it was
+      in place, or a copy of it was defined separately there and diverged.
+
+automate: >
+  Keep your commands, skills, hooks and rules in one place you maintain (user
+  configuration, your own plugin or a template) so every repository you work
+  in picks them up. This is a later step, offered once several patterns
+  already happen on their own.

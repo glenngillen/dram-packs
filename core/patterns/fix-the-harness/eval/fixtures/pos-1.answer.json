@@ -1,0 +1,28 @@
+{
+  "items": [
+    {
+      "same_as": "",
+      "kind": "hook",
+      "title": "Block commits that include build output",
+      "unit": "commits redone after a correction",
+      "problem": "You told the agent in three sessions that generated dist/ files must not be committed, and each time it had to take them out and commit again.",
+      "change": "Add dist/ to .gitignore in heron-service, and add a PreToolUse hook to .claude/settings.json in heron-service:\n\n{\n  \"hooks\": {\n    \"PreToolUse\": [\n      {\n        \"matcher\": \"Bash\",\n        \"hooks\": [\n          {\"type\": \"command\", \"command\": \"jq -r '.tool_input.command' | grep -q '^git commit' && git diff --cached --name-only | grep -q '^dist/' && { echo 'dist/ is build output; unstage it before committing' >&2; exit 2; } || exit 0\"}\n        ]\n      }\n    ]\n  }\n}",
+      "existing": "",
+      "effect": "removes-turns",
+      "from_model": "",
+      "to_model": "",
+      "citations": [
+        "S1:p2",
+        "S2:p2",
+        "S3:p2"
+      ],
+      "signal": {
+        "type": "redo",
+        "value": "git commit",
+        "project": ""
+      },
+      "share": 0,
+      "forks": ""
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "items": [
+    {
+      "same_as": "",
+      "kind": "instructions",
+      "title": "Have the agent check changes from the caller's side",
+      "unit": "callers broken after tests passed",
+      "problem": "Your changes to the invoice export, the refund endpoint and the reminder email each passed the agent's tests and then broke the people relying on them, because the tests only checked the code the agent had just written.",
+      "change": "Add to CLAUDE.md in this project:\n\n## Changes callers rely on\nBefore changing an API response, an export, an email or another output someone relies on, list who relies on it and what they read from it. Write or update one test from their side that asserts those fields, names and shapes, show it to me, then run it. Never regenerate a recorded output without showing me the diff.",
+      "existing": "",
+      "effect": "removes-turns",
+      "from_model": "",
+      "to_model": "",
+      "citations": [
+        "S1:p2",
+        "S1:p4",
+        "S2:p2"
+      ],
+      "signal": {
+        "type": "none",
+        "value": "",
+        "project": ""
+      },
+      "share": 0,
+      "forks": ""
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "items": [
+    {
+      "same_as": "",
+      "kind": "scoped-permissions",
+      "title": "Deny new package installs",
+      "unit": "permission prompts you declined",
+      "problem": "You declined the agent's package installs.",
+      "change": "Add a deny rule for npm install to .claude/settings.json.",
+      "existing": "",
+      "effect": "removes-turns",
+      "from_model": "",
+      "to_model": "",
+      "citations": [
+        "S1:p1",
+        "S2:p1",
+        "S6:p1"
+      ],
+      "signal": {
+        "type": "declined",
+        "value": "Bash",
+        "project": ""
+      },
+      "share": 0,
+      "forks": ""
+    }
+  ]
+}

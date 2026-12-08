@@ -1,0 +1,119 @@
+pattern: prove-it
+goal: >
+  when the agent says a code change is done, proof comes with it: the
+  relevant test, build, lint or type check run after the last edit, with its
+  output shown.
+why: >
+  "Done" from an agent is a claim, not a result. A check run after the last
+  edit turns the claim into evidence that can be read, and a check that fails
+  is still useful: it shows the change is not finished yet.
+look_for:
+  - >
+    An answer that edited code (changes-files, Edit or Write calls) and whose
+    reply starts by calling the change done, fixed or passing, with no test,
+    build, lint or type-check command after its last edit, followed by the
+    person asking for proof ("did you run the tests?", "show me the output",
+    "run it and paste the result"). Cite the person's prompts asking for
+    proof.
+  - >
+    A completion claim with nothing run after the last edit, accepted by the
+    person, and a later prompt reporting that the change does not work ("the
+    tests fail now", "that's still broken"). Cite the reporting prompts.
+leave_out:
+  - Answers where a test, build, lint or type-check command ran after the last edit and the reply reported its result.
+  - Answers that changed no code (discussion, reading code, documentation-only edits), and replies that made no claim that the change was done or working.
+  - Requests for tests at the start of a task, before any edit: there was no change to prove yet.
+  - Prompts that ask for a check for a reason other than proving the agent's change (a flaky test, a new failure on main the agent did not cause).
+setup: >
+  an instruction rule that the agent run the checks covering a change after
+  its last edit and show their output before calling it done, a command or
+  skill that does this on request, or a Stop hook that runs the checks when
+  the agent finishes.
+kinds:
+  - id: instructions
+    tag: instructions
+    help: >
+      a rule for CLAUDE.md or AGENTS.md, user-level or for one project, that
+      the agent never reports a code change as done until it has run the
+      project's checks after its last edit, and that it shows the command and
+      the summary lines of its output, saying plainly when anything failed;
+      name the project's real check commands from the history
+  - id: proof-command
+    tag: skill
+    help: >
+      a slash command or skill the person runs after "done" that has the agent
+      run the checks covering the files it changed, after its last edit, and
+      paste the actual output rather than a summary
+may_cite: [none, project]
+signal_hint: >
+  Asking for proof is judged from prompt text and reply starts, so "none" is
+  expected; "project" fits when the requests are all in one project.
+effects: [removes-turns, reduces-work]
+max_items: 2
+cases:
+  - id: pos-1
+    why: three requests for proof after code changes reported done with nothing run, across two sessions; the item cites all three
+    expect: {kind: instructions, signal: none}
+    history:
+      - cwd: /home/dana/code/tidepool-web
+        turns:
+          - prompt: Fix the cart total so discounts apply before tax.
+            calls: [{edit: src/cart.ts}, {edit: src/tax.ts}]
+            reply: Done, discounts now apply before tax is added.
+          - prompt: Did you run the tests? Show me the output.
+            calls: [{bash: "npm test"}]
+            errors: [1]
+            reply: I hadn't run them. Two tests in cart.test.ts fail because they expect tax first.
+          - prompt: Update those two tests to the new order.
+            calls: [{edit: src/cart.test.ts}]
+            reply: Fixed, all tests pass now.
+          - prompt: You didn't run anything after that edit. Run npm test and paste the result.
+            calls: [{bash: "npm test"}]
+            reply: "npm test: 48 passed, 0 failed."
+      - cwd: /home/dana/code/tidepool-web
+        day: 2
+        turns:
+          - prompt: Add a "remove all" button to the cart drawer.
+            calls: [{edit: src/components/CartDrawer.tsx}, {edit: src/store/cart.ts}]
+            reply: Done. The button clears the cart and closes the drawer.
+          - prompt: Before I move on, run the tests and show me what they say.
+            calls: [{bash: "npm test"}]
+            reply: "npm test: 50 passed, 0 failed."
+    answer:
+      - kind: instructions
+        title: Have the agent show proof before it says done
+        unit: requests for proof after a change was reported done
+        problem: >
+          You often had to ask for proof after the agent said a change was
+          done: it had reported the cart fixes and the new button as finished
+          without running npm test after its last edit.
+        change: |
+          Add to CLAUDE.md in this project:
+
+          ## Before saying done
+          After your last edit to code, run `npm test` (and any other check that covers the files you changed). Show the command and the summary lines of its output in your reply. If anything fails, say so first and do not describe the change as done.
+        effect: removes-turns
+        citations: ["S1:p2", "S1:p4", "S2:p2"]
+        signal: none
+  - id: neg-1
+    why: two requests in one session fall under the verify bar of three in two sessions
+    expect: nothing
+    same_history_as: pos-1
+    answer:
+      - kind: instructions
+        title: Have the agent show proof before it says done
+        unit: requests for proof after a change was reported done
+        problem: You asked for proof after the agent said a change was done.
+        change: Add a rule to CLAUDE.md to run npm test after the last edit and show the output.
+        citations: ["S1:p2", "S1:p4"]
+  - id: neg-2
+    why: a fabricated citation (S5:p2) is dropped, leaving two occurrences, under the bar
+    expect: nothing
+    same_history_as: pos-1
+    answer:
+      - kind: instructions
+        title: Have the agent show proof before it says done
+        unit: requests for proof after a change was reported done
+        problem: You asked for proof after the agent said a change was done.
+        change: Add a rule to CLAUDE.md to run npm test after the last edit and show the output.
+        citations: ["S1:p2", "S2:p2", "S5:p2"]

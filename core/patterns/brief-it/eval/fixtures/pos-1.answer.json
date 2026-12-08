@@ -1,0 +1,28 @@
+{
+  "items": [
+    {
+      "same_as": "",
+      "kind": "brief-command",
+      "title": "Start work with a command that asks for constraints",
+      "unit": "corrections that supplied a constraint after the agent guessed",
+      "problem": "You opened work with a goal alone and then had to supply what the agent should have known: the existing email service and link expiry, the invoice query and cents, the Redis client and per-key limits. Each time the agent had already built its own guess.",
+      "change": "Create .claude/commands/task.md:\n\n---\ndescription: Start a piece of work with its goal and constraints\n---\nThe task: $ARGUMENTS\n\nBefore editing anything, check the task names:\n1. What existing code, service or client it should reuse.\n2. What must not change (behaviour, APIs, formats, limits).\nIf either is missing, ask me for it in one short message and wait. Do not pick a default yourself.",
+      "existing": "",
+      "effect": "removes-turns",
+      "from_model": "",
+      "to_model": "",
+      "citations": [
+        "S1:p2",
+        "S1:p4",
+        "S2:p2"
+      ],
+      "signal": {
+        "type": "none",
+        "value": "",
+        "project": ""
+      },
+      "share": 0,
+      "forks": ""
+    }
+  ]
+}

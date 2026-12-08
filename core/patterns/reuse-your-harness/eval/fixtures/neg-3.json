@@ -1,0 +1,263 @@
+{
+  "activity": {
+    "window": {
+      "start": "2026-11-06T00:00:00Z",
+      "end": "2026-11-20T00:00:00Z"
+    },
+    "sessions": [
+      {
+        "meta": {
+          "session_id": "s1",
+          "source": "claude",
+          "cwd": "/home/dana/code/lanternfish-api",
+          "root": "/home/dana/.claude",
+          "git_branches": [
+            "main"
+          ]
+        },
+        "title": "Session 1",
+        "tokens": {},
+        "work_records": [
+          {
+            "id": "s1-w",
+            "intent": "",
+            "tokens": null,
+            "evidence_ids": [
+              "s1-p1",
+              "s1-p1-c1",
+              "s1-p1-c2",
+              "s1-p1-c3",
+              "s1-p1-a",
+              "s1-p2",
+              "s1-p2-c1",
+              "s1-p2-a"
+            ]
+          }
+        ]
+      },
+      {
+        "meta": {
+          "session_id": "s2",
+          "source": "claude",
+          "cwd": "/home/dana/code/quillmark",
+          "root": "/home/dana/.claude",
+          "git_branches": [
+            "main"
+          ]
+        },
+        "title": "Session 2",
+        "tokens": {},
+        "work_records": [
+          {
+            "id": "s2-w",
+            "intent": "",
+            "tokens": null,
+            "evidence_ids": [
+              "s2-p1",
+              "s2-p1-c1",
+              "s2-p1-c2",
+              "s2-p1-a",
+              "s2-p2",
+              "s2-p2-c1",
+              "s2-p2-a",
+              "s2-p3",
+              "s2-p3-c1",
+              "s2-p3-a"
+            ]
+          }
+        ]
+      },
+      {
+        "meta": {
+          "session_id": "s3",
+          "source": "claude",
+          "cwd": "/home/dana/code/orchard-jobs",
+          "root": "/home/dana/.claude",
+          "git_branches": [
+            "main"
+          ]
+        },
+        "title": "Session 3",
+        "tokens": {},
+        "work_records": [
+          {
+            "id": "s3-w",
+            "intent": "",
+            "tokens": null,
+            "evidence_ids": [
+              "s3-p1",
+              "s3-p1-c1",
+              "s3-p1-c2",
+              "s3-p1-a"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "evidence": [
+    {
+      "id": "s1-p1",
+      "role": "user",
+      "prompt": true,
+      "ref": null,
+      "text": "Add pagination to the search endpoint.",
+      "timestamp": "2026-11-10T09:00:00Z"
+    },
+    {
+      "id": "s1-p1-c1",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Edit {\"file_path\": \"src/search/handler.go\"}",
+      "timestamp": "2026-11-10T09:00:20Z"
+    },
+    {
+      "id": "s1-p1-c2",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Edit {\"file_path\": \"src/search/handler_test.go\"}",
+      "timestamp": "2026-11-10T09:00:40Z"
+    },
+    {
+      "id": "s1-p1-c3",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Bash {\"command\": \"go test ./src/search/...\"}",
+      "timestamp": "2026-11-10T09:01:00Z"
+    },
+    {
+      "id": "s1-p1-a",
+      "role": "assistant",
+      "ref": null,
+      "text": "Added cursor pagination and tests.",
+      "timestamp": "2026-11-10T09:01:10Z"
+    },
+    {
+      "id": "s1-p2",
+      "role": "user",
+      "prompt": true,
+      "ref": null,
+      "text": "/pr-description",
+      "timestamp": "2026-11-10T09:30:00Z",
+      "invocation": "pr-description"
+    },
+    {
+      "id": "s1-p2-c1",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Bash {\"command\": \"git diff main...HEAD\"}",
+      "timestamp": "2026-11-10T09:30:20Z"
+    },
+    {
+      "id": "s1-p2-a",
+      "role": "assistant",
+      "ref": null,
+      "text": "## Summary\nAdds cursor pagination to the search endpoint.",
+      "timestamp": "2026-11-10T09:30:30Z"
+    },
+    {
+      "id": "s2-p1",
+      "role": "user",
+      "prompt": true,
+      "ref": null,
+      "text": "Fix the footnote numbering when a section is deleted.",
+      "timestamp": "2026-11-12T09:00:00Z"
+    },
+    {
+      "id": "s2-p1-c1",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Edit {\"file_path\": \"lib/footnotes.rb\"}",
+      "timestamp": "2026-11-12T09:00:20Z"
+    },
+    {
+      "id": "s2-p1-c2",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Bash {\"command\": \"bundle exec rspec spec/footnotes_spec.rb\"}",
+      "timestamp": "2026-11-12T09:00:40Z"
+    },
+    {
+      "id": "s2-p1-a",
+      "role": "assistant",
+      "ref": null,
+      "text": "Renumbering now runs after a section is removed.",
+      "timestamp": "2026-11-12T09:00:50Z"
+    },
+    {
+      "id": "s2-p2",
+      "role": "user",
+      "prompt": true,
+      "ref": null,
+      "text": "/pr-description",
+      "timestamp": "2026-11-12T09:30:00Z",
+      "invocation": "pr-description"
+    },
+    {
+      "id": "s2-p2-c1",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Bash {\"command\": \"git diff main...HEAD\"}",
+      "timestamp": "2026-11-12T09:30:20Z"
+    },
+    {
+      "id": "s2-p2-a",
+      "role": "assistant",
+      "ref": null,
+      "text": "## What changed\nFootnotes are renumbered after deletes.",
+      "timestamp": "2026-11-12T09:30:30Z"
+    },
+    {
+      "id": "s2-p3",
+      "role": "user",
+      "prompt": true,
+      "ref": null,
+      "text": "This repo's pr-description still has the old section order. Put Testing before Risks like the lanternfish one.",
+      "timestamp": "2026-11-12T10:00:00Z"
+    },
+    {
+      "id": "s2-p3-c1",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Edit {\"file_path\": \".claude/commands/pr-description.md\"}",
+      "timestamp": "2026-11-12T10:00:20Z"
+    },
+    {
+      "id": "s2-p3-a",
+      "role": "assistant",
+      "ref": null,
+      "text": "Reordered the sections to match.",
+      "timestamp": "2026-11-12T10:00:30Z"
+    },
+    {
+      "id": "s3-p1",
+      "role": "user",
+      "prompt": true,
+      "ref": null,
+      "text": "Copy the pr-description command from lanternfish-api into this repo so I can use it here too.",
+      "timestamp": "2026-11-15T09:00:00Z"
+    },
+    {
+      "id": "s3-p1-c1",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Read {\"file_path\": \"/home/dana/code/lanternfish-api/.claude/commands/pr-description.md\"}",
+      "timestamp": "2026-11-15T09:00:20Z"
+    },
+    {
+      "id": "s3-p1-c2",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Write {\"file_path\": \".claude/commands/pr-description.md\"}",
+      "timestamp": "2026-11-15T09:00:40Z"
+    },
+    {
+      "id": "s3-p1-a",
+      "role": "assistant",
+      "ref": null,
+      "text": "Copied it to .claude/commands/pr-description.md.",
+      "timestamp": "2026-11-15T09:00:50Z"
+    }
+  ],
+  "usage": []
+}

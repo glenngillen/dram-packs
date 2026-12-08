@@ -1,0 +1,15 @@
+# What a proposed item may be. Listed in the prompt in this order. Generated from authoring/propose/split-it-up.yaml by tools/dram_pack_tools/propose.py; edit the spec, then rebuild.
+kinds:
+- id: subagent
+  tag: skill
+  help: a subagent file in .claude/agents/<name>.md for the side task that keeps coming up (name, description
+    saying when to use it, the tools it needs and what short result to return), with its full content
+- id: instructions
+  tag: instructions
+  help: a rule for CLAUDE.md or AGENTS.md, user-level or for one project, that sends side tasks of the
+    kind seen (research, snapshot updates, unrelated test fixes) to a subagent with a short brief and
+    keeps only its result in the main session; name an existing subagent from SETUP when there is one
+- id: forked-command
+  tag: skill
+  help: 'a slash command or skill with "context: fork" for a side task the person starts by hand each
+    time, so it runs in a subagent and returns a summary'

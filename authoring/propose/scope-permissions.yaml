@@ -1,0 +1,149 @@
+pattern: scope-permissions
+goal: >
+  the agent is allowed the commands and tools the work needs and no more,
+  through a short allow list and deny rules, rather than approving everything
+  or bypassing permissions.
+why: >
+  Bypassing permissions on your own machine lets one wrong command reach your
+  credentials, production access and other projects. A short allow list of
+  what the work really runs keeps prompts down without handing over
+  everything, and deny rules settle the requests you always refuse.
+look_for:
+  - >
+    Prompts where the person declined the same kind of command at a permission
+    prompt (declined flag) again and again across sessions: installing new
+    packages, network calls, pushes, edits outside the project. Cite the
+    prompts with the declined calls.
+  - >
+    SETUP permissions that approve everything or nearly everything ("Bash(*)",
+    "Bash", a bare tool name in "allow", "defaultMode": "bypassPermissions"),
+    while HISTORY shows the work used a small, repeated set of commands (the
+    test runner, the linter, read-only git). Cite prompts whose answers ran
+    that set, so the change can name it.
+leave_out:
+  - Single declines that never recur, and declines the person followed with a different instruction for the same command (they wanted it, just not then).
+  - Commands that SETUP already allows or denies narrowly.
+  - Projects whose SETUP runs agents in a sandbox (Codex "sandbox_mode" "workspace-write" or "read-only"); bypass inside a sandbox belongs to another pattern.
+  - Subagents and unattended jobs, unless SETUP gives them their own permissions.
+setup: >
+  a scoped "allow" list naming specific commands and tools (for example
+  "Bash(npm test:*)", "Bash(git status)", "Bash(git diff:*)"), "deny" rules
+  for requests the person always refuses, and "defaultMode" left at "default"
+  or "acceptEdits", in .claude/settings.json or ~/.claude/settings.json; for
+  Codex, "approval_policy" "on-request" or "untrusted".
+kinds:
+  - id: scoped-permissions
+    tag: config
+    help: >
+      a "permissions" block for .claude/settings.json (project) or
+      ~/.claude/settings.json (user) with a narrow "allow" list of the commands
+      the work actually ran and "deny" rules for the requests the person kept
+      refusing; never a wildcard that approves every command
+  - id: replace-broad-allow
+    tag: config
+    help: >
+      a change to an existing broad "allow" entry or a bypass "defaultMode"
+      that replaces it with the specific commands the history shows the work
+      needs
+may_cite: [declined, shell, project, none]
+signal_hint: >
+  "declined" (with the tool name, usually "Bash") counts the prompts the
+  person keeps refusing and falls once deny rules settle them. A broad allow
+  list or bypass setting has no structural test, so "none".
+effects: [removes-turns]
+rules:
+  - Never propose "bypassPermissions", a wildcard allow entry such as "Bash(*)" or an allow rule for a command that deletes, force-pushes, deploys or reaches production.
+max_items: 2
+cases:
+  - id: pos-1
+    why: the person declined the agent's package installs in three prompts across two sessions; a scoped permissions block with a deny rule cites them with the declined signal
+    expect: {kind: scoped-permissions, signal: declined}
+    history:
+      - cwd: /home/dana/code/tern-cli
+        turns:
+          - prompt: Parse the config file as TOML instead of INI.
+            calls: [{bash: npm install @iarna/toml}, {edit: src/config.ts}, {bash: npm test}]
+            declined: [1]
+            reply: Understood, I'll use the TOML parser already in the lockfile instead.
+          - prompt: Add a --json flag to the list command.
+            calls: [{edit: src/commands/list.ts}, {bash: npm test}, {bash: git status}]
+            reply: Added --json.
+          - prompt: Colour the error output.
+            calls: [{bash: npm install chalk}, {edit: src/output.ts}]
+            declined: [1]
+            reply: I'll use the existing ANSI helper in src/output.ts rather than adding chalk.
+      - day: 2
+        cwd: /home/dana/code/tern-cli
+        turns:
+          - prompt: Show a progress bar while the sync command runs.
+            calls: [{bash: npm install cli-progress}, {edit: src/commands/sync.ts}, {bash: npm test}]
+            declined: [1]
+            reply: Without a new dependency, I've drawn a simple progress line in sync.ts.
+          - prompt: Run the linter and fix what it finds.
+            calls: [{bash: npm run lint}, {edit: src/commands/sync.ts}, {bash: git diff}]
+            reply: Fixed two lint warnings.
+    answer:
+      - kind: scoped-permissions
+        title: Allow what the work runs and deny new package installs
+        unit: permission prompts you declined
+        problem: >
+          The agent kept asking to install new packages for the TOML parser,
+          coloured output and a progress bar, and you declined each time; the
+          commands you did let it run were the tests, the linter and read-only
+          git.
+        change: |
+          Add to .claude/settings.json in this project, merging with any existing "permissions":
+
+          {
+            "permissions": {
+              "allow": [
+                "Bash(npm test:*)",
+                "Bash(npm run lint:*)",
+                "Bash(git status)",
+                "Bash(git diff:*)"
+              ],
+              "deny": [
+                "Bash(npm install:*)",
+                "Bash(npm i:*)"
+              ]
+            }
+          }
+        effect: removes-turns
+        citations: ["S1:p1", "S1:p3", "S2:p1"]
+        signal: {type: declined, value: Bash}
+  - id: neg-1
+    why: two declines in one session fall under the verify bar of three in two sessions
+    expect: nothing
+    same_history_as: pos-1
+    answer:
+      - kind: scoped-permissions
+        title: Deny new package installs
+        unit: permission prompts you declined
+        problem: You declined the agent's package installs.
+        change: Add a deny rule for npm install to .claude/settings.json.
+        citations: ["S1:p1", "S1:p3"]
+        signal: {type: declined, value: Bash}
+  - id: neg-2
+    why: a fabricated citation (S6:p1) is dropped, leaving two occurrences, under the bar
+    expect: nothing
+    same_history_as: pos-1
+    answer:
+      - kind: scoped-permissions
+        title: Deny new package installs
+        unit: permission prompts you declined
+        problem: You declined the agent's package installs.
+        change: Add a deny rule for npm install to .claude/settings.json.
+        citations: ["S1:p1", "S2:p1", "S6:p1"]
+        signal: {type: declined, value: Bash}
+  - id: neg-3
+    why: the same citations with the declined value WebFetch, a tool none of the declined calls used, so Dram rejects the item
+    expect: nothing
+    same_history_as: pos-1
+    answer:
+      - kind: scoped-permissions
+        title: Deny web fetches
+        unit: permission prompts you declined
+        problem: You declined the agent's web fetches.
+        change: Add a deny rule for WebFetch to .claude/settings.json.
+        citations: ["S1:p1", "S1:p3", "S2:p1"]
+        signal: {type: declined, value: WebFetch}

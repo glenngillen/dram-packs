@@ -1,0 +1,11 @@
+# What a proposed item may be. Listed in the prompt in this order. Generated from authoring/propose/size-it.yaml by tools/dram_pack_tools/propose.py; edit the spec, then rebuild.
+kinds:
+- id: instructions
+  tag: instructions
+  help: a rule for CLAUDE.md or AGENTS.md, user-level or for one project, that when a request holds several
+    goals or work too large to finish and check in one session, the agent first lists session-sized steps
+    with what "finished" means for each, does only the first, and stops
+- id: breakdown-command
+  tag: skill
+  help: a slash command or skill (for example /breakdown) that turns a large request into ordered, session-sized
+    steps, writes them to a plan file the next sessions can pick up, and makes no edits

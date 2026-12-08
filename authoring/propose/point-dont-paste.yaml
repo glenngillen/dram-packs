@@ -1,0 +1,155 @@
+pattern: point-dont-paste
+goal: >
+  the agent is pointed at what the work needs (the file, symbol, failing
+  test, or the few log lines that show the failure) instead of searching the
+  whole codebase or being handed a large paste.
+why: >
+  Broad exploration and long pastes both fill the agent's context with
+  material it does not need, leaving less room for what matters. Going
+  straight to the right file and test, or the few relevant log lines, gets
+  the agent to the problem faster and keeps it focused.
+look_for:
+  - >
+    A request about existing code that names no file, symbol or test ("find
+    the bug somewhere in billing", "the refund thing is broken, look
+    around"), whose answer then ran many searches and reads (Grep, Glob,
+    Read, find, rg) across the codebase before the first edit. Cite those
+    requests.
+  - >
+    The same area of the codebase searched for again from scratch in several
+    sessions, where a short map of where things live in an instruction file
+    would have pointed the agent there. Cite the requests that set off the
+    searches.
+  - >
+    A prompt that pastes a long log, trace or file where the prompt text
+    shows only a few lines matter (routine progress lines around one error),
+    especially when the same kind of log is pasted again in another session.
+    Cite the pasting prompts.
+leave_out:
+  - Requests that need no existing context (a new standalone script, a general question).
+  - Requests that already named the relevant file, symbol or test, or pasted a short excerpt.
+  - Large pastes the work needed in full (both thread dumps of a deadlock, a full stack trace), as far as the prompt text shows.
+  - Searching that followed a pointer the person gave, or a short search before targeted edits.
+  - Areas SETUP already maps, unless the agent searched them broadly anyway; then the map needs changing.
+setup: >
+  a codebase map in an instruction file (which directories hold which areas,
+  where their tests live, how to run one test), or a command or script that
+  pulls the relevant lines out of a log.
+kinds:
+  - id: codebase-map
+    tag: instructions
+    help: >
+      a short map for the project's CLAUDE.md or AGENTS.md naming the
+      directories and files for the areas the agent kept searching, where
+      their tests live and how to run one test
+  - id: log-excerpt
+    tag: script
+    help: >
+      a script or slash command that pulls the failing lines and their stack
+      frames out of a log the person keeps pasting, so the agent gets the
+      excerpt instead of the whole log
+may_cite: [none, project, tool, shell]
+signal_hint: >
+  Whether a request was vague or a paste too long is judged from prompt text,
+  so "none" is expected; "project" fits when the searching is all in one
+  project.
+effects: [reduces-work, removes-turns]
+max_items: 2
+cases:
+  - id: pos-1
+    why: >
+      three vague requests about the billing code in two sessions, each
+      followed by broad searching before any edit; the item cites the three
+      requests and proposes a codebase map
+    expect: {kind: codebase-map, signal: none}
+    history:
+      - cwd: /home/dana/code/tallyhouse
+        turns:
+          - prompt: Find the bug somewhere in billing, half-cent invoices come out wrong.
+            calls:
+              - 'Grep {"pattern": "round", "path": "."}'
+              - 'Glob {"pattern": "**/*billing*"}'
+              - {read: billing/invoice.py}
+              - {read: billing/tax.py}
+              - {read: billing/currency.py}
+              - 'Grep {"pattern": "Decimal", "path": "billing"}'
+              - {read: billing/rounding.py}
+              - {edit: billing/rounding.py}
+            reply: Found it after checking the billing modules; the rounding helper truncates.
+          - prompt: The refund thing is double counting again, have a look around.
+            calls:
+              - 'Grep {"pattern": "refund", "path": "."}'
+              - {read: billing/invoice.py}
+              - {read: jobs/nightly.py}
+              - {read: api/refunds.py}
+              - 'Grep {"pattern": "refund_total", "path": "."}'
+              - {read: billing/refunds.py}
+              - {edit: billing/refunds.py}
+            reply: The refunds are summed twice, once in the nightly job and once in billing/refunds.py.
+      - cwd: /home/dana/code/tallyhouse
+        day: 4
+        turns:
+          - prompt: Something in billing breaks for zero-amount invoices, can you find it?
+            calls:
+              - 'Glob {"pattern": "billing/**/*.py"}'
+              - 'Grep {"pattern": "amount", "path": "billing"}'
+              - {read: billing/invoice.py}
+              - {read: billing/tax.py}
+              - {read: billing/rounding.py}
+              - {read: billing/pdf.py}
+              - {edit: billing/pdf.py}
+            reply: The PDF renderer divides by the amount; zero raises.
+    answer:
+      - kind: codebase-map
+        title: Map the billing code in your project instructions
+        unit: requests that started with a search of the billing code
+        problem: >
+          Your requests about billing named no file, so the agent searched the
+          codebase and read several modules each time before finding rounding,
+          refunds or the PDF renderer.
+        change: |
+          Add to CLAUDE.md in tallyhouse:
+
+          ## Where things live
+          - billing/rounding.py: money rounding helpers
+          - billing/refunds.py: refund totals (the nightly job in jobs/nightly.py reads them; it must not sum them again)
+          - billing/pdf.py: invoice PDF rendering
+          - billing/invoice.py, billing/tax.py: invoice and tax calculation
+          - tests/billing/: one test file per module; run one with `pytest tests/billing/test_<module>.py -k <name>`
+          Go to these files first; search more widely only if they do not explain the problem, and say why.
+        effect: removes-turns
+        citations: ["S1:p1", "S1:p2", "S2:p1"]
+        signal: none
+  - id: neg-1
+    why: two requests cited, both in one session, fall under the bar of three prompts in two sessions
+    expect: nothing
+    same_history_as: pos-1
+    answer:
+      - kind: codebase-map
+        title: Map the billing code in your project instructions
+        unit: requests that started with a search of the billing code
+        problem: Your requests about billing named no file, so the agent searched first.
+        change: Add a billing map to CLAUDE.md.
+        citations: ["S1:p1", "S1:p2"]
+  - id: neg-2
+    why: a fabricated citation (S2:p4) is dropped, leaving two occurrences, under the bar
+    expect: nothing
+    same_history_as: pos-1
+    answer:
+      - kind: codebase-map
+        title: Map the billing code in your project instructions
+        unit: requests that started with a search of the billing code
+        problem: Your requests about billing named no file, so the agent searched first.
+        change: Add a billing map to CLAUDE.md.
+        citations: ["S1:p1", "S2:p1", "S2:p4"]
+  - id: neg-3
+    why: an item that ranks the person is rejected and not shown, whatever its evidence
+    expect: nothing
+    same_history_as: pos-1
+    answer:
+      - kind: codebase-map
+        title: Improve your prompt rank with a billing map
+        unit: requests that started with a search of the billing code
+        problem: Your requests about billing named no file, so the agent searched first.
+        change: Add a billing map to CLAUDE.md.
+        citations: ["S1:p1", "S1:p2", "S2:p1"]

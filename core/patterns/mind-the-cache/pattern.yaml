@@ -1,0 +1,71 @@
+# Mind the Cache (Economics, rung 2). Full definition: definition.md.
+#
+# Recommends through Dram's propose block. A model reads the person's
+# history with no tools and proposes setup changes that make this way of
+# working the default (judge.md, kinds.yaml); Dram keeps only items whose
+# cited prompts clear the verify bar. It does not credit the person when
+# they already work this way: Seen, Forming and Established are not
+# reported. See definition.md, Detection.
+# detection, verify, confirm, enabled and version: Generated from authoring/propose/mind-the-cache.yaml by tools/dram_pack_tools/propose.py; edit the spec, then rebuild.
+id: glenngillen/mind-the-cache
+version: 2
+status: preview
+group: economics
+rung: 2
+enabled: true
+opportunities: true
+
+detection:
+  model:
+    block: propose
+    prompt: judge.md
+    agents: agents.md
+    input:
+    - current
+    - setup
+    - history
+    window_days: 14
+    max_items: 2
+    kinds: kinds.yaml
+    effects: effects.yaml
+    may_cite:
+    - cache-rebuild
+    - context:
+        default_tokens: 150000
+    - project
+    - none
+verify:
+  min_occurrences: 3
+  min_sessions: 2
+confirm:
+  after_sessions: 3
+  fixed_when_rate_falls_by_percent: 50
+  reopen_when: rate_not_falling
+
+seen:
+  when: >
+    After a break longer than the cache lasts (more than one hour by
+    default) from a large context (more than 150,000 tokens by default), the
+    person returned to the same work with a fresh start, from a handoff or
+    after /clear, instead of continuing the large cold context.
+
+continuous:
+  held:
+    applies_when: >
+      The person returned to the same work after a break longer than the
+      cache lasts, from a large context, and has an end-of-day command or a
+      Stop mechanism of their own that writes a handoff.
+    holds_when: >
+      The mechanism produced a handoff before the break and the person
+      started fresh from it after the break, on each such return in the
+      window.
+    not_holding_when: >
+      The mechanism was in place but the person continued the large cold
+      context after a qualifying break, or the handoff it produced was not
+      used.
+
+automate: >
+  Once starting fresh after long breaks is a habit, an end-of-day command
+  or a Stop hook of your own can write the handoff for you, so the next
+  session starts from it. This is a later step, offered once several
+  patterns already happen on their own.

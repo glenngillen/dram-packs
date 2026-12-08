@@ -1,0 +1,314 @@
+{
+  "activity": {
+    "window": {
+      "start": "2026-11-06T00:00:00Z",
+      "end": "2026-11-20T00:00:00Z"
+    },
+    "sessions": [
+      {
+        "meta": {
+          "session_id": "s1",
+          "source": "claude",
+          "cwd": "/home/dana/code/cobalt-web",
+          "root": "/home/dana/.claude",
+          "git_branches": [
+            "main"
+          ]
+        },
+        "title": "Session 1",
+        "tokens": {},
+        "work_records": [
+          {
+            "id": "s1-w",
+            "intent": "",
+            "tokens": null,
+            "evidence_ids": [
+              "s1-p1",
+              "s1-p1-c1",
+              "s1-p1-c2",
+              "s1-p1-c3",
+              "s1-p1-c4",
+              "s1-p1-c5",
+              "s1-p1-c6",
+              "s1-p1-a",
+              "s1-p2",
+              "s1-p2-c1",
+              "s1-p2-c2",
+              "s1-p2-c3",
+              "s1-p2-c4",
+              "s1-p2-c5",
+              "s1-p2-c6",
+              "s1-p2-a"
+            ]
+          }
+        ]
+      },
+      {
+        "meta": {
+          "session_id": "s2",
+          "source": "claude",
+          "cwd": "/home/dana/code/cobalt-web",
+          "root": "/home/dana/.claude",
+          "git_branches": [
+            "main"
+          ]
+        },
+        "title": "Session 2",
+        "tokens": {},
+        "work_records": [
+          {
+            "id": "s2-w",
+            "intent": "",
+            "tokens": null,
+            "evidence_ids": [
+              "s2-p1",
+              "s2-p1-c1",
+              "s2-p1-c2",
+              "s2-p1-c3",
+              "s2-p1-c4",
+              "s2-p1-c5",
+              "s2-p1-c6",
+              "s2-p1-c7",
+              "s2-p1-c8",
+              "s2-p1-a"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "evidence": [
+    {
+      "id": "s1-p1",
+      "role": "user",
+      "prompt": true,
+      "ref": null,
+      "text": "Move the cart totals into a selector and use it in the header and checkout.",
+      "timestamp": "2026-11-10T09:00:00Z"
+    },
+    {
+      "id": "s1-p1-c1",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Edit {\"file_path\": \"src/cart/selectors.ts\"}",
+      "timestamp": "2026-11-10T09:00:20Z"
+    },
+    {
+      "id": "s1-p1-c2",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Bash {\"command\": \"npm test\"}",
+      "timestamp": "2026-11-10T09:00:40Z"
+    },
+    {
+      "id": "s1-p1-c3",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Edit {\"file_path\": \"src/header/CartBadge.tsx\"}",
+      "timestamp": "2026-11-10T09:01:00Z"
+    },
+    {
+      "id": "s1-p1-c4",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Bash {\"command\": \"npm test\"}",
+      "timestamp": "2026-11-10T09:01:20Z"
+    },
+    {
+      "id": "s1-p1-c5",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Edit {\"file_path\": \"src/checkout/Summary.tsx\"}",
+      "timestamp": "2026-11-10T09:01:40Z"
+    },
+    {
+      "id": "s1-p1-c6",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Bash {\"command\": \"npm test\"}",
+      "timestamp": "2026-11-10T09:02:00Z"
+    },
+    {
+      "id": "s1-p1-a",
+      "role": "assistant",
+      "ref": null,
+      "text": "The totals selector is used in both places; tests pass.",
+      "timestamp": "2026-11-10T09:02:10Z"
+    },
+    {
+      "id": "s1-p2",
+      "role": "user",
+      "prompt": true,
+      "ref": null,
+      "text": "Add loading states to the order history page.",
+      "timestamp": "2026-11-10T09:30:00Z"
+    },
+    {
+      "id": "s1-p2-c1",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Edit {\"file_path\": \"src/orders/History.tsx\"}",
+      "timestamp": "2026-11-10T09:30:20Z"
+    },
+    {
+      "id": "s1-p2-c2",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Bash {\"command\": \"npm test\"}",
+      "timestamp": "2026-11-10T09:30:40Z"
+    },
+    {
+      "id": "s1-p2-c3",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Edit {\"file_path\": \"src/orders/HistoryRow.tsx\"}",
+      "timestamp": "2026-11-10T09:31:00Z"
+    },
+    {
+      "id": "s1-p2-c4",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Bash {\"command\": \"npm test\"}",
+      "timestamp": "2026-11-10T09:31:20Z"
+    },
+    {
+      "id": "s1-p2-c5",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Edit {\"file_path\": \"src/orders/History.test.tsx\"}",
+      "timestamp": "2026-11-10T09:31:40Z"
+    },
+    {
+      "id": "s1-p2-c6",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Bash {\"command\": \"npm test\"}",
+      "timestamp": "2026-11-10T09:32:00Z"
+    },
+    {
+      "id": "s1-p2-a",
+      "role": "assistant",
+      "ref": null,
+      "text": "Added skeleton rows while orders load; tests pass.",
+      "timestamp": "2026-11-10T09:32:10Z"
+    },
+    {
+      "id": "s2-p1",
+      "role": "user",
+      "prompt": true,
+      "ref": null,
+      "text": "Replace the date formatting helpers with Intl.DateTimeFormat across the account pages.",
+      "timestamp": "2026-11-12T09:00:00Z"
+    },
+    {
+      "id": "s2-p1-c1",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Edit {\"file_path\": \"src/account/Profile.tsx\"}",
+      "timestamp": "2026-11-12T09:00:20Z"
+    },
+    {
+      "id": "s2-p1-c2",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Bash {\"command\": \"npm test\"}",
+      "timestamp": "2026-11-12T09:00:40Z"
+    },
+    {
+      "id": "s2-p1-c3",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Edit {\"file_path\": \"src/account/Billing.tsx\"}",
+      "timestamp": "2026-11-12T09:01:00Z"
+    },
+    {
+      "id": "s2-p1-c4",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Bash {\"command\": \"npm test\"}",
+      "timestamp": "2026-11-12T09:01:20Z"
+    },
+    {
+      "id": "s2-p1-c5",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Edit {\"file_path\": \"src/account/Security.tsx\"}",
+      "timestamp": "2026-11-12T09:01:40Z"
+    },
+    {
+      "id": "s2-p1-c6",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Bash {\"command\": \"npm test\"}",
+      "timestamp": "2026-11-12T09:02:00Z"
+    },
+    {
+      "id": "s2-p1-c7",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Edit {\"file_path\": \"src/lib/dates.ts\"}",
+      "timestamp": "2026-11-12T09:02:20Z"
+    },
+    {
+      "id": "s2-p1-c8",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Bash {\"command\": \"npm test\"}",
+      "timestamp": "2026-11-12T09:02:40Z"
+    },
+    {
+      "id": "s2-p1-a",
+      "role": "assistant",
+      "ref": null,
+      "text": "All three pages use Intl.DateTimeFormat and the old helpers are gone; tests pass.",
+      "timestamp": "2026-11-12T09:02:50Z"
+    }
+  ],
+  "usage": [
+    {
+      "basis": "reported",
+      "id": "s1-p1-u",
+      "model": "claude-opus-4-1",
+      "native": {},
+      "ref": null,
+      "session_id": "s1",
+      "source": "claude",
+      "timestamp": "2026-11-10T09:00:10Z",
+      "tokens": {
+        "input_tokens": 60000,
+        "output_tokens": 800,
+        "total_tokens": 60800
+      }
+    },
+    {
+      "basis": "reported",
+      "id": "s1-p2-u",
+      "model": "claude-opus-4-1",
+      "native": {},
+      "ref": null,
+      "session_id": "s1",
+      "source": "claude",
+      "timestamp": "2026-11-10T09:30:10Z",
+      "tokens": {
+        "input_tokens": 60000,
+        "output_tokens": 800,
+        "total_tokens": 60800
+      }
+    },
+    {
+      "basis": "reported",
+      "id": "s2-p1-u",
+      "model": "claude-opus-4-1",
+      "native": {},
+      "ref": null,
+      "session_id": "s2",
+      "source": "claude",
+      "timestamp": "2026-11-12T09:00:10Z",
+      "tokens": {
+        "input_tokens": 58000,
+        "output_tokens": 800,
+        "total_tokens": 58800
+      }
+    }
+  ]
+}

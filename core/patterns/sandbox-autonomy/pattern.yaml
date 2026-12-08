@@ -1,0 +1,70 @@
+# Sandbox Autonomy (Safety, rung 4). Full definition: definition.md.
+#
+# Recommends through Dram's propose block. A model reads the person's
+# history with no tools and proposes setup changes that make this way of
+# working the default (judge.md, kinds.yaml); Dram keeps only items whose
+# cited prompts clear the verify bar. It does not credit the person when
+# they already work this way: Seen, Forming and Established are not
+# reported. See definition.md, Detection.
+# detection, verify, confirm, enabled and version: Generated from authoring/propose/sandbox-autonomy.yaml by tools/dram_pack_tools/propose.py; edit the spec, then rebuild.
+id: glenngillen/sandbox-autonomy
+version: 2
+status: preview
+group: safety
+rung: 4
+enabled: true
+opportunities: true
+
+detection:
+  model:
+    block: propose
+    prompt: judge.md
+    agents: agents.md
+    input:
+    - current
+    - setup
+    - history
+    window_days: 14
+    max_items: 2
+    kinds: kinds.yaml
+    effects: effects.yaml
+    may_cite:
+    - job
+    - project
+    - none
+verify:
+  min_occurrences: 3
+  min_sessions: 2
+confirm:
+  after_sessions: 3
+  fixed_when_rate_falls_by_percent: 50
+  reopen_when: rate_not_falling
+
+seen:
+  when: >
+    A permission-bypassed or unattended run that the person launched ran
+    inside an observable contained environment (a container, devcontainer,
+    VM or remote sandbox), shown by attributable launch and environment
+    facts together with its permission mode. A separate working copy on the
+    person's own machine is not containment, and a container label alone is
+    not taken as proof that credentials or production were out of reach.
+
+continuous:
+  held:
+    applies_when: >
+      The person ran permission-bypassed or unattended work in the window.
+    holds_when: >
+      Every bypassed or unattended run in the window ran inside the contained
+      environment through the person's mechanism (for example a devcontainer
+      configuration or launch script), and none ran on the credentialed
+      host.
+    not_holding_when: >
+      While the mechanism was in place, a bypassed or unattended run ran on
+      the person's credentialed host instead of inside it.
+
+automate: >
+  Make your container or sandbox the default way unattended and bypassed
+  runs start, through a launch script or devcontainer configuration you
+  own, so none of them reaches your host by accident. This is a later step,
+  offered once several patterns already happen on their own; it does not
+  replace scoping permissions and guarding destructive commands.

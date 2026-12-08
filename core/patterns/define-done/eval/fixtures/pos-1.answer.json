@@ -1,0 +1,28 @@
+{
+  "items": [
+    {
+      "same_as": "",
+      "kind": "done-when-command",
+      "title": "Start features with \"done when\" lines",
+      "unit": "features reopened for not matching what you meant",
+      "problem": "You accepted the retries, the archived filter and the invoice export, then reopened each: retries on bad input, members seeing archived projects, and the wrong amount format. None of the requests said how the result would be judged.",
+      "change": "Create .claude/commands/feature.md:\n\n---\ndescription: Start a feature or fix with acceptance criteria\n---\nThe work: $ARGUMENTS\n\nBefore editing, ask me for two or three \"done when\" lines (behaviour on bad input, who may see what, formats other systems expect) unless the request already gives them. Wait for my answer.\nWhen you finish, list each line and how you checked it: a test you ran, or the exact behaviour you observed.",
+      "existing": "",
+      "effect": "removes-turns",
+      "from_model": "",
+      "to_model": "",
+      "citations": [
+        "S2:p1",
+        "S2:p2",
+        "S3:p1"
+      ],
+      "signal": {
+        "type": "none",
+        "value": "",
+        "project": ""
+      },
+      "share": 0,
+      "forks": ""
+    }
+  ]
+}

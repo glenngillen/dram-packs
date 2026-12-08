@@ -1,0 +1,28 @@
+{
+  "items": [
+    {
+      "same_as": "",
+      "kind": "feedback-hook",
+      "title": "Send lint failures back to the agent with the rule named",
+      "unit": "prompts that reran the same failing lint check",
+      "problem": "Lint failed during the agent's work without saying which rule broke, so the agent guessed and you had to name the no-raw-button rule yourself, on the settings page and again on the profile page.",
+      "change": "Add to .claude/settings.json in wrenfield-web:\n\n{\n  \"hooks\": {\n    \"PostToolUse\": [\n      {\n        \"matcher\": \"Edit|Write\",\n        \"hooks\": [\n          { \"type\": \"command\", \"command\": \"npx eslint --format stylish src 1>&2 || exit 2\" }\n        ]\n      }\n    ]\n  }\n}",
+      "existing": "",
+      "effect": "removes-turns",
+      "from_model": "",
+      "to_model": "",
+      "citations": [
+        "S1:p2",
+        "S1:p3",
+        "S2:p2"
+      ],
+      "signal": {
+        "type": "redo",
+        "value": "npm run lint",
+        "project": ""
+      },
+      "share": 0,
+      "forks": ""
+    }
+  ]
+}

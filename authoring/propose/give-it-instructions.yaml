@@ -1,0 +1,141 @@
+pattern: give-it-instructions
+goal: >
+  the repositories the person regularly works in have an instruction file the
+  agent reads, with the build and test commands and conventions it needs.
+why: >
+  An agent starts every session knowing nothing about the project. Without
+  instructions it guesses how to build and test and drifts from conventions,
+  which the person then repeats in prompts or corrects. Written once, an
+  instruction file applies to every session.
+look_for:
+  - >
+    A project with at least three of the person's sessions in HISTORY for which
+    SETUP shows no instruction file the agent reads (no CLAUDE.md, AGENTS.md
+    or rules file for that project, and no user-level file covering the same
+    facts), or only a heading or an unfilled template.
+  - >
+    In that project, prompts where the agent did not know a project fact: it
+    ran the wrong build or test command and it failed (tool-error), used the
+    wrong package manager or layout, or the person typed the same project facts
+    again (how to run the tests, where things live, a convention). Cite the
+    prompts where the agent guessed wrong, or where the person repeated the
+    fact.
+leave_out:
+  - Projects where SETUP already shows an instruction file with real content (build or test commands, conventions); missing rules in an existing file are a different change.
+  - Projects with fewer than three of the person's sessions in HISTORY.
+  - Facts about the current change only (this bug, this file), which do not belong in a project's instructions.
+  - Failures of commands whose name was right (a test that really failed, a broken build), which an instruction file would not prevent.
+setup: >
+  a CLAUDE.md, AGENTS.md or rules file the agent reads for that project, with
+  real content such as build and test commands or conventions, or a user-level
+  instruction file covering the same facts. A heading-only file, an empty
+  template or notes the agent wrote for itself (auto-memory) do not carry it.
+kinds:
+  - id: project-instructions
+    tag: instructions
+    help: >
+      a new CLAUDE.md or AGENTS.md for one project, given in full, with the
+      build and test commands, the package manager and the conventions the
+      history shows the agent guessing or the person repeating
+  - id: user-instructions
+    tag: instructions
+    help: >
+      a user-level instruction file (for example ~/.claude/CLAUDE.md), or an
+      addition to it, for facts the person repeats across several projects
+may_cite: [none, project, tool-error, shell]
+signal_hint: >
+  When the agent kept running a wrong build or test command and it failed,
+  "tool-error" with that command counts the guesses directly and should fall
+  once the file exists; restrict it to the project. Otherwise "project" or
+  "none".
+effects: [removes-turns]
+max_items: 2
+cases:
+  - id: pos-1
+    why: a project with three sessions and no instruction file, where the agent guessed the test command and it failed in three prompts across two sessions; the item cites them with a tool-error signal
+    expect: {kind: project-instructions, signal: tool-error}
+    history:
+      - cwd: /home/dana/code/ledgerline
+        turns:
+          - prompt: Fix the flaky currency rounding test in the ledger package.
+            calls: [{read: packages/ledger/src/round.ts}, {bash: "npm test"}]
+            errors: [2]
+            reply: npm test failed to start; the workspace looks like it uses pnpm.
+          - prompt: Yes, it's pnpm. Tests are pnpm --filter ledger test.
+            calls: [{bash: "pnpm --filter ledger test"}, {edit: packages/ledger/src/round.ts}]
+            reply: Fixed the rounding; the ledger tests pass.
+      - day: 2
+        cwd: /home/dana/code/ledgerline
+        turns:
+          - prompt: Add a currency code check to the import parser.
+            calls: [{edit: packages/import/src/parse.ts}, {bash: "npm test"}]
+            errors: [2]
+            reply: I added the check, but npm test failed.
+          - prompt: pnpm, not npm. pnpm --filter import test. Same as last time.
+            calls: [{bash: "pnpm --filter import test"}]
+            reply: The import tests pass.
+      - day: 4
+        cwd: /home/dana/code/ledgerline
+        turns:
+          - prompt: Rename LedgerEntry.amt to amount in the ledger package.
+            calls: [{edit: packages/ledger/src/entry.ts}, {edit: packages/ledger/src/round.ts}, {bash: "npm test"}]
+            errors: [3]
+            reply: Renamed the field; npm test failed to run.
+          - prompt: Again, this repo uses pnpm. pnpm --filter ledger test.
+            calls: [{bash: "pnpm --filter ledger test"}]
+            reply: The ledger tests pass.
+    answer:
+      - kind: project-instructions
+        title: Add a CLAUDE.md to ledgerline with its test commands
+        unit: prompts where the agent ran the wrong test command
+        problem: >
+          ledgerline has no instruction file, so the agent ran npm test in a
+          pnpm workspace and you told it the right command again in each
+          session.
+        change: |
+          Create CLAUDE.md at the root of ledgerline:
+
+          # ledgerline
+          pnpm workspace; never use npm or yarn here.
+
+          ## Tests
+          Run one package's tests with `pnpm --filter <package> test`, for example `pnpm --filter ledger test` or `pnpm --filter import test`.
+        effect: removes-turns
+        citations: ["S1:p1", "S2:p1", "S3:p1"]
+        signal: {type: tool-error, value: npm test, project: ledgerline}
+  - id: neg-1
+    why: citing only two of the wrong-command prompts falls under the verify bar of three, though they span two sessions
+    expect: nothing
+    same_history_as: pos-1
+    answer:
+      - kind: project-instructions
+        title: Add a CLAUDE.md to ledgerline with its test commands
+        unit: prompts where the agent ran the wrong test command
+        problem: The agent ran the wrong test command in ledgerline.
+        change: Create CLAUDE.md with the pnpm test commands.
+        citations: ["S1:p1", "S2:p1"]
+        signal: {type: tool-error, value: npm test, project: ledgerline}
+  - id: neg-2
+    why: a fabricated citation (S9:p1) is dropped, leaving two occurrences, under the bar
+    expect: nothing
+    same_history_as: pos-1
+    answer:
+      - kind: project-instructions
+        title: Add a CLAUDE.md to ledgerline with its test commands
+        unit: prompts where the agent ran the wrong test command
+        problem: The agent ran the wrong test command in ledgerline.
+        change: Create CLAUDE.md with the pnpm test commands.
+        citations: ["S1:p1", "S3:p1", "S9:p1"]
+        signal: {type: tool-error, value: npm test, project: ledgerline}
+  - id: neg-3
+    why: the same citations with a tool-error value that matches none of them (make test never ran) are rejected
+    expect: nothing
+    same_history_as: pos-1
+    answer:
+      - kind: project-instructions
+        title: Add a CLAUDE.md to ledgerline with its test commands
+        unit: prompts where the agent ran the wrong test command
+        problem: The agent ran the wrong test command in ledgerline.
+        change: Create CLAUDE.md with the pnpm test commands.
+        citations: ["S1:p1", "S2:p1", "S3:p1"]
+        signal: {type: tool-error, value: make test, project: ledgerline}

@@ -1,0 +1,17 @@
+# What a proposed item may be. Listed in the prompt in this order. Generated from authoring/propose/second-opinion.yaml by tools/dram_pack_tools/propose.py; edit the spec, then rebuild.
+kinds:
+- id: reviewer-agent
+  tag: skill
+  help: a subagent file in .claude/agents/ (for example reviewer.md) with read-only tools, optionally
+    another model, whose prompt reviews the current diff for bugs without having written it and returns
+    findings
+- id: review-command
+  tag: skill
+  help: 'a slash command or skill that hands the current diff to a reviewer that did not write it (a reviewer
+    subagent, or "context: fork" on another model) and stops for the person to act on findings before
+    committing'
+- id: instructions
+  tag: instructions
+  help: a rule for CLAUDE.md or AGENTS.md that before committing or opening a pull request for a non-trivial
+    change, the agent runs the reviewer subagent or review command on the diff and shows its findings,
+    rather than reviewing its own work

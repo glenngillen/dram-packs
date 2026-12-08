@@ -1,0 +1,28 @@
+{
+  "items": [
+    {
+      "same_as": "",
+      "kind": "instructions",
+      "title": "Send agent changes through a pull request, not straight to main",
+      "unit": "prompts that pushed directly to main",
+      "problem": "You had the agent push the header fix, the burst limit and the auth hotfix straight to main, so no CI ran on them before they reached everyone.",
+      "change": "Add to CLAUDE.md in wrenfield-api:\n\n## Getting changes to main\nNever push to main. Commit on a new branch named for the change, push that branch and open a pull request with `gh pr create`, then give me the link. If the repository's CI does not run the tests on pull requests, tell me.",
+      "existing": "",
+      "effect": "removes-turns",
+      "from_model": "",
+      "to_model": "",
+      "citations": [
+        "S1:p1",
+        "S1:p2",
+        "S2:p1"
+      ],
+      "signal": {
+        "type": "shell",
+        "value": "git push origin main",
+        "project": ""
+      },
+      "share": 0,
+      "forks": ""
+    }
+  ]
+}

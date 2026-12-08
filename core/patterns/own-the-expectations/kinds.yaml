@@ -1,0 +1,11 @@
+# What a proposed item may be. Listed in the prompt in this order. Generated from authoring/propose/own-the-expectations.yaml by tools/dram_pack_tools/propose.py; edit the spec, then rebuild.
+kinds:
+- id: instructions
+  tag: instructions
+  help: a rule for CLAUDE.md or AGENTS.md, user-level or for one project, that on a feature or fix has
+    the agent write the failing tests first, run them to show they fail, and wait for the person's review
+    before editing any implementation file
+- id: test-first-command
+  tag: skill
+  help: a slash command or skill that turns the person's cases into failing tests, runs them, shows the
+    tests and the failures, and stops; a second step implements only after the person replies

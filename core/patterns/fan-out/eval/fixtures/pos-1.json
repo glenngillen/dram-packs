@@ -1,0 +1,268 @@
+{
+  "activity": {
+    "window": {
+      "start": "2026-11-06T00:00:00Z",
+      "end": "2026-11-20T00:00:00Z"
+    },
+    "sessions": [
+      {
+        "meta": {
+          "session_id": "s1",
+          "source": "claude",
+          "cwd": "/home/dana/code/harbourline",
+          "root": "/home/dana/.claude",
+          "git_branches": [
+            "main"
+          ]
+        },
+        "title": "Session 1",
+        "tokens": {},
+        "work_records": [
+          {
+            "id": "s1-w",
+            "intent": "",
+            "tokens": null,
+            "evidence_ids": [
+              "s1-p1",
+              "s1-p1-c1",
+              "s1-p1-c2",
+              "s1-p1-c3",
+              "s1-p1-c4",
+              "s1-p1-c5",
+              "s1-p1-c6",
+              "s1-p1-c7",
+              "s1-p1-c8",
+              "s1-p1-c9",
+              "s1-p1-c10",
+              "s1-p1-a",
+              "s1-p2",
+              "s1-p2-c1",
+              "s1-p2-c2",
+              "s1-p2-c3",
+              "s1-p2-c4",
+              "s1-p2-a"
+            ]
+          }
+        ]
+      },
+      {
+        "meta": {
+          "session_id": "s2",
+          "source": "claude",
+          "cwd": "/home/dana/code/harbourline",
+          "root": "/home/dana/.claude",
+          "git_branches": [
+            "main"
+          ]
+        },
+        "title": "Session 2",
+        "tokens": {},
+        "work_records": [
+          {
+            "id": "s2-w",
+            "intent": "",
+            "tokens": null,
+            "evidence_ids": [
+              "s2-p1",
+              "s2-p1-c1",
+              "s2-p1-c2",
+              "s2-p1-c3",
+              "s2-p1-c4",
+              "s2-p1-c5",
+              "s2-p1-c6",
+              "s2-p1-a"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "evidence": [
+    {
+      "id": "s1-p1",
+      "role": "user",
+      "prompt": true,
+      "ref": null,
+      "text": "Bump the logging client to v3 in the billing, auth, notifications and search services and fix any call sites.",
+      "timestamp": "2026-11-10T09:00:00Z"
+    },
+    {
+      "id": "s1-p1-c1",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Edit {\"file_path\": \"services/billing/package.json\"}",
+      "timestamp": "2026-11-10T09:00:20Z"
+    },
+    {
+      "id": "s1-p1-c2",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Edit {\"file_path\": \"services/billing/src/log.ts\"}",
+      "timestamp": "2026-11-10T09:00:40Z"
+    },
+    {
+      "id": "s1-p1-c3",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Bash {\"command\": \"npm test --workspace billing\"}",
+      "timestamp": "2026-11-10T09:01:00Z"
+    },
+    {
+      "id": "s1-p1-c4",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Edit {\"file_path\": \"services/auth/package.json\"}",
+      "timestamp": "2026-11-10T09:01:20Z"
+    },
+    {
+      "id": "s1-p1-c5",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Edit {\"file_path\": \"services/auth/src/log.ts\"}",
+      "timestamp": "2026-11-10T09:01:40Z"
+    },
+    {
+      "id": "s1-p1-c6",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Bash {\"command\": \"npm test --workspace auth\"}",
+      "timestamp": "2026-11-10T09:02:00Z"
+    },
+    {
+      "id": "s1-p1-c7",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Edit {\"file_path\": \"services/notifications/package.json\"}",
+      "timestamp": "2026-11-10T09:02:20Z"
+    },
+    {
+      "id": "s1-p1-c8",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Bash {\"command\": \"npm test --workspace notifications\"}",
+      "timestamp": "2026-11-10T09:02:40Z"
+    },
+    {
+      "id": "s1-p1-c9",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Edit {\"file_path\": \"services/search/package.json\"}",
+      "timestamp": "2026-11-10T09:03:00Z"
+    },
+    {
+      "id": "s1-p1-c10",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Bash {\"command\": \"npm test --workspace search\"}",
+      "timestamp": "2026-11-10T09:03:20Z"
+    },
+    {
+      "id": "s1-p1-a",
+      "role": "assistant",
+      "ref": null,
+      "text": "Updated all four services one at a time; tests pass in each.",
+      "timestamp": "2026-11-10T09:03:30Z"
+    },
+    {
+      "id": "s1-p2",
+      "role": "user",
+      "prompt": true,
+      "ref": null,
+      "text": "For each of billing, auth, notifications and search, find every place we read a secret from env instead of the vault client.",
+      "timestamp": "2026-11-10T09:30:00Z"
+    },
+    {
+      "id": "s1-p2-c1",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Bash {\"command\": \"grep -rn process.env services/billing/src\"}",
+      "timestamp": "2026-11-10T09:30:20Z"
+    },
+    {
+      "id": "s1-p2-c2",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Bash {\"command\": \"grep -rn process.env services/auth/src\"}",
+      "timestamp": "2026-11-10T09:30:40Z"
+    },
+    {
+      "id": "s1-p2-c3",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Bash {\"command\": \"grep -rn process.env services/notifications/src\"}",
+      "timestamp": "2026-11-10T09:31:00Z"
+    },
+    {
+      "id": "s1-p2-c4",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Bash {\"command\": \"grep -rn process.env services/search/src\"}",
+      "timestamp": "2026-11-10T09:31:20Z"
+    },
+    {
+      "id": "s1-p2-a",
+      "role": "assistant",
+      "ref": null,
+      "text": "Here is what I found, service by service: billing has two, auth one, notifications none, search three.",
+      "timestamp": "2026-11-10T09:31:30Z"
+    },
+    {
+      "id": "s2-p1",
+      "role": "user",
+      "prompt": true,
+      "ref": null,
+      "text": "Add the health check endpoint to billing, auth, notifications, search and payouts, same shape as in gateway.",
+      "timestamp": "2026-11-13T09:00:00Z"
+    },
+    {
+      "id": "s2-p1-c1",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Read {\"file_path\": \"services/gateway/src/health.ts\"}",
+      "timestamp": "2026-11-13T09:00:20Z"
+    },
+    {
+      "id": "s2-p1-c2",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Write {\"file_path\": \"services/billing/src/health.ts\"}",
+      "timestamp": "2026-11-13T09:00:40Z"
+    },
+    {
+      "id": "s2-p1-c3",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Write {\"file_path\": \"services/auth/src/health.ts\"}",
+      "timestamp": "2026-11-13T09:01:00Z"
+    },
+    {
+      "id": "s2-p1-c4",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Write {\"file_path\": \"services/notifications/src/health.ts\"}",
+      "timestamp": "2026-11-13T09:01:20Z"
+    },
+    {
+      "id": "s2-p1-c5",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Write {\"file_path\": \"services/search/src/health.ts\"}",
+      "timestamp": "2026-11-13T09:01:40Z"
+    },
+    {
+      "id": "s2-p1-c6",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Write {\"file_path\": \"services/payouts/src/health.ts\"}",
+      "timestamp": "2026-11-13T09:02:00Z"
+    },
+    {
+      "id": "s2-p1-a",
+      "role": "assistant",
+      "ref": null,
+      "text": "Added the health endpoint to the five services, one after another.",
+      "timestamp": "2026-11-13T09:02:10Z"
+    }
+  ],
+  "usage": []
+}

@@ -1,0 +1,77 @@
+# Keep Secrets Out (Safety, rung 1). Full definition: definition.md.
+#
+# Recommends through Dram's propose block. A model reads the person's
+# history with no tools and proposes setup changes that make this way of
+# working the default (judge.md, kinds.yaml); Dram keeps only items whose
+# cited prompts clear the verify bar. It does not credit the person when
+# they already work this way: Seen, Forming and Established are not
+# reported. See definition.md, Detection.
+# detection, verify, confirm, enabled and version: Generated from authoring/propose/keep-secrets-out.yaml by tools/dram_pack_tools/propose.py; edit the spec, then rebuild.
+id: glenngillen/keep-secrets-out
+version: 2
+status: preview
+group: safety
+rung: 1
+enabled: true
+opportunities: true
+
+detection:
+  model:
+    block: propose
+    prompt: judge.md
+    agents: agents.md
+    input:
+    - current
+    - setup
+    - history
+    window_days: 14
+    max_items: 2
+    kinds: kinds.yaml
+    effects: effects.yaml
+    may_cite:
+    - shell
+    - tool
+    - declined
+    - project
+    - none
+verify:
+  min_occurrences: 3
+  min_sessions: 2
+confirm:
+  after_sessions: 3
+  fixed_when_rate_falls_by_percent: 50
+  reopen_when: rate_not_falling
+
+seen:
+  when: >
+    In a repository that contains secret files, a deny rule the person or
+    their team configured was effective for a session there and covered the
+    repository's actual secret-file locations (for example `.env*` and
+    `config/secrets.yml`, wherever the secrets really are), after settings
+    precedence and the session's mode and tool behaviour were taken into
+    account. Relying on the agent to be careful does not count, and a rule
+    that misses where the secrets live does not count.
+
+continuous:
+  held:
+    applies_when: >
+      The person works in repositories that contain secret files, with main
+      sessions there in the window.
+    holds_when: >
+      Every applicable repository was covered by an effective deny rule for
+      its actual secret locations, the rule was in effect in sessions there,
+      no agent read of a covered secret file got through, and the local
+      scanner detected no secret pattern in the person's prompts. A read the
+      rule denied is held.
+    not_holding_when: >
+      While the rule was in place, the agent read a covered secret file by a
+      route the rule did not stop (another tool, a shell command or a mode
+      that skipped it), or the local scanner detected a secret pattern in one
+      of the person's prompts.
+
+automate: >
+  Put deny rules for the secret locations you actually use (for example
+  `.env*` and credential files) in your user-level settings, so every
+  repository you open is covered from the start. This is a later step,
+  offered once several patterns already happen on their own; it does not
+  replace checking where each repository really keeps its secrets.

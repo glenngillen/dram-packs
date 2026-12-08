@@ -1,0 +1,146 @@
+pattern: gate-done
+goal: >
+  a final gate stops the agent finishing until the checks pass: a Stop hook,
+  or an equivalent, that runs the tests, build or type check when the agent
+  tries to finish and sends failures back.
+why: >
+  "Done" from an agent is a claim. A gate that runs the real check when the
+  agent tries to finish turns it into a checked result, and sends failures
+  back before the person reviews, so proof happens without anyone asking.
+look_for:
+  - >
+    An answer whose reply calls the work done, fixed or finished, followed by
+    the person's next prompt finding it failing: a run of the project's test,
+    build or type-check command that fails (tool-error), or a report that it
+    fails ("make test fails on TestPageBounds", "CI is red", "the build is
+    broken"). Cite the person's prompts in which the failure was found.
+  - >
+    The same failures found after "done" across sessions, with no Stop hook
+    in SETUP running a real check, or with one that runs only a formatter or
+    ignores its own failure (for example "|| true").
+leave_out:
+  - Failures the agent found and fixed before its reply said done.
+  - Projects with no test, build or type-check command anywhere in the history.
+  - Failures the person chose to leave ("skip the tests for now"), and failures the agent's change did not cause.
+  - Slow suites the person runs on purpose outside the agent's work, such as a release or load test.
+setup: >
+  a Stop hook (hooks.Stop in Claude Code settings, project or user level)
+  that runs the project's tests, build or type check and exits 2 on failure.
+  A Stop hook that runs only a formatter, or swallows its failure, does not
+  carry it: propose replacing its command.
+kinds:
+  - id: stop-hook
+    tag: config
+    help: >
+      a Stop hook in the project's .claude/settings.json that runs the
+      project's real check (the test, build or type-check command that failed
+      after "done" in the history) and exits 2 with the failures on stderr,
+      so the agent keeps working until it passes
+  - id: gate-script
+    tag: script
+    help: >
+      a script for a user-level Stop hook in ~/.claude/settings.json that
+      finds and runs each repository's own check (make test, npm test, cargo
+      test) and exits 2 on failure, for a person whose failures after "done"
+      come from several projects
+may_cite: [none, project, tool-error]
+signal_hint: >
+  "tool-error" with the check command counts failed runs of it; once a Stop
+  hook runs it on finish, failures come back as hook feedback before the
+  person's next prompt, so the person's runs of it fail less. Use "none" when
+  the failures were reported in words (CI, a colleague) rather than found by
+  a run in the history.
+effects: [removes-turns, reduces-work]
+max_items: 2
+cases:
+  - id: pos-1
+    why: make test failed in the person's next prompt after three answers reported done, across two sessions; tool-error on make test matches all three
+    expect: {kind: stop-hook, signal: tool-error}
+    history:
+      - cwd: /home/dana/code/cormorant-api
+        turns:
+          - prompt: Fix the pagination off-by-one on the orders endpoint.
+            calls: [{edit: internal/orders/page.go}]
+            reply: Fixed. The last page now includes the final order.
+          - prompt: make test fails on TestPageBounds. Fix it.
+            calls: [{bash: "make test"}, {edit: internal/orders/page.go}, {bash: "make test"}]
+            errors: [1]
+            reply: The bound was off on an empty last page; fixed, and make test passes.
+          - prompt: Add a cursor parameter to the invoices endpoint.
+            calls: [{edit: internal/invoices/handler.go}, {edit: internal/invoices/query.go}]
+            reply: Done. The invoices endpoint accepts a cursor.
+          - prompt: Run make test.
+            calls: [{bash: "make test"}]
+            errors: [1]
+            reply: Two failures in invoices_test.go; the tests still build the old offset query.
+      - cwd: /home/dana/code/cormorant-api
+        day: 2
+        turns:
+          - prompt: Return 404 instead of 500 for unknown customers.
+            calls: [{edit: internal/customers/handler.go}]
+            reply: All done, unknown customers now get a 404.
+          - prompt: CI is red on make test. Run it and fix what fails.
+            calls: [{bash: "make test"}, {edit: internal/customers/handler_test.go}, {bash: "make test"}]
+            errors: [1]
+            reply: A test expected the 500; updated it and make test passes.
+    answer:
+      - kind: stop-hook
+        title: Run make test before the agent can finish
+        unit: prompts where make test failed after the agent said done
+        problem: >
+          The agent said the pagination fix, the invoices cursor and the unknown-customer
+          change were done, and each time make test failed when you ran it
+          next.
+        change: |
+          Add to .claude/settings.json in cormorant-api:
+
+          {
+            "hooks": {
+              "Stop": [
+                {
+                  "hooks": [
+                    { "type": "command", "command": "make test 1>&2 || exit 2" }
+                  ]
+                }
+              ]
+            }
+          }
+        effect: removes-turns
+        citations: ["S1:p2", "S1:p4", "S2:p2"]
+        signal: {type: tool-error, value: "make test"}
+  - id: neg-1
+    why: two failures in one session fall under the verify bar of three in two sessions
+    expect: nothing
+    same_history_as: pos-1
+    answer:
+      - kind: stop-hook
+        title: Run make test before the agent can finish
+        unit: prompts where make test failed after the agent said done
+        problem: make test failed after the agent said the work was done.
+        change: Add a Stop hook that runs make test.
+        citations: ["S1:p2", "S1:p4"]
+        signal: {type: tool-error, value: "make test"}
+  - id: neg-2
+    why: a fabricated citation (S3:p2) is dropped, leaving two occurrences, under the bar
+    expect: nothing
+    same_history_as: pos-1
+    answer:
+      - kind: stop-hook
+        title: Run make test before the agent can finish
+        unit: prompts where make test failed after the agent said done
+        problem: make test failed after the agent said the work was done.
+        change: Add a Stop hook that runs make test.
+        citations: ["S1:p2", "S2:p2", "S3:p2"]
+        signal: {type: tool-error, value: "make test"}
+  - id: neg-3
+    why: the same citations with tool-error on a command the history never ran (go vet) match none of them, so Dram rejects the item
+    expect: nothing
+    same_history_as: pos-1
+    answer:
+      - kind: stop-hook
+        title: Run make test before the agent can finish
+        unit: prompts where make test failed after the agent said done
+        problem: make test failed after the agent said the work was done.
+        change: Add a Stop hook that runs make test.
+        citations: ["S1:p2", "S1:p4", "S2:p2"]
+        signal: {type: tool-error, value: "go vet"}

@@ -1,0 +1,70 @@
+# Gate Each Step (Checking the work, rung 6). Full definition: definition.md.
+#
+# Recommends through Dram's propose block. A model reads the person's
+# history with no tools and proposes setup changes that make this way of
+# working the default (judge.md, kinds.yaml); Dram keeps only items whose
+# cited prompts clear the verify bar. It does not credit the person when
+# they already work this way: Seen, Forming and Established are not
+# reported. See definition.md, Detection.
+# detection, verify, confirm, enabled and version: Generated from authoring/propose/gate-each-step.yaml by tools/dram_pack_tools/propose.py; edit the spec, then rebuild.
+id: glenngillen/gate-each-step
+version: 2
+status: preview
+group: checking-the-work
+rung: 6
+enabled: true
+opportunities: true
+
+detection:
+  model:
+    block: propose
+    prompt: judge.md
+    agents: agents.md
+    input:
+    - current
+    - setup
+    - history
+    window_days: 14
+    max_items: 2
+    kinds: kinds.yaml
+    effects: effects.yaml
+    may_cite:
+    - none
+    - project
+    - tool-error
+    - redo
+verify:
+  min_occurrences: 3
+  min_sessions: 2
+confirm:
+  after_sessions: 3
+  fixed_when_rate_falls_by_percent: 50
+  reopen_when: rate_not_falling
+
+seen:
+  when: >
+    In a repository with fast type, lint or unit checks, a PreToolUse,
+    PostToolUse or pre-commit check that the person or their team owns
+    fired during agent work and, at least once, blocked a step or fed a
+    problem back to the agent. Formatter-only hooks, hooks that never fired
+    and pre-commit checks that are always bypassed do not count.
+
+continuous:
+  held:
+    applies_when: >
+      The person works in a repository with fast type, lint or unit checks,
+      and the agent edits or commits there in the window.
+    holds_when: >
+      Every applicable repository has a step gate, it fired during agent
+      edits or commits in the window, and the problems it caught were
+      fixed at that step.
+    not_holding_when: >
+      The step gate was in place but was bypassed, did not fire on agent
+      edits or commits, or a defect it should have caught at the step was
+      found only at the end.
+
+automate: >
+  Run your fast type check or linter after every agent edit across the
+  repositories you work in, from your user-level harness. This is a later
+  step, offered once several patterns already happen on their own; it does
+  not remove the final check before the work is done.

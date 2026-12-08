@@ -1,0 +1,17 @@
+# What a proposed item may be. Listed in the prompt in this order. Generated from authoring/propose/isolate-the-run.yaml by tools/dram_pack_tools/propose.py; edit the spec, then rebuild.
+kinds:
+- id: worktree-command
+  tag: skill
+  help: a slash command or skill (for example /new-worktree) that creates a git worktree for the task
+    beside the repository, on a new branch, and tells the person how to start the parallel or unattended
+    run in it; never touching the current checkout's uncommitted changes
+- id: instructions
+  tag: instructions
+  help: a rule for CLAUDE.md or AGENTS.md, user-level or for one project, that parallel and unattended
+    work happens in its own worktree, and that the agent never switches branches, stashes, resets or commits
+    files it did not change in a checkout another session may be using
+- id: hook
+  tag: config
+  help: a PreToolUse hook on Bash that blocks git checkout, git switch, git stash and git add -A in the
+    main checkout and tells the agent to use a worktree instead, for a project where shared-checkout collisions
+    keep happening

@@ -1,0 +1,12 @@
+# What a proposed item may be. Listed in the prompt in this order. Generated from authoring/propose/checks-by-default.yaml by tools/dram_pack_tools/propose.py; edit the spec, then rebuild.
+kinds:
+- id: instructions
+  tag: instructions
+  help: a rule for the project's CLAUDE.md or AGENTS.md, or the user-level file when the same commands
+    recur across projects, that after changing code the agent runs the named checks (the exact commands
+    the person asked for in the history) and fixes or reports failures before finishing
+- id: post-edit-hook
+  tag: config
+  help: a PostToolUse hook in the project's .claude/settings.json with matcher "Edit|Write" that runs
+    the project's fast check after each edit and exits 2 with the failures on stderr, so they reach the
+    agent; for when a written rule is not being followed

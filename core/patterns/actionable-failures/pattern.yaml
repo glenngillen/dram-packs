@@ -1,0 +1,74 @@
+# Make Failures Actionable (Checking the work, rung 4). Full definition: definition.md.
+#
+# Recommends through Dram's propose block. A model reads the person's
+# history with no tools and proposes setup changes that make this way of
+# working the default (judge.md, kinds.yaml); Dram keeps only items whose
+# cited prompts clear the verify bar. It does not credit the person when
+# they already work this way: Seen, Forming and Established are not
+# reported. See definition.md, Detection.
+# detection, verify, confirm, enabled and version: Generated from authoring/propose/actionable-failures.yaml by tools/dram_pack_tools/propose.py; edit the spec, then rebuild.
+id: glenngillen/actionable-failures
+version: 2
+status: preview
+group: checking-the-work
+rung: 4
+enabled: true
+opportunities: true
+
+detection:
+  model:
+    block: propose
+    prompt: judge.md
+    agents: agents.md
+    input:
+    - current
+    - setup
+    - history
+    window_days: 14
+    max_items: 2
+    kinds: kinds.yaml
+    effects: effects.yaml
+    may_cite:
+    - none
+    - project
+    - tool-error
+    - redo
+verify:
+  min_occurrences: 3
+  min_sessions: 2
+confirm:
+  after_sessions: 3
+  fixed_when_rate_falls_by_percent: 50
+  reopen_when: rate_not_falling
+
+seen:
+  when: >
+    In a repository where agent-run hooks or checks apply, a hook or check
+    the person or their team configured fed its failure output back to the
+    agent, the agent visibly received it, and in its next step the agent
+    made a change that fixes the problem the failure named. Output the
+    agent never saw, a failure it ignored, or an unrelated later edit does
+    not count.
+
+continuous:
+  held:
+    applies_when: >
+      The person works in a repository where their hooks or lint rules run
+      during agent work and fail at least once in the window.
+    holds_when: >
+      The hooks or lint rules with actionable fix guidance fed their failures
+      back to the agent, and the agent fixed the named problem in its next
+      step.
+    not_holding_when: >
+      A configured feedback hook failed during agent work but its output did
+      not reach the agent; or the agent repeated the failing attempt because
+      the message did not say what to change; or actionable feedback was
+      delivered and the agent ignored it or did not resolve the named problem
+      in its next qualifying response (whether that is the next step or turn
+      is an open question in definition.md).
+
+automate: >
+  Give your most frequent check failures a fix message that names the rule,
+  where the right example lives and what to change, and make the hook return
+  it to the agent. This is a later step, offered once several patterns
+  already happen on their own; it does not replace reading what failed.

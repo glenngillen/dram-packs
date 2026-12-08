@@ -1,0 +1,68 @@
+# Write it down (Guides, rung 2). Full definition: definition.md.
+#
+# Recommends through Dram's propose block. A model reads the person's
+# history with no tools and proposes setup changes that make this way of
+# working the default (judge.md, kinds.yaml); Dram keeps only items whose
+# cited prompts clear the verify bar. It does not credit the person when
+# they already work this way: Seen, Forming and Established are not
+# reported. See definition.md, Detection.
+# detection, verify, confirm, enabled and version: Generated from authoring/propose/write-it-down.yaml by tools/dram_pack_tools/propose.py; edit the spec, then rebuild.
+id: glenngillen/write-it-down
+version: 2
+status: preview
+group: guides
+rung: 2
+enabled: true
+opportunities: true
+
+detection:
+  model:
+    block: propose
+    prompt: judge.md
+    agents: agents.md
+    input:
+    - current
+    - setup
+    - history
+    window_days: 14
+    max_items: 3
+    kinds: kinds.yaml
+    effects: effects.yaml
+    may_cite:
+    - none
+    - project
+    - shell
+    - tool
+verify:
+  min_occurrences: 3
+  min_sessions: 2
+confirm:
+  after_sessions: 3
+  fixed_when_rate_falls_by_percent: 50
+  reopen_when: rate_not_falling
+
+seen:
+  when: >
+    After correcting a convention or preference, the person asked the agent
+    to record it as a rule, added a `#` memory entry, or ran `/init`, and a
+    substantive rule was then added to an instruction file. An unprompted
+    agent edit, a typo fix, or "remember this" with no persisted change does
+    not count.
+
+continuous:
+  held:
+    applies_when: >
+      Later sessions do work the persisted rule covers, while the rule is in
+      place in an instruction file the agent loads.
+    holds_when: >
+      In that later relevant work the agent followed the rule and the person
+      did not have to correct the same convention again.
+    not_holding_when: >
+      The person corrected the same convention again in relevant work while
+      the rule was in place and loaded.
+
+automate: >
+  Once several patterns already happen on their own, ask your agent to
+  propose an instruction-file rule whenever you correct the same convention
+  twice, for you to approve. This is a later step; it does not replace
+  deciding which conventions are worth writing down.

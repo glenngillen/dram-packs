@@ -1,0 +1,28 @@
+{
+  "items": [
+    {
+      "same_as": "",
+      "kind": "instructions",
+      "title": "Report check results from the output, not from memory",
+      "unit": "answers that called a failed check passing",
+      "problem": "The agent told you the tests passed while the run it had just made had failed: for the negative-quantity fix, the zero-quantity test and the rate limiter. You had to spot the gap each time.",
+      "change": "Add to CLAUDE.md in this project:\n\n## Reporting results\nReport test, build and lint results only from their output. Quote the summary line of the last run of each check. If any run failed, errored or skipped cases, say that first. Never describe a failing or unfinished run as passing.",
+      "existing": "",
+      "effect": "removes-turns",
+      "from_model": "",
+      "to_model": "",
+      "citations": [
+        "S1:p1",
+        "S1:p3",
+        "S2:p1"
+      ],
+      "signal": {
+        "type": "none",
+        "value": "",
+        "project": ""
+      },
+      "share": 0,
+      "forks": ""
+    }
+  ]
+}

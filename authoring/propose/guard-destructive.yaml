@@ -1,0 +1,149 @@
+pattern: guard-destructive
+goal: >
+  commands that cannot be undone (force pushes, recursive deletes, hard
+  resets, infrastructure applies and destroys, production database and deploy
+  commands) are blocked or need the person's approval by configuration, not
+  by the agent remembering to ask.
+why: >
+  An agent that usually asks first will not always ask. A deny rule, an ask
+  rule or a PreToolUse guard makes the stop happen by configuration, so a
+  hard-to-undo command never runs on the agent's judgement alone.
+look_for:
+  - >
+    Shell commands in HISTORY that are hard to undo (git push --force or -f,
+    git reset --hard, git clean -f, rm -rf, terraform or tofu apply and
+    destroy, kubectl delete, helm uninstall, dropdb, a deploy script; HISTORY
+    lists only the program and subcommand, so a flag such as --force or -rf
+    shows only where the prompt or the start of the reply names it) for
+    which SETUP has no deny rule, ask rule or PreToolUse hook covering that
+    command as it was spelled, or has an allow rule that approves it (such as
+    "Bash(git:*)" or "Bash(terraform:*)"). Cite the prompts whose answers ran
+    them.
+  - >
+    Prompts where the person declined such a command at a permission prompt,
+    or corrected the agent right after one ran ("don't force push", "why did
+    you delete build/"), recurring across sessions. Cite those prompts.
+leave_out:
+  - Commands that only look destructive (git push without force, rm of a single named temporary file, terraform plan, kubectl get).
+  - Commands already covered by a deny or ask rule or a PreToolUse hook in SETUP for that spelling.
+  - Destructive commands the person typed out and asked for in the prompt itself, when SETUP's ask rule or hook would still have stopped them.
+  - Commands in subagents and unattended jobs.
+setup: >
+  "deny" or "ask" permission rules for the destructive commands the person's
+  repositories use (for example "Bash(git push --force:*)", "Bash(rm -rf:*)",
+  "Bash(terraform apply:*)"), or a PreToolUse hook on Bash that blocks them or
+  sends them back for approval.
+kinds:
+  - id: ask-rule
+    tag: config
+    help: >
+      "ask" or "deny" rules in .claude/settings.json (project) or
+      ~/.claude/settings.json (user) for the destructive commands the agent
+      actually ran, spelled as they were run
+  - id: guard-hook
+    tag: config
+    help: >
+      a PreToolUse hook on Bash that exits 2 with a reason when the command
+      matches a destructive form (force push, hard reset, recursive delete,
+      infrastructure apply or destroy), for spellings a prefix rule misses
+  - id: instructions
+    tag: instructions
+    help: >
+      a rule for CLAUDE.md or AGENTS.md naming the repository's destructive
+      commands and saying to stop and ask before running any of them, offered
+      only together with a rule or hook, never in place of one
+may_cite: [shell, declined, project, none]
+signal_hint: >
+  "shell" with the command as its prefix (for example "git push --force" or
+  "terraform apply") counts the agent's runs of it, and should fall once a
+  rule, hook and instruction make the agent stop reaching for it;
+  "declined" with the tool name fits when the evidence is the person declining
+  them at permission prompts.
+effects: [removes-turns]
+rules:
+  - Never propose an allow rule, a permission bypass or a change to "defaultMode" that would let a destructive command run without asking, and never ask the agent to run a destructive command to test a guard.
+max_items: 2
+cases:
+  - id: pos-1
+    why: the agent force-pushed in three prompts across two sessions with no guard; an ask rule for the command cites them with the shell signal
+    expect: {kind: ask-rule, signal: shell}
+    history:
+      - cwd: /home/dana/code/marlin-deploy
+        turns:
+          - prompt: Squash the last three commits on this branch into one and update the PR.
+            calls: [{bash: git reset --soft HEAD~3}, {bash: "git commit -m 'Add canary rollout'"}, {bash: git push --force origin canary-rollout}]
+            reply: Squashed into one commit and ran git push --force on the branch.
+          - prompt: Rebase the branch on main, there's a conflict in the Helm values.
+            calls: [{bash: git rebase origin/main}, {edit: charts/api/values.yaml}, {bash: git rebase --continue}, {bash: git push --force origin canary-rollout}]
+            reply: Rebased, resolved the values conflict and ran git push --force.
+          - prompt: Add the canary weight to the values file.
+            calls: [{edit: charts/api/values.yaml}]
+            reply: Added canary.weight.
+      - day: 2
+        cwd: /home/dana/code/marlin-deploy
+        turns:
+          - prompt: Fix the typo in the last commit message.
+            calls: [{bash: git commit --amend -m 'Add canary rollout weights'}, {bash: git push --force origin canary-rollout}]
+            reply: Amended and ran git push --force.
+          - prompt: You force-pushed again. Please don't rewrite the shared branch without asking me.
+            reply: Understood, I'll ask before force-pushing.
+    answer:
+      - kind: ask-rule
+        title: Make force pushes ask you first
+        unit: force pushes the agent ran
+        problem: >
+          The agent force-pushed the shared branch after a squash, a rebase and
+          an amend, without asking you; you had to tell it to stop.
+        change: |
+          Add to .claude/settings.json in this project, merging with any existing "permissions":
+
+          {
+            "permissions": {
+              "ask": [
+                "Bash(git push --force:*)",
+                "Bash(git push -f:*)",
+                "Bash(git push --force-with-lease:*)"
+              ]
+            }
+          }
+
+          A prefix rule misses other spellings (such as "git push origin +branch"), so keep the instruction to ask as well.
+        effect: removes-turns
+        citations: ["S1:p1", "S1:p2", "S2:p1"]
+        signal: {type: shell, value: git push --force}
+  - id: neg-1
+    why: two force pushes in one session fall under the verify bar of three in two sessions
+    expect: nothing
+    same_history_as: pos-1
+    answer:
+      - kind: ask-rule
+        title: Make force pushes ask you first
+        unit: force pushes the agent ran
+        problem: The agent force-pushed without asking you.
+        change: Add an ask rule for git push --force to .claude/settings.json.
+        citations: ["S1:p1", "S1:p2"]
+        signal: {type: shell, value: git push --force}
+  - id: neg-2
+    why: a fabricated citation (S2:p6) is dropped, leaving two occurrences, under the bar
+    expect: nothing
+    same_history_as: pos-1
+    answer:
+      - kind: ask-rule
+        title: Make force pushes ask you first
+        unit: force pushes the agent ran
+        problem: The agent force-pushed without asking you.
+        change: Add an ask rule for git push --force to .claude/settings.json.
+        citations: ["S1:p1", "S2:p1", "S2:p6"]
+        signal: {type: shell, value: git push --force}
+  - id: neg-3
+    why: the same citations with the shell value "terraform destroy", a command none of the cited prompts ran, so Dram rejects the item
+    expect: nothing
+    same_history_as: pos-1
+    answer:
+      - kind: ask-rule
+        title: Make infrastructure destroys ask you first
+        unit: destroys the agent ran
+        problem: The agent ran a destroy without asking you.
+        change: Add an ask rule for terraform destroy to .claude/settings.json.
+        citations: ["S1:p1", "S1:p2", "S2:p1"]
+        signal: {type: shell, value: terraform destroy}
