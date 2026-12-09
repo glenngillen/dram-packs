@@ -9,3 +9,4 @@ build/
 .tmp/
 .synapse/catalog.db
 .synapse/cache/
+.synapse/catalog.db-*
