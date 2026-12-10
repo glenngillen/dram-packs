@@ -39,7 +39,7 @@ def authored():
 def test_cli_validates_the_index_and_pack(authored):
     out = run("pack", "validate", ".")
     assert out.returncode == 0, out.stderr
-    assert "1 pack offered" in out.stdout
+    assert "2 packs offered" in out.stdout
     assert f"glenngillen/core                  0.2.0  {len(authored)} pattern" in out.stdout
 
 

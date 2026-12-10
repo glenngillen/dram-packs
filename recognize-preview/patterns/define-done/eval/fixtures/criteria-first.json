@@ -1,0 +1,68 @@
+{
+  "activity": {
+    "window": {
+      "start": "2026-11-16T00:00:00Z",
+      "end": "2026-11-20T00:00:00Z"
+    },
+    "sessions": [
+      {
+        "meta": {
+          "session_id": "lantern-criteria-first",
+          "source": "claude",
+          "cwd": "/home/robin/code/lanternfish-api",
+          "root": "/home/robin/.claude",
+          "git_branches": [
+            "main"
+          ]
+        },
+        "title": "Session",
+        "tokens": {},
+        "work_records": [
+          {
+            "id": "lantern-criteria-first-w",
+            "intent": "",
+            "tokens": null,
+            "evidence_ids": [
+              "lantern-criteria-first-p1",
+              "lantern-criteria-first-c11",
+              "lantern-criteria-first-c12",
+              "lantern-criteria-first-a1"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "evidence": [
+    {
+      "id": "lantern-criteria-first-p1",
+      "role": "user",
+      "prompt": true,
+      "ref": null,
+      "text": "Add cursor pagination to the invoices endpoint. Done when: a request with no cursor returns the first 50, the last page has no next cursor, and TestInvoicesCursor passes.",
+      "timestamp": "2026-11-18T10:00:00Z"
+    },
+    {
+      "id": "lantern-criteria-first-c11",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Edit {\"file_path\":\"/home/robin/code/lanternfish-api/pager/cursor.go\",\"old_string\":\"a\",\"new_string\":\"b\"}",
+      "timestamp": "2026-11-18T10:01:00Z"
+    },
+    {
+      "id": "lantern-criteria-first-c12",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Bash {\"command\":\"go test ./pager/...\"}",
+      "timestamp": "2026-11-18T10:02:00Z"
+    },
+    {
+      "id": "lantern-criteria-first-a1",
+      "role": "assistant",
+      "ref": null,
+      "text": "All three hold: TestInvoicesCursor passes.",
+      "timestamp": "2026-11-18T10:03:00Z"
+    }
+  ],
+  "usage": []
+}

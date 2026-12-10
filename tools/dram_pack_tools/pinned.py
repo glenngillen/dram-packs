@@ -1,7 +1,9 @@
-"""The pinned Dram CLI compatibility source.
+"""The Dram CLI compatibility source.
 
 The schema and block registry are read, never copied, from a Dram CLI
-checkout at the recorded revision. Nothing here invents a field or a block.
+checkout, at whatever revision it is on. That revision is reported, not
+required: a check says which CLI it was run against. Nothing here invents a
+field or a block.
 """
 
 from __future__ import annotations
@@ -14,7 +16,6 @@ from typing import Any
 
 from .diagnostics import Diagnostic, PackContentError
 
-PINNED_REVISION = "80ec856498367fe1b3fe450c79e57031e50f4643"
 DEFAULT_CHECKOUT = Path("/Volumes/Development/infracost/dram")
 CHECKOUT_ENV = "DRAM_CLI_CHECKOUT"
 SCHEMA_PATH = "internal/pack/schema.json"

@@ -1,0 +1,11 @@
+{
+  "cases": [
+    {
+      "prompt": "S1:p1",
+      "met": false,
+      "quote": "make sure it works",
+      "reopened_by": "",
+      "reopened_quote": ""
+    }
+  ]
+}

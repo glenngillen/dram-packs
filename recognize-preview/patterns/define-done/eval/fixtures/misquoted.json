@@ -1,0 +1,60 @@
+{
+  "activity": {
+    "window": {
+      "start": "2026-11-16T00:00:00Z",
+      "end": "2026-11-20T00:00:00Z"
+    },
+    "sessions": [
+      {
+        "meta": {
+          "session_id": "lantern-misquoted",
+          "source": "claude",
+          "cwd": "/home/robin/code/lanternfish-api",
+          "root": "/home/robin/.claude",
+          "git_branches": [
+            "main"
+          ]
+        },
+        "title": "Session",
+        "tokens": {},
+        "work_records": [
+          {
+            "id": "lantern-misquoted-w",
+            "intent": "",
+            "tokens": null,
+            "evidence_ids": [
+              "lantern-misquoted-p1",
+              "lantern-misquoted-c11",
+              "lantern-misquoted-a1"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "evidence": [
+    {
+      "id": "lantern-misquoted-p1",
+      "role": "user",
+      "prompt": true,
+      "ref": null,
+      "text": "Add cursor pagination to the invoices endpoint and make sure it works.",
+      "timestamp": "2026-11-18T10:00:00Z"
+    },
+    {
+      "id": "lantern-misquoted-c11",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Edit {\"file_path\":\"/home/robin/code/lanternfish-api/pager/cursor.go\",\"old_string\":\"a\",\"new_string\":\"b\"}",
+      "timestamp": "2026-11-18T10:01:00Z"
+    },
+    {
+      "id": "lantern-misquoted-a1",
+      "role": "assistant",
+      "ref": null,
+      "text": "Done.",
+      "timestamp": "2026-11-18T10:02:00Z"
+    }
+  ],
+  "usage": []
+}
