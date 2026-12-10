@@ -53,7 +53,7 @@ def authored(catalogue):
 def test_index_is_valid_against_the_pinned_schema(pinned):
     assert validate_index(REPO, pinned) == []
     index = load_yaml(REPO / "dram.yaml")
-    assert [(p["id"], p["path"]) for p in index["packs"]] == [(PACK_ID, "core")]
+    assert [(p["id"], p["path"]) for p in index["packs"]] == [(PACK_ID, "core"), ("glenngillen/recognize-preview", "recognize-preview")]
 
 
 def test_pack_is_valid_against_the_pinned_schema_and_registry(pinned):
