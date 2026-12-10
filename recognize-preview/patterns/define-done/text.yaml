@@ -9,10 +9,12 @@ preview_note: >
 report:
   seen: >
     {cases} of {applicable} features and fixes started with your done-when
-    criteria and were checked against them.
+    criteria and were checked against them. None of the other {not_met} came
+    back after the agent called it done.
   not_seen: >
-    {count} of {applicable} features and fixes started without done-when
-    criteria, or were not checked against them.
+    {count} of {applicable} features and fixes came back after the agent
+    called them done. {not_met} started without done-when criteria, or were
+    not checked against them.
 
 next_step: >
   On your next real feature or fix, write two or three "done when" lines

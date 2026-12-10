@@ -1,5 +1,7 @@
 {"id": "pos-201", "packet": "fixtures/criteria-first.json", "expect": "seen", "why": "done-when lines in the starting prompt, then a test run against them"}
-{"id": "neg-201", "packet": "fixtures/vague-goal.json", "expect": "opportunity", "why": "a goal with nothing to check the result against"}
+{"id": "neg-201", "packet": "fixtures/came-back.json", "expect": "opportunity", "why": "a goal with nothing to check the result against, and the next day's prompt sends the work back"}
 {"id": "neg-202", "packet": "fixtures/question-only.json", "expect": "none", "why": "a question starts no feature or fix, so the answer names no case"}
 {"id": "neg-203", "packet": "fixtures/misquoted.json", "expect": "none", "why": "the case quotes words its prompt does not hold, so Dram drops it"}
 {"id": "neg-204", "packet": "fixtures/invented-prompt.json", "expect": "none", "why": "the case names a prompt that is not in the history (S7:p3), so Dram drops it"}
+{"id": "neg-205", "packet": "fixtures/vague-goal.json", "expect": "seen", "why": "not met, but the work never came back: counted in not_met and not cited, so the record has no opportunity. Under version 1, which cited every not-met case, this fixture was neg-201 and expected opportunity"}
+{"id": "neg-206", "packet": "fixtures/link-misquoted.json", "expect": "seen", "why": "the answer says a later prompt reopened the work, quoting words that prompt does not hold, so Dram drops the link and keeps the case as not reopened"}

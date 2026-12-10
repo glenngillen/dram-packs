@@ -1,6 +1,6 @@
 id: glenngillen/recognize-preview
 name: Recognition preview
-version: 0.1.0
+version: 0.2.0
 # min_cli is absent for the reason core/pack.yaml gives. This pack needs the
 # recognize block, which is on the Dram branch named in README.md and in no
 # release.

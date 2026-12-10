@@ -3,7 +3,9 @@
     {
       "prompt": "S1:p1",
       "met": true,
-      "quote": "the last page has no next cursor"
+      "quote": "the last page has no next cursor",
+      "reopened_by": "",
+      "reopened_quote": ""
     }
   ]
 }

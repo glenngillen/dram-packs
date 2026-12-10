@@ -19,11 +19,15 @@ has yet. The revision `core/` was checked against does not load it.
   restated around one prompt: a case is the prompt that starts a feature or
   fix. The definition is not narrowed: criteria must come before the first
   edit and the result must be checked against them.
-- The `recognize` block knows two outcomes for a case, met and not met. The
-  core definition has three: recognized, not recognized, and an opportunity
-  only when accepted work was reopened. Here every case that is not met is
-  counted and cited, so `report.not_seen` is worded for that and is not the
-  core pattern's sentence.
+- The core definition has three outcomes: recognized, not recognized, and an
+  opportunity only when accepted work was reopened. From version 2 the
+  pattern sets `reopened: opportunity`: a case that is not met is counted
+  (`{not_met}`), and only one a later prompt sent back is cited. Dram checks
+  that later prompt as it checks the case: it must be in the history, sent
+  afterwards, and quoted.
+- A record still has two statuses. When work started without criteria and
+  none of it came back, the record's status is met and it shows
+  `report.seen`, which is worded to say so.
 
 ## Checking it
 

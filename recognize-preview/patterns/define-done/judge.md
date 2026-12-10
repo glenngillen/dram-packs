@@ -24,3 +24,9 @@ was checked against them.
 Leave a piece of work out when you cannot tell: the session is cut short
 before any edit, the criteria are in a spec you cannot see, or it is unclear
 whether the prompt starts new work.
+
+Work was sent back when a later prompt from the person reopens that same
+feature or fix after the agent reported it finished: they say it is not
+done, does not work, or missed something they expected. A new request that
+builds on finished work, or a change of mind about what they want, is not
+work sent back.

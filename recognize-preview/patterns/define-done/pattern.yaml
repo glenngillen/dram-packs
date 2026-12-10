@@ -1,24 +1,27 @@
 # Define done, recognized. See ../../README.md for how this differs from
 # core/patterns/define-done, which recommends through propose.
 id: glenngillen/define-done-recognized
-version: 1
+version: 2
 status: preview
 group: briefing
 rung: 2
 enabled: true
 opportunities: true
 
-# A model says which prompts started a feature or fix and whether each was
-# met. Dram keeps a case only when the prompt is in the history it showed the
-# model and the case quotes it, then counts.
+# A model says which prompts started a feature or fix, whether each was met,
+# and which later prompt sent the work back. Dram keeps a case only when the
+# prompt is in the history it showed the model and the case quotes it, checks
+# the later prompt the same way, then counts. Only a case that came back is
+# the opportunity, as in core; `reopened: count` would cite every not-met case.
 detection:
   model:
     block: recognize
     prompt: judge.md
     input:
     - history
-    window_days: 3
+    window_days: 14
     max_cases: 40
+    reopened: opportunity
 
 seen:
   when: >

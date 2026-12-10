@@ -3,7 +3,9 @@
     {
       "prompt": "S7:p3",
       "met": false,
-      "quote": "make sure it works"
+      "quote": "make sure it works",
+      "reopened_by": "",
+      "reopened_quote": ""
     }
   ]
 }
