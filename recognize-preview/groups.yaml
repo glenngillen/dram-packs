@@ -1,0 +1,8 @@
+groups:
+  - id: briefing
+    name: Briefing
+    description: >
+      The person as the agent's guide for each piece of work: what to do,
+      what done means, and how to get there.
+    patterns:
+      - define-done

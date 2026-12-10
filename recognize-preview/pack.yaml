@@ -1,0 +1,13 @@
+id: glenngillen/recognize-preview
+name: Recognition preview
+version: 0.1.0
+# min_cli is absent for the reason core/pack.yaml gives. This pack needs the
+# recognize block, which is on the Dram branch named in README.md and in no
+# release.
+channel: dev
+description: >
+  An experiment: one pattern from the core pack, recognized instead of
+  proposed. A model says which of your prompts started a feature or fix and
+  whether each said what done means; Dram checks every case against your
+  history and does the counting. Findings describe work, never the person.
+section: Working with agents

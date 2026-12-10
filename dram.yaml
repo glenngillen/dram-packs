@@ -9,3 +9,6 @@ packs:
   - id: glenngillen/core
     path: core
     description: 41 coaching patterns in eight groups; all disabled (content preview)
+  - id: glenngillen/recognize-preview
+    path: recognize-preview
+    description: experiment; one core pattern recognized instead of proposed, needs an unreleased Dram build

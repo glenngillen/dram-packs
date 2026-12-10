@@ -1,0 +1,27 @@
+# Define done, recognized. See ../../README.md for how this differs from
+# core/patterns/define-done, which recommends through propose.
+id: glenngillen/define-done-recognized
+version: 1
+status: preview
+group: briefing
+rung: 2
+enabled: true
+opportunities: true
+
+# A model says which prompts started a feature or fix and whether each was
+# met. Dram keeps a case only when the prompt is in the history it showed the
+# model and the case quotes it, then counts.
+detection:
+  model:
+    block: recognize
+    prompt: judge.md
+    input:
+    - history
+    window_days: 3
+    max_cases: 40
+
+seen:
+  when: >
+    Before the first implementation edit of a feature or fix, the person
+    supplied criteria, examples, named tests or required behaviour, and the
+    result was checked against them afterwards.

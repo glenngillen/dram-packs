@@ -1,0 +1,23 @@
+name: Define done
+summary: Write down how a feature or fix will be judged before the agent starts on it.
+
+preview_note: >
+  Preview. A model read your recent sessions and said where this applied.
+  Dram checked that each prompt it named is real and quoted, not that its
+  judgment is right.
+
+report:
+  seen: >
+    {cases} of {applicable} features and fixes started with your done-when
+    criteria and were checked against them.
+  not_seen: >
+    {count} of {applicable} features and fixes started without done-when
+    criteria, or were not checked against them.
+
+next_step: >
+  On your next real feature or fix, write two or three "done when" lines
+  before the agent edits anything, and ask it to show each one holds.
+
+advice: >
+  An agent finishes when it believes it is done. Without your criteria, its
+  belief is the only test, and you find the gap when you use the result.

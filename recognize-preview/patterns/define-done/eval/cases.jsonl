@@ -1,0 +1,5 @@
+{"id": "pos-201", "packet": "fixtures/criteria-first.json", "expect": "seen", "why": "done-when lines in the starting prompt, then a test run against them"}
+{"id": "neg-201", "packet": "fixtures/vague-goal.json", "expect": "opportunity", "why": "a goal with nothing to check the result against"}
+{"id": "neg-202", "packet": "fixtures/question-only.json", "expect": "none", "why": "a question starts no feature or fix, so the answer names no case"}
+{"id": "neg-203", "packet": "fixtures/misquoted.json", "expect": "none", "why": "the case quotes words its prompt does not hold, so Dram drops it"}
+{"id": "neg-204", "packet": "fixtures/invented-prompt.json", "expect": "none", "why": "the case names a prompt that is not in the history (S7:p3), so Dram drops it"}

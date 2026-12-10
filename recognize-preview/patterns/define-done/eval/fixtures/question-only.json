@@ -1,0 +1,60 @@
+{
+  "activity": {
+    "window": {
+      "start": "2026-11-16T00:00:00Z",
+      "end": "2026-11-20T00:00:00Z"
+    },
+    "sessions": [
+      {
+        "meta": {
+          "session_id": "lantern-question-only",
+          "source": "claude",
+          "cwd": "/home/robin/code/lanternfish-api",
+          "root": "/home/robin/.claude",
+          "git_branches": [
+            "main"
+          ]
+        },
+        "title": "Session",
+        "tokens": {},
+        "work_records": [
+          {
+            "id": "lantern-question-only-w",
+            "intent": "",
+            "tokens": null,
+            "evidence_ids": [
+              "lantern-question-only-p1",
+              "lantern-question-only-c11",
+              "lantern-question-only-a1"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "evidence": [
+    {
+      "id": "lantern-question-only-p1",
+      "role": "user",
+      "prompt": true,
+      "ref": null,
+      "text": "How does the invoices endpoint page its results today?",
+      "timestamp": "2026-11-18T10:00:00Z"
+    },
+    {
+      "id": "lantern-question-only-c11",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Read {\"file_path\":\"/home/robin/code/lanternfish-api/pager/cursor.go\"}",
+      "timestamp": "2026-11-18T10:01:00Z"
+    },
+    {
+      "id": "lantern-question-only-a1",
+      "role": "assistant",
+      "ref": null,
+      "text": "It uses offsets.",
+      "timestamp": "2026-11-18T10:02:00Z"
+    }
+  ],
+  "usage": []
+}
