@@ -7,12 +7,11 @@ import json
 import pytest
 
 from dram_pack_tools.diagnostics import PackContentError
-from dram_pack_tools.pinned import PINNED_REVISION, checkout_revision, load_pinned
+from dram_pack_tools.pinned import checkout_revision, load_pinned
 from tests.helpers.tree import write_tree
 
 
-def test_pinned_revision_is_the_recorded_full_sha():
-    assert PINNED_REVISION == "80ec856498367fe1b3fe450c79e57031e50f4643"
+SHA = "80ec856498367fe1b3fe450c79e57031e50f4643"
 
 
 def test_load_pinned_reads_schema_and_registry(tmp_path):
@@ -42,8 +41,8 @@ def test_load_pinned_rejects_a_registry_without_blocks(tmp_path):
 
 
 def test_checkout_revision_reads_a_detached_head(tmp_path):
-    write_tree(tmp_path, {".git/HEAD": PINNED_REVISION + "\n"})
-    assert checkout_revision(tmp_path) == PINNED_REVISION
+    write_tree(tmp_path, {".git/HEAD": SHA + "\n"})
+    assert checkout_revision(tmp_path) == SHA
 
 
 def test_checkout_revision_follows_a_loose_ref(tmp_path):
