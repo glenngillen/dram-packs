@@ -1,0 +1,12 @@
+id: glenngillen/review
+name: Review
+version: 0.1.0
+channel: dev
+description: >
+  Draft. Patterns about code review of agent-written changes: whether a
+  review pass ran before a pull request was opened, and whether the same kind
+  of review comment keeps coming back when a change to your setup would stop
+  it. Findings describe work, never the person or the reviewer. There is no
+  grade or ranking. Most of this pack waits on Dram reading review comments;
+  see README.md.
+section: Working with agents

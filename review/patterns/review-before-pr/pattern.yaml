@@ -1,0 +1,39 @@
+# Review before the pull request (Review, rung 1).
+#
+# Code only, and it runs today: the tool calls are in the transcript, so no
+# model is asked. It counts sessions that opened a pull or merge request and
+# asks whether a review command ran earlier in the same session.
+#
+# Limit: `earlier` sees shell commands only. A review started as a slash
+# command, a skill or a subagent is not a shell command, so this pattern
+# reports it as missing. Change the list below to the review commands you
+# use. See ../../reference/gaps.md.
+id: glenngillen/review-before-pr
+version: 1
+status: preview
+group: review
+rung: 1
+
+# Only counted against sessions that opened a pull or merge request.
+applies_to:
+  block: tool_call_matches
+  tool: Bash
+  command_matches: '^(gh\s+pr\s+create|glab\s+mr\s+create)\b'
+
+detection:
+  code:
+    - block: tool_call_sequence
+      id: pr-without-review
+      later:
+        command_matches: '^(gh\s+pr\s+create|glab\s+mr\s+create)\b'
+      earlier:
+        # Review tools run from the shell. Edit to match your own.
+        command_matches: '^(codex\s+(exec\s+)?review\b|claude\s+.*\breview\b|coderabbit\b|reviewdog\b|semgrep\b)'
+      within_turns: 60
+      fires_when: earlier_missing
+
+seen:
+  when: a review command ran in the session before the pull request was opened
+
+opportunities: true
+enabled: true

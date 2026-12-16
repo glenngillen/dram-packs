@@ -1,0 +1,4 @@
+# How code works out what an item saves; each names a savings block in the CLI.
+effects:
+- id: removes-turns
+  block: saved_turns

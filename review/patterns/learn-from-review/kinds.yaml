@@ -1,0 +1,19 @@
+# What a proposed item may be. Listed in the prompt in this order, which is
+# also the order of preference when more than one would work: a check holds
+# without anyone reading it, an instruction relies on the agent following it,
+# and a review pass catches what neither names ahead of time.
+kinds:
+- id: check
+  tag: check
+  help: a check that catches this kind of comment by itself, for comments about something a tool can
+    decide (a linter rule, a test, a hook that runs a command, a CI step); give the exact config or
+    file and where it goes
+- id: instruction
+  tag: instructions
+  help: lines added to the project's instruction file, for comments where the reviewer supplied a
+    fact about this project or team the agent could not have known; state the fact as the reviewers
+    gave it, not general advice, in the project's file or a user-level one when it holds across projects
+- id: review-pass
+  tag: review
+  help: a command, skill or hook that runs a review over the diff before a pull request is opened,
+    for comments with no project fact behind them that a second read of the diff would have caught

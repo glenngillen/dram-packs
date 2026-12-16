@@ -1,0 +1,52 @@
+# Learn from review (Review, rung 2).
+#
+# DRAFT, DISABLED. A model reads the person's history and proposes the
+# cheapest change that would stop a recurring kind of review comment: a line
+# in the instruction file, a check that runs by itself, or a review pass
+# before the pull request opens.
+#
+# It is off because Dram does not read review comments. The model sees only
+# feedback a person pasted or retyped into a prompt, which is a small and
+# uneven share of what reviewers wrote. Enable it only to experiment. See
+# ../../reference/gaps.md.
+id: glenngillen/learn-from-review
+version: 1
+status: preview
+group: review
+rung: 2
+enabled: false
+opportunities: true
+
+detection:
+  model:
+    block: propose
+    prompt: judge.md
+    agents: agents.md
+    input:
+    - current
+    - setup
+    - history
+    window_days: 30
+    max_items: 3
+    kinds: kinds.yaml
+    effects: effects.yaml
+    may_cite:
+    - none
+    - project
+verify:
+  min_occurrences: 3
+  min_sessions: 2
+confirm:
+  after_sessions: 5
+  fixed_when_rate_falls_by_percent: 50
+  reopen_when: rate_not_falling
+
+seen:
+  when: >
+    A kind of review comment that had recurred stopped appearing on later
+    pull requests after a change to the setup that addresses it.
+
+automate: >
+  Review comments that repeat are instructions nobody wrote down or checks
+  nobody automated. Each one moved into the setup is a comment no reviewer
+  has to write again.

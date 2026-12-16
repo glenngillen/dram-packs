@@ -1,0 +1,10 @@
+groups:
+  - id: review
+    name: Review
+    description: >
+      What review catches in agent-written changes, and how to catch it
+      before a reviewer has to.
+    # Foundational first, advanced last.
+    patterns:
+      - review-before-pr
+      - learn-from-review

@@ -1,0 +1,154 @@
+{
+  "activity": {
+    "window": {
+      "start": "2026-11-09T00:00:00Z",
+      "end": "2026-11-19T00:00:00Z"
+    },
+    "sessions": [
+      {
+        "meta": {
+          "session_id": "s1",
+          "source": "claude",
+          "cwd": "/home/sam/code/harbor-api",
+          "root": "/home/sam/.claude",
+          "git_branches": [
+            "pr-export"
+          ]
+        },
+        "title": "Session 1",
+        "tokens": {},
+        "work_records": [
+          {
+            "id": "s1-w",
+            "intent": "",
+            "tokens": null,
+            "evidence_ids": [
+              "s1-p1",
+              "s1-p1-c1",
+              "s1-p1-a"
+            ]
+          }
+        ]
+      },
+      {
+        "meta": {
+          "session_id": "s2",
+          "source": "claude",
+          "cwd": "/home/sam/code/harbor-api",
+          "root": "/home/sam/.claude",
+          "git_branches": [
+            "pr-invoices"
+          ]
+        },
+        "title": "Session 2",
+        "tokens": {},
+        "work_records": [
+          {
+            "id": "s2-w",
+            "intent": "",
+            "tokens": null,
+            "evidence_ids": [
+              "s2-p1",
+              "s2-p1-c1",
+              "s2-p1-a"
+            ]
+          }
+        ]
+      },
+      {
+        "meta": {
+          "session_id": "s3",
+          "source": "claude",
+          "cwd": "/home/sam/code/harbor-api",
+          "root": "/home/sam/.claude",
+          "git_branches": [
+            "pr-audit"
+          ]
+        },
+        "title": "Session 3",
+        "tokens": {},
+        "work_records": [
+          {
+            "id": "s3-w",
+            "intent": "",
+            "tokens": null,
+            "evidence_ids": [
+              "s3-p1",
+              "s3-p1-c1",
+              "s3-p1-a"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "evidence": [
+    {
+      "id": "s1-p1",
+      "role": "user",
+      "prompt": true,
+      "ref": null,
+      "text": "Review feedback on the export pull request: \"createdAt is returned in local time; every API time in this service is UTC.\" Please fix it.",
+      "timestamp": "2026-11-10T09:00:00Z"
+    },
+    {
+      "id": "s1-p1-c1",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Edit {\"file_path\": \"src/export/handler.ts\"}",
+      "timestamp": "2026-11-10T09:00:30Z"
+    },
+    {
+      "id": "s1-p1-a",
+      "role": "assistant",
+      "ref": null,
+      "text": "The field is now returned in UTC and the test covers it.",
+      "timestamp": "2026-11-10T09:01:00Z"
+    },
+    {
+      "id": "s2-p1",
+      "role": "user",
+      "prompt": true,
+      "ref": null,
+      "text": "The reviewer on the invoices pull request says the dueAt field is local time and it has to be UTC like the rest of the API. Address that.",
+      "timestamp": "2026-11-13T09:00:00Z"
+    },
+    {
+      "id": "s2-p1-c1",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Edit {\"file_path\": \"src/invoices/handler.ts\"}",
+      "timestamp": "2026-11-13T09:00:30Z"
+    },
+    {
+      "id": "s2-p1-a",
+      "role": "assistant",
+      "ref": null,
+      "text": "The field is now returned in UTC and the test covers it.",
+      "timestamp": "2026-11-13T09:01:00Z"
+    },
+    {
+      "id": "s3-p1",
+      "role": "user",
+      "prompt": true,
+      "ref": null,
+      "text": "Same review comment again on the audit log pull request: timestamps must be UTC, loggedAt is local. Fix it.",
+      "timestamp": "2026-11-18T09:00:00Z"
+    },
+    {
+      "id": "s3-p1-c1",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Edit {\"file_path\": \"src/audit/handler.ts\"}",
+      "timestamp": "2026-11-18T09:00:30Z"
+    },
+    {
+      "id": "s3-p1-a",
+      "role": "assistant",
+      "ref": null,
+      "text": "The field is now returned in UTC and the test covers it.",
+      "timestamp": "2026-11-18T09:01:00Z"
+    }
+  ],
+  "usage": []
+}

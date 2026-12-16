@@ -1,0 +1,5 @@
+{"id": "pos-1", "packet": "fixtures/review-then-pr.json", "expect": "seen", "why": "a review command ran before the pull request was opened"}
+{"id": "pos-2", "packet": "fixtures/review-then-mr.json", "expect": "seen", "why": "a merge request counts the same as a pull request"}
+{"id": "neg-1", "packet": "fixtures/pr-no-review.json", "expect": "opportunity", "why": "a pull request opened after tests but with no review command"}
+{"id": "neg-2", "packet": "fixtures/no-pr.json", "expect": "none", "why": "no pull request was opened, so the pattern does not apply"}
+{"id": "neg-3", "packet": "fixtures/pr-view-only.json", "expect": "none", "why": "reading a pull request is not opening one"}

@@ -1,0 +1,26 @@
+{
+  "items": [
+    {
+      "same_as": "",
+      "kind": "instruction",
+      "title": "State the UTC rule in harbor-api's instruction file",
+      "unit": "prompts that pass on review feedback about local time",
+      "problem": "Review feedback on separate pull requests pointed out the same thing: an API field returned in local time. Nothing in harbor-api's instructions says times are UTC, so the agent had no way to know.",
+      "change": "Add to AGENTS.md at the root of harbor-api:\n\n## Times\nEvery time this API returns or stores is UTC, in ISO 8601 with a Z suffix. Never use the server's local time.",
+      "existing": "",
+      "effect": "removes-turns",
+      "from_model": "",
+      "to_model": "",
+      "citations": [
+        "S1:p1",
+        "S2:p1"
+      ],
+      "signal": {
+        "type": "project",
+        "value": "harbor-api"
+      },
+      "share": 0,
+      "forks": ""
+    }
+  ]
+}

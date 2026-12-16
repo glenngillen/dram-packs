@@ -1,0 +1,17 @@
+name: Review before the pull request
+summary: Run a review pass over the change before a person is asked to read it.
+
+report:
+  seen: >
+    A review ran before {cases} of {applicable} pull requests were opened.
+  not_seen: >
+    {count} pull requests were opened with no review command run before them.
+
+next_step: >
+  Before the agent opens a pull request, ask it to run your review command
+  over the diff and fix what it finds.
+
+advice: >
+  A reviewer's time is the expensive part of a pull request. A review pass
+  before it opens costs a few minutes and clears the comments a tool can
+  find, so the person reads for what only a person can judge.

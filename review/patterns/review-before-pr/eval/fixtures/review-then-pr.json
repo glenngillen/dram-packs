@@ -1,0 +1,75 @@
+{
+  "activity": {
+    "window": {
+      "start": "2026-10-07T14:00:00Z",
+      "end": "2026-10-07T15:00:00Z"
+    },
+    "sessions": [
+      {
+        "meta": {
+          "session_id": "harbor-1",
+          "source": "claude",
+          "cwd": "/home/sam/code/harbor-api",
+          "git_branches": [
+            "pager-fix"
+          ]
+        },
+        "title": "Fix the pager",
+        "tokens": {},
+        "work_records": [
+          {
+            "id": "harbor-1-w",
+            "intent": "",
+            "tokens": null,
+            "evidence_ids": [
+              "harbor-1-p1",
+              "harbor-1-c1",
+              "harbor-1-c2",
+              "harbor-1-c3",
+              "harbor-1-c4"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "evidence": [
+    {
+      "id": "harbor-1-p1",
+      "role": "user",
+      "prompt": true,
+      "ref": null,
+      "text": "Fix the off-by-one in the pager, review it and open a pull request.",
+      "timestamp": "2026-10-07T14:00:00Z"
+    },
+    {
+      "id": "harbor-1-c1",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Bash {\"command\": \"go test ./...\"}",
+      "timestamp": "2026-10-07T14:01:00Z"
+    },
+    {
+      "id": "harbor-1-c2",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Bash {\"command\": \"codex review --base main\"}",
+      "timestamp": "2026-10-07T14:02:00Z"
+    },
+    {
+      "id": "harbor-1-c3",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Bash {\"command\": \"git push -u origin pager-fix\"}",
+      "timestamp": "2026-10-07T14:03:00Z"
+    },
+    {
+      "id": "harbor-1-c4",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Bash {\"command\": \"gh pr create --draft --fill\"}",
+      "timestamp": "2026-10-07T14:04:00Z"
+    }
+  ],
+  "usage": []
+}
