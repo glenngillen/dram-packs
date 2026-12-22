@@ -35,14 +35,21 @@ kinds:
       a Stop hook in the project's .claude/settings.json that runs the
       project's real check (the test, build or type-check command that failed
       after "done" in the history) and exits 2 with the failures on stderr,
-      so the agent keeps working until it passes
+      so the agent goes back to fix them. The command first exits 0, without
+      running the check, in two cases: "stop_hook_active" is true in the JSON
+      on stdin (this hook already sent the agent back once, so a failure it
+      cannot fix does not loop), or "git status --porcelain" succeeds and
+      prints nothing (no uncommitted changes; unlike "git diff" it also sees
+      new files). Say in the change that work already committed, and the fix
+      after a block, are not checked again
   - id: gate-script
     tag: script
     help: >
       a script for a user-level Stop hook in ~/.claude/settings.json that
       finds and runs each repository's own check (make test, npm test, cargo
-      test) and exits 2 on failure, for a person whose failures after "done"
-      come from several projects
+      test) and exits 2 on failure, with the same two early exits as
+      stop-hook, for a person whose failures after "done" come from several
+      projects
 may_cite: [none, project, tool-error]
 signal_hint: >
   "tool-error" with the check command counts failed runs of it; once a Stop
@@ -99,12 +106,17 @@ cases:
               "Stop": [
                 {
                   "hooks": [
-                    { "type": "command", "command": "make test 1>&2 || exit 2" }
+                    { "type": "command", "command": "[ \"$(jq -r .stop_hook_active)\" = true ] && exit 0; s=$(git status --porcelain) && [ -z \"$s\" ] && exit 0; make test 1>&2 || exit 2" }
                   ]
                 }
               ]
             }
           }
+
+          It skips the tests when nothing is uncommitted, and when it has
+          already sent the agent back once, so a failure it cannot fix does
+          not loop. Work the agent has already committed, and its fix after a
+          block, are not checked again. It needs jq.
         effect: removes-turns
         citations: ["S1:p2", "S1:p4", "S2:p2"]
         signal: {type: tool-error, value: "make test"}

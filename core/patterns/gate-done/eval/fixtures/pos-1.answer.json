@@ -6,7 +6,7 @@
       "title": "Run make test before the agent can finish",
       "unit": "prompts where make test failed after the agent said done",
       "problem": "The agent said the pagination fix, the invoices cursor and the unknown-customer change were done, and each time make test failed when you ran it next.",
-      "change": "Add to .claude/settings.json in cormorant-api:\n\n{\n  \"hooks\": {\n    \"Stop\": [\n      {\n        \"hooks\": [\n          { \"type\": \"command\", \"command\": \"make test 1>&2 || exit 2\" }\n        ]\n      }\n    ]\n  }\n}",
+      "change": "Add to .claude/settings.json in cormorant-api:\n\n{\n  \"hooks\": {\n    \"Stop\": [\n      {\n        \"hooks\": [\n          { \"type\": \"command\", \"command\": \"[ \\\"$(jq -r .stop_hook_active)\\\" = true ] && exit 0; s=$(git status --porcelain) && [ -z \\\"$s\\\" ] && exit 0; make test 1>&2 || exit 2\" }\n        ]\n      }\n    ]\n  }\n}\n\nIt skips the tests when nothing is uncommitted, and when it has\nalready sent the agent back once, so a failure it cannot fix does\nnot loop. Work the agent has already committed, and its fix after a\nblock, are not checked again. It needs jq.",
       "existing": "",
       "effect": "removes-turns",
       "from_model": "",

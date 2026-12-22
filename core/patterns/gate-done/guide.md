@@ -24,7 +24,8 @@ Use the real command (for example `make test` or the project's build). A formatt
 Ask your agent to inspect **its actual supported hook configuration** and propose a gate that runs when it is about to finish (some agents call this a Stop hook). Ask it to explain:
 
 - what happens when the check fails: it should **block** finishing and show the failure, so the agent fixes it;
-- that the hook must not swallow failures (for example by always reporting success).
+- that the hook must not swallow failures (for example by always reporting success);
+- when it skips the check: when no files have changed, including new ones, and when it has already sent the agent back once, so a failure the agent cannot fix does not loop. After a block, look at the last check result yourself, because the fix is not checked again.
 
 Review the proposal before it is saved. Commit it if the repository is shared.
 
