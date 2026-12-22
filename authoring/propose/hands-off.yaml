@@ -57,7 +57,7 @@ cases:
     why: the person ran their own /triage command by hand in three sessions and each time only applied its result; the skill signal matches all three cited runs
     expect: {kind: headless-run, signal: skill}
     history:
-      - cwd: /home/dana/code/kestrel-cli
+      - cwd: /Users/dana/code/kestrel-cli
         turns:
           - prompt: /triage
             invocation: triage
@@ -66,7 +66,7 @@ cases:
           - prompt: Apply those.
             calls: [{bash: "gh issue edit 412 --add-label bug"}, {bash: "gh issue edit 415 --add-label docs"}, {bash: "gh issue edit 416 --add-label enhancement"}]
             reply: Applied the labels.
-      - cwd: /home/dana/code/kestrel-cli
+      - cwd: /Users/dana/code/kestrel-cli
         day: 3
         turns:
           - prompt: /triage
@@ -76,7 +76,7 @@ cases:
           - prompt: Looks right, apply them.
             calls: [{bash: "gh issue edit 421 --add-label bug"}, {bash: "gh issue edit 423 --add-label question"}]
             reply: Done.
-      - cwd: /home/dana/code/kestrel-cli
+      - cwd: /Users/dana/code/kestrel-cli
         day: 6
         turns:
           - prompt: /triage
@@ -104,7 +104,7 @@ cases:
             --allowedTools "Bash(gh issue list:*)" "Bash(gh issue edit:*)"
 
           The turn limit is a starting point. A run with no closing report stopped before it finished; raise the limit if that keeps happening.
-          Schedule it each weekday morning with this crontab line: 0 8 * * 1-5 /home/dana/code/kestrel-cli/scripts/triage.sh
+          Schedule it each weekday morning with this crontab line: 0 8 * * 1-5 /Users/dana/code/kestrel-cli/scripts/triage.sh
         effect: removes-turns
         citations: ["S1:p1", "S2:p1", "S3:p1"]
         signal: {type: skill, value: triage}

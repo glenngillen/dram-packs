@@ -59,7 +59,7 @@ cases:
       and proposes a rule
     expect: {kind: instructions, signal: none}
     history:
-      - cwd: /home/dana/code/fern-docs-api
+      - cwd: /Users/dana/code/fern-docs-api
         turns:
           - prompt: The search endpoint times out on long queries, fix it.
             calls: [{edit: server/search.go}, {bash: "make test"}]
@@ -76,7 +76,7 @@ cases:
           - prompt: The timeout isn't the problem. The query builder does a full scan when the query has more than eight terms; fix it in server/query.go.
             calls: [{edit: server/query.go}, {bash: "make test"}]
             reply: The builder now uses the term index for long queries and the test passes.
-      - cwd: /home/dana/code/fern-docs-api
+      - cwd: /Users/dana/code/fern-docs-api
         day: 3
         turns:
           - prompt: The sidebar renders pages out of order.

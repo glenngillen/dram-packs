@@ -63,7 +63,7 @@ cases:
     why: three acceptances without an independent review (two self-checks by the implementing session, one merge), each followed by a fix-up, across two sessions; the item cites all three
     expect: {kind: reviewer-agent, signal: none}
     history:
-      - cwd: /home/dana/code/marram-ui
+      - cwd: /Users/dana/code/marram-ui
         turns:
           - prompt: Add CSV export to the reports table, including paging through every page of rows.
             calls: [{edit: src/reports/Table.tsx}, {write: src/reports/exportCsv.ts}, {edit: src/reports/api.ts}]
@@ -77,7 +77,7 @@ cases:
           - prompt: Now act as a strict reviewer and check your fix, then open the PR.
             calls: [{bash: "gh pr create --fill"}]
             reply: I reviewed the change and found no issues. Pull request opened.
-      - cwd: /home/dana/code/marram-ui
+      - cwd: /Users/dana/code/marram-ui
         day: 2
         turns:
           - prompt: Merge the export PR.

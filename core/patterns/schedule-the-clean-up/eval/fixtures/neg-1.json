@@ -9,8 +9,8 @@
         "meta": {
           "session_id": "s1",
           "source": "claude",
-          "cwd": "/home/dana/code/parcel-relay",
-          "root": "/home/dana/.claude",
+          "cwd": "/Users/dana/code/parcel-relay",
+          "root": "/Users/dana/.claude",
           "git_branches": [
             "main"
           ]
@@ -40,8 +40,8 @@
         "meta": {
           "session_id": "s2",
           "source": "claude",
-          "cwd": "/home/dana/code/parcel-relay",
-          "root": "/home/dana/.claude",
+          "cwd": "/Users/dana/code/parcel-relay",
+          "root": "/Users/dana/.claude",
           "git_branches": [
             "main"
           ]
@@ -71,8 +71,8 @@
         "meta": {
           "session_id": "s3",
           "source": "claude",
-          "cwd": "/home/dana/code/parcel-relay",
-          "root": "/home/dana/.claude",
+          "cwd": "/Users/dana/code/parcel-relay",
+          "root": "/Users/dana/.claude",
           "git_branches": [
             "main"
           ]

@@ -57,7 +57,7 @@ cases:
     why: make test failed in the person's next prompt after three answers reported done, across two sessions; tool-error on make test matches all three
     expect: {kind: stop-hook, signal: tool-error}
     history:
-      - cwd: /home/dana/code/cormorant-api
+      - cwd: /Users/dana/code/cormorant-api
         turns:
           - prompt: Fix the pagination off-by-one on the orders endpoint.
             calls: [{edit: internal/orders/page.go}]
@@ -73,7 +73,7 @@ cases:
             calls: [{bash: "make test"}]
             errors: [1]
             reply: Two failures in invoices_test.go; the tests still build the old offset query.
-      - cwd: /home/dana/code/cormorant-api
+      - cwd: /Users/dana/code/cormorant-api
         day: 2
         turns:
           - prompt: Return 404 instead of 500 for unknown customers.

@@ -64,7 +64,7 @@ cases:
       context; the item cites the restating prompts with the context signal
     expect: {kind: handoff-command, signal: context}
     history:
-      - cwd: /home/dana/code/ridgeway-billing
+      - cwd: /Users/dana/code/ridgeway-billing
         usage: {model: claude-sonnet-4-5, input_tokens: 90000}
         turns:
           - prompt: Let's do proration for mid-cycle plan changes. Round half-up to the cent, and credit unused days, never refund.
@@ -92,7 +92,7 @@ cases:
             calls: [{edit: src/billing/proration.ts}]
             tokens: 178000
             minute: 100
-      - cwd: /home/dana/code/ridgeway-billing
+      - cwd: /Users/dana/code/ridgeway-billing
         day: 1
         usage: {model: claude-sonnet-4-5, input_tokens: 120000}
         turns:

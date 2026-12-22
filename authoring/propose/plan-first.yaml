@@ -108,7 +108,7 @@ cases:
     why: three prompts undoing work nobody asked for, across two sessions; a scope rule cites all three
     expect: {kind: scope-rule, signal: none}
     history:
-      - cwd: /home/dana/code/slate-ui
+      - cwd: /Users/dana/code/slate-ui
         turns:
           - prompt: Add a copy button to the API key field.
             calls: [{edit: src/keys/KeyField.tsx}, {edit: src/ui/Button.tsx}, {edit: src/ui/theme.ts}]
@@ -123,7 +123,7 @@ cases:
             calls: [{bash: "git rm -f src/i18n/plural.ts"}, {edit: src/keys/Empty.tsx}]
             reply: Removed the helper; only the word changed.
       - day: 2
-        cwd: /home/dana/code/slate-ui
+        cwd: /Users/dana/code/slate-ui
         turns:
           - prompt: Sort the keys table by last used.
             calls: [{edit: src/keys/Table.tsx}, {edit: src/keys/api.ts}]

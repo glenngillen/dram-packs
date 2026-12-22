@@ -6,7 +6,7 @@
       "title": "Run your triage command unattended",
       "unit": "triage runs started by hand",
       "problem": "You ran /triage by hand in kestrel-cli every few days and each time only told the agent to apply the labels it proposed.",
-      "change": "Create scripts/triage.sh in kestrel-cli:\n\n#!/usr/bin/env bash\nset -euo pipefail\ncd \"$(dirname \"$0\")/..\"\nclaude -p \"/triage, then apply the labels you propose. End with a report: what you labelled, what you left and why, and what needs me.\" \\\n  --max-turns 30 \\\n  --allowedTools \"Bash(gh issue list:*)\" \"Bash(gh issue edit:*)\"\n\nThe turn limit is a starting point. A run with no closing report stopped before it finished; raise the limit if that keeps happening.\nSchedule it each weekday morning with this crontab line: 0 8 * * 1-5 /home/dana/code/kestrel-cli/scripts/triage.sh",
+      "change": "Create scripts/triage.sh in kestrel-cli:\n\n#!/usr/bin/env bash\nset -euo pipefail\ncd \"$(dirname \"$0\")/..\"\nclaude -p \"/triage, then apply the labels you propose. End with a report: what you labelled, what you left and why, and what needs me.\" \\\n  --max-turns 30 \\\n  --allowedTools \"Bash(gh issue list:*)\" \"Bash(gh issue edit:*)\"\n\nThe turn limit is a starting point. A run with no closing report stopped before it finished; raise the limit if that keeps happening.\nSchedule it each weekday morning with this crontab line: 0 8 * * 1-5 /Users/dana/code/kestrel-cli/scripts/triage.sh",
       "existing": "",
       "effect": "removes-turns",
       "from_model": "",

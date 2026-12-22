@@ -58,7 +58,7 @@ cases:
     why: three bare go-aheads for easy-to-undo steps across two sessions; the item cites them with a short-prompt signal and leaves out the approved migration
     expect: {kind: instructions, signal: short-prompt}
     history:
-      - cwd: /home/dana/code/heron-service
+      - cwd: /Users/dana/code/heron-service
         turns:
           - prompt: Split the notifications module into email and push, and update the imports.
             calls: [{read: src/notifications.py}]
@@ -76,7 +76,7 @@ cases:
             calls: [{bash: "make migrate-staging"}]
             reply: The migration ran on staging.
       - day: 2
-        cwd: /home/dana/code/heron-service
+        cwd: /Users/dana/code/heron-service
         turns:
           - prompt: Add tests for the push sender, covering expired tokens.
             calls: [{read: src/notifications/push.py}]

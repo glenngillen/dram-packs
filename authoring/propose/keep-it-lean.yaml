@@ -64,7 +64,7 @@ cases:
     why: three sessions whose opening prompts, small requests, already carry a large context; the item proposes moving a work-specific section to a skill and cites the openers with a context signal
     expect: {kind: split, signal: context}
     history:
-      - cwd: /home/dana/code/basalt-sdk
+      - cwd: /Users/dana/code/basalt-sdk
         usage: {model: claude-sonnet-4-5, input_tokens: 96000}
         turns:
           - prompt: Fix the typo in the README's install section.
@@ -75,7 +75,7 @@ cases:
             calls: [{edit: .eslintrc.json}]
             reply: Updated the preset.
       - day: 2
-        cwd: /home/dana/code/basalt-sdk
+        cwd: /Users/dana/code/basalt-sdk
         usage: {model: claude-sonnet-4-5, input_tokens: 97000}
         turns:
           - prompt: Add a default timeout option to the HTTP client.
@@ -83,7 +83,7 @@ cases:
             reply: Added a timeoutMs option defaulting to 30 seconds.
             tokens: 92500
       - day: 3
-        cwd: /home/dana/code/basalt-sdk
+        cwd: /Users/dana/code/basalt-sdk
         usage: {model: claude-sonnet-4-5, input_tokens: 98000}
         turns:
           - prompt: Rename the retries option to maxRetries in the docs.

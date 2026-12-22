@@ -70,7 +70,7 @@ cases:
     why: three requests for proof after code changes reported done with nothing run, across two sessions; the item cites all three
     expect: {kind: instructions, signal: none}
     history:
-      - cwd: /home/dana/code/tidepool-web
+      - cwd: /Users/dana/code/tidepool-web
         turns:
           - prompt: Fix the cart total so discounts apply before tax.
             calls: [{edit: src/cart.ts}, {edit: src/tax.ts}]
@@ -85,7 +85,7 @@ cases:
           - prompt: You didn't run anything after that edit. Run npm test and paste the result.
             calls: [{bash: "npm test"}]
             reply: "npm test: 48 passed, 0 failed."
-      - cwd: /home/dana/code/tidepool-web
+      - cwd: /Users/dana/code/tidepool-web
         day: 2
         turns:
           - prompt: Add a "remove all" button to the cart drawer.
@@ -114,7 +114,7 @@ cases:
     why: three reports of visible breakage after UI changes called done without a look, across two sessions; a visual check command cites all three
     expect: {kind: visual-check, signal: none}
     history:
-      - cwd: /home/dana/code/marram-ui
+      - cwd: /Users/dana/code/marram-ui
         turns:
           - prompt: Redo the pricing cards as a three column layout.
             calls: [{edit: src/pricing/Cards.tsx}, {bash: "npm test"}]
@@ -126,7 +126,7 @@ cases:
             calls: [{edit: src/pricing/Cards.tsx}]
             reply: Fixed the spacing.
       - day: 2
-        cwd: /home/dana/code/marram-ui
+        cwd: /Users/dana/code/marram-ui
         turns:
           - prompt: Add a banner for the annual plan.
             calls: [{edit: src/pricing/Banner.tsx}, {bash: "npm test"}]

@@ -58,7 +58,7 @@ cases:
     why: routine prompts on the premium model whose answers ran passing tests and lint, across two sessions; a lighter command gated by those checks cites all three with the model signal
     expect: {kind: gated-command, signal: model}
     history:
-      - cwd: /home/dana/code/heron-api
+      - cwd: /Users/dana/code/heron-api
         usage: {model: claude-opus-4-1, input_tokens: 52000}
         turns:
           - prompt: Add type hints to the functions in heron/payments/refunds.py.
@@ -68,7 +68,7 @@ cases:
             calls: [{edit: heron/settings.py}, {edit: heron/payments/client.py}, {edit: tests/test_client.py}, {bash: make lint}, {bash: make test}]
             reply: Renamed in three files; lint and tests pass.
       - day: 4
-        cwd: /home/dana/code/heron-api
+        cwd: /Users/dana/code/heron-api
         usage: {model: claude-opus-4-1, input_tokens: 47000}
         turns:
           - prompt: Bump the version to 3.2.0 and add the changelog entry for the refunds work.

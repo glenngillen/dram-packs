@@ -61,7 +61,7 @@ cases:
     why: a nightly unattended job running aws, terraform and gh commands with nothing showing a container, three runs across three days; a container runner for it cites the job with no signal
     expect: {kind: sandbox-runner, signal: none}
     history:
-      - cwd: /home/dana/code/kestrel-infra
+      - cwd: /Users/dana/code/kestrel-infra
         headless: true
         hour: 2
         turns:
@@ -69,7 +69,7 @@ cases:
             calls: [{bash: aws sts get-caller-identity}, {bash: terraform init -input=false}, {bash: terraform plan -detailed-exitcode}, {bash: gh issue create --title 'Nightly drift report'}]
             reply: Found drift in two security groups; opened an issue.
       - day: 1
-        cwd: /home/dana/code/kestrel-infra
+        cwd: /Users/dana/code/kestrel-infra
         headless: true
         hour: 2
         turns:
@@ -77,7 +77,7 @@ cases:
             calls: [{bash: aws sts get-caller-identity}, {bash: terraform init -input=false}, {bash: terraform plan -detailed-exitcode}]
             reply: No drift found.
       - day: 2
-        cwd: /home/dana/code/kestrel-infra
+        cwd: /Users/dana/code/kestrel-infra
         headless: true
         hour: 2
         turns:
@@ -85,13 +85,13 @@ cases:
             calls: [{bash: aws sts get-caller-identity}, {bash: terraform init -input=false}, {bash: terraform plan -detailed-exitcode}, {bash: gh issue create --title 'Nightly drift report'}]
             reply: Found drift in one IAM policy; opened an issue.
       - day: 3
-        cwd: /home/dana/code/kestrel-infra
+        cwd: /Users/dana/code/kestrel-infra
         turns:
           - prompt: Which security groups did last night's drift report flag? Show me their live rules.
             calls: [{bash: gh issue list --label drift}, {bash: aws ec2 describe-security-groups --group-ids sg-0a1b2c3d}]
             reply: Two groups were flagged; the live rules allow port 8080 from the office range.
       - day: 4
-        cwd: /home/dana/code/kestrel-infra
+        cwd: /Users/dana/code/kestrel-infra
         turns:
           - prompt: Check which pods in the staging cluster still run the old image tag.
             calls: [{bash: kubectl get pods -n staging -o wide}]

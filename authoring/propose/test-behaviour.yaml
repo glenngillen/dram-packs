@@ -65,7 +65,7 @@ cases:
     why: three reports of a caller breaking after the agent's tests passed, across two sessions; the item cites all three
     expect: {kind: instructions, signal: none}
     history:
-      - cwd: /home/dana/code/ledgerline-api
+      - cwd: /Users/dana/code/ledgerline-api
         turns:
           - prompt: Add a currency field to the invoice export and update the tests.
             calls: [{edit: src/export/invoices.ts}, {edit: test/export/invoices.test.ts}, {bash: "npm test"}]
@@ -79,7 +79,7 @@ cases:
           - prompt: The mobile app crashes on refunds now. It expects the response wrapped in data like every other endpoint, and your test just checked whatever the handler returned.
             calls: [{edit: src/api/refunds.ts}, {edit: test/api/refunds.test.ts}]
             reply: Wrapped the response in data and updated the test.
-      - cwd: /home/dana/code/ledgerline-api
+      - cwd: /Users/dana/code/ledgerline-api
         day: 3
         turns:
           - prompt: Change the overdue reminder email to include the due date.

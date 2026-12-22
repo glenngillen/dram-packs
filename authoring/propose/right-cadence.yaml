@@ -70,7 +70,7 @@ cases:
     why: on the premium model, the full suite ran after every edit and passed every time, in three prompts across two sessions; a cadence rule that keeps the final full run cites them with no signal
     expect: {kind: instructions, signal: none}
     history:
-      - cwd: /home/dana/code/cobalt-web
+      - cwd: /Users/dana/code/cobalt-web
         usage: {model: claude-opus-4-1, input_tokens: 60000}
         turns:
           - prompt: Move the cart totals into a selector and use it in the header and checkout.
@@ -80,7 +80,7 @@ cases:
             calls: [{edit: src/orders/History.tsx}, {bash: npm test}, {edit: src/orders/HistoryRow.tsx}, {bash: npm test}, {edit: src/orders/History.test.tsx}, {bash: npm test}]
             reply: Added skeleton rows while orders load; tests pass.
       - day: 2
-        cwd: /home/dana/code/cobalt-web
+        cwd: /Users/dana/code/cobalt-web
         usage: {model: claude-opus-4-1, input_tokens: 58000}
         turns:
           - prompt: Replace the date formatting helpers with Intl.DateTimeFormat across the account pages.

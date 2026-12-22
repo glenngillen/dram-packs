@@ -50,7 +50,7 @@ cases:
     why: the same pull request description request typed nearly word for word in three sessions with no saved command; the item cites the three prompts
     expect: {kind: new-command, signal: none}
     history:
-      - cwd: /home/dana/code/marlin-cli
+      - cwd: /Users/dana/code/marlin-cli
         turns:
           - prompt: Add a --quiet flag to the sync command.
             calls: [{edit: cmd/sync.go}]
@@ -59,7 +59,7 @@ cases:
             calls: [{bash: "git log --oneline main..HEAD"}, {bash: "gh pr edit --body-file /tmp/pr.md"}]
             reply: Updated the PR description with summary, testing and the MAR-212 link.
       - day: 2
-        cwd: /home/dana/code/marlin-cli
+        cwd: /Users/dana/code/marlin-cli
         turns:
           - prompt: Make the config loader accept XDG_CONFIG_HOME.
             calls: [{edit: internal/config/load.go}]
@@ -71,7 +71,7 @@ cases:
             calls: [{bash: "git log --oneline main..HEAD"}, {bash: "gh pr edit --body-file /tmp/pr.md"}]
             reply: Updated the PR with the MAR-219 link.
       - day: 4
-        cwd: /home/dana/code/marlin-cli
+        cwd: /Users/dana/code/marlin-cli
         turns:
           - prompt: Write the PR description for this branch. Summary, testing notes, the Linear ticket link from the branch name. Update the PR with gh when done.
             calls: [{bash: "git log --oneline main..HEAD"}, {bash: "gh pr edit --body-file /tmp/pr.md"}]

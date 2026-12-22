@@ -9,8 +9,8 @@
         "meta": {
           "session_id": "s1",
           "source": "claude",
-          "cwd": "/home/dana/code/quillmark",
-          "root": "/home/dana/.claude",
+          "cwd": "/Users/dana/code/quillmark",
+          "root": "/Users/dana/.claude",
           "git_branches": [
             "main"
           ]
@@ -49,8 +49,8 @@
         "meta": {
           "session_id": "s2",
           "source": "claude",
-          "cwd": "/home/dana/code/quillmark",
-          "root": "/home/dana/.claude",
+          "cwd": "/Users/dana/code/quillmark",
+          "root": "/Users/dana/.claude",
           "git_branches": [
             "main"
           ]

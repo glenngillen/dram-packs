@@ -65,7 +65,7 @@ cases:
     why: the person ran their /deps-update command by hand in three sessions on different days; the item proposes a scheduled job and the skill signal matches all three
     expect: {kind: scheduled-job, signal: skill}
     history:
-      - cwd: /home/dana/code/parcel-relay
+      - cwd: /Users/dana/code/parcel-relay
         turns:
           - prompt: /deps-update
             invocation: deps-update
@@ -74,7 +74,7 @@ cases:
           - prompt: Open the PR for that.
             calls: [{bash: "gh pr create --fill"}]
             reply: Opened the dependency update PR.
-      - cwd: /home/dana/code/parcel-relay
+      - cwd: /Users/dana/code/parcel-relay
         day: 4
         turns:
           - prompt: /deps-update
@@ -84,7 +84,7 @@ cases:
           - prompt: Open the PR.
             calls: [{bash: "gh pr create --fill"}]
             reply: Opened the PR.
-      - cwd: /home/dana/code/parcel-relay
+      - cwd: /Users/dana/code/parcel-relay
         day: 8
         turns:
           - prompt: /deps-update
@@ -108,7 +108,7 @@ cases:
           claude -p "/deps-update, then open a pull request with gh pr create --fill" \
             --allowedTools "Bash(npm outdated:*)" "Bash(npm install:*)" "Bash(npm test:*)" "Bash(gh pr create:*)" "Edit(package.json)" "Edit(package-lock.json)"
 
-          Schedule it weekly with this crontab line: 0 7 * * 1 /home/dana/code/parcel-relay/scripts/deps-update.sh
+          Schedule it weekly with this crontab line: 0 7 * * 1 /Users/dana/code/parcel-relay/scripts/deps-update.sh
         effect: removes-turns
         citations: ["S1:p1", "S2:p1", "S3:p1"]
         signal: {type: skill, value: deps-update}

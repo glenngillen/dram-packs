@@ -56,7 +56,7 @@ cases:
     why: three large combined requests whose turns were compacted and which the person had to restate or restart, across two sessions; the compaction signal matches all three cited prompts
     expect: {kind: instructions, signal: compaction}
     history:
-      - cwd: /home/dana/code/fernhill-web
+      - cwd: /Users/dana/code/fernhill-web
         usage: {model: claude-sonnet-4-5, input_tokens: 60000}
         turns:
           - prompt: Migrate every page under src/pages from the old data hooks to React Query, update the tests, and remove the old hooks package.
@@ -73,7 +73,7 @@ cases:
             compaction: true
             tokens: 160000
             reply: CSV export is done; PDF and scheduling are partly wired up.
-      - cwd: /home/dana/code/fernhill-web
+      - cwd: /Users/dana/code/fernhill-web
         day: 3
         usage: {model: claude-sonnet-4-5, input_tokens: 60000}
         turns:

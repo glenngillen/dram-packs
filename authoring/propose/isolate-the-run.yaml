@@ -65,7 +65,7 @@ cases:
     why: three reports of agent runs colliding with other work in the same checkout, across two days with overlapping sessions; the item cites all three
     expect: {kind: worktree-command, signal: none}
     history:
-      - cwd: /home/dana/code/marlow-booking
+      - cwd: /Users/dana/code/marlow-booking
         hour: 0
         turns:
           - prompt: Add the cancellation fee to the booking summary.
@@ -74,7 +74,7 @@ cases:
           - prompt: My edits to fees.ts are gone. The other session switched to its own branch in this directory while you were working, and now your change is on the wrong branch.
             calls: [{bash: "git status"}, {bash: "git log --oneline -3"}]
             reply: The working copy is on feature/reminders now; your fee edits are not in it.
-      - cwd: /home/dana/code/marlow-booking
+      - cwd: /Users/dana/code/marlow-booking
         day: 0
         hour: 1
         turns:
@@ -84,7 +84,7 @@ cases:
           - prompt: You committed my half-finished summary.ts changes from the other session along with the reminders. Take them out of that commit.
             calls: [{bash: "git reset --soft HEAD~1"}, {bash: "git restore --staged src/booking/summary.ts"}, {bash: "git commit -m reminders"}]
             reply: The commit now holds only the reminder files.
-      - cwd: /home/dana/code/marlow-booking
+      - cwd: /Users/dana/code/marlow-booking
         day: 3
         turns:
           - prompt: Both sessions added a migration numbered 0043 in the same folder and they overwrote each other. Sort out which one is which.

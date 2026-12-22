@@ -57,7 +57,7 @@ cases:
     why: three idle cache rebuilds on large contexts, each a cold resume of the same work, across two sessions; the item cites all three with the idle cache-rebuild signal
     expect: {kind: handoff-command, signal: cache-rebuild}
     history:
-      - cwd: /home/dana/code/quokka-api
+      - cwd: /Users/dana/code/quokka-api
         usage: {model: claude-sonnet-4-5, input_tokens: 120000}
         turns:
           - prompt: Port the retry handler in src/queue/retry.ts to the new backoff library and update its tests.
@@ -82,7 +82,7 @@ cases:
             tokens: 190000
             cache_rebuild: idle
       - day: 2
-        cwd: /home/dana/code/quokka-api
+        cwd: /Users/dana/code/quokka-api
         usage: {model: claude-sonnet-4-5, input_tokens: 140000}
         turns:
           - prompt: Wire the retry handler into the worker bootstrap.

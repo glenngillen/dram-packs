@@ -56,7 +56,7 @@ cases:
     why: three changes where the agent wrote code and tests in one step and the person later found a bug the tests asserted, across two sessions; the item cites the three bug reports
     expect: {kind: instructions, signal: none}
     history:
-      - cwd: /home/dana/code/quillmark
+      - cwd: /Users/dana/code/quillmark
         turns:
           - prompt: Add a parseDuration helper that accepts strings like 90s, 5m and 2h, with tests.
             calls: [{write: src/util/duration.ts}, {write: src/util/duration.test.ts}, {bash: "npm test -- duration"}]
@@ -71,7 +71,7 @@ cases:
             calls: [{edit: src/orders/list.ts}, {edit: src/orders/list.test.ts}, {bash: "npm test -- orders"}]
             reply: Fixed the page count and the test.
       - day: 3
-        cwd: /home/dana/code/quillmark
+        cwd: /Users/dana/code/quillmark
         turns:
           - prompt: Add the annual plan discount to the price calculator, with tests.
             calls: [{edit: src/billing/price.ts}, {edit: src/billing/price.test.ts}, {bash: "npm test -- price"}]

@@ -69,7 +69,7 @@ cases:
       prompt; the item cites the three prompts with the declined signal
     expect: {kind: instructions, signal: declined}
     history:
-      - cwd: /home/dana/code/lanternfish-api
+      - cwd: /Users/dana/code/lanternfish-api
         turns:
           - prompt: Add a region column to accounts, with a backfill from the billing address.
             calls: [{write: db/migrate/20261110_add_region_to_accounts.rb}, {bash: "bin/rails db:migrate"}]
@@ -85,7 +85,7 @@ cases:
           - prompt: Those still serve the legacy avatars. Leave them; just remove the cache config.
             calls: [{edit: config/storage.yml}]
             reply: Removed the cache config and left storage/uploads in place.
-      - cwd: /home/dana/code/lanternfish-infra
+      - cwd: /Users/dana/code/lanternfish-infra
         day: 4
         turns:
           - prompt: Raise the staging database to db.r6g.large.

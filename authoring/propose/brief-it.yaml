@@ -54,7 +54,7 @@ cases:
     why: three bare-goal requests each followed by the person supplying a constraint they already knew, across two sessions; the item cites the three corrections
     expect: {kind: brief-command, signal: none}
     history:
-      - cwd: /home/dana/code/lanternfish-api
+      - cwd: /Users/dana/code/lanternfish-api
         turns:
           - prompt: Add password reset.
             calls: [{write: internal/smtp/client.go}, {edit: internal/auth/reset.go}, {edit: internal/auth/routes.go}]
@@ -69,7 +69,7 @@ cases:
             calls: [{edit: internal/invoices/export.go}]
             reply: The export now reuses ListInvoices and writes amounts in cents.
       - day: 3
-        cwd: /home/dana/code/lanternfish-api
+        cwd: /Users/dana/code/lanternfish-api
         turns:
           - prompt: Add rate limiting to the upload endpoint.
             calls: [{write: internal/ratelimit/memory.go}, {edit: internal/uploads/handler.go}]
