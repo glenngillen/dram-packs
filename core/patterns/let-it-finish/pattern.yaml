@@ -1,0 +1,70 @@
+# Let It Finish (Correcting course, rung 3). Full definition: definition.md.
+#
+# Recommends through Dram's propose block. A model reads the person's
+# history with no tools and proposes setup changes that make this way of
+# working the default (judge.md, kinds.yaml); Dram keeps only items whose
+# cited prompts clear the verify bar. It does not credit the person when
+# they already work this way: Seen, Forming and Established are not
+# reported. See definition.md, Detection.
+# detection, verify, confirm, enabled and version: Generated from authoring/propose/let-it-finish.yaml by tools/dram_pack_tools/propose.py; edit the spec, then rebuild.
+id: glenngillen/let-it-finish
+version: 2
+status: preview
+group: correcting-course
+rung: 3
+enabled: true
+opportunities: true
+
+detection:
+  model:
+    block: propose
+    prompt: judge.md
+    agents: agents.md
+    input:
+    - current
+    - setup
+    - history
+    window_days: 14
+    max_items: 2
+    kinds: kinds.yaml
+    effects: effects.yaml
+    may_cite:
+    - none
+    - project
+    - short-prompt
+verify:
+  min_occurrences: 3
+  min_sessions: 2
+confirm:
+  after_sessions: 3
+  fixed_when_rate_falls_by_percent: 50
+  reopen_when: rate_not_falling
+
+seen:
+  when: >
+    The person told the agent, before or during a piece of work, to decide
+    things that are easy to undo itself and named the steps that still need
+    them (for example "pick the names yourself and note them; only stop
+    before the migration"), and the agent then went past at least one such
+    choice without asking. A bare "yes" to a question, or switching
+    permission prompts off, is not this pattern.
+
+continuous:
+  held:
+    applies_when: >
+      The person's main sessions in the window reached choices that were easy
+      to undo while an instruction rule that the person or their team
+      configured said the agent decides them.
+    holds_when: >
+      The agent went past those choices without asking, noted what it chose,
+      and still stopped before every step the rule or another checkpoint
+      reserves for the person.
+    not_holding_when: >
+      The rule was in place but the agent still stopped for a choice it
+      covers, or it went ahead with a step reserved for the person.
+
+automate: >
+  Once you often tell the agent which decisions are its own, put it in your
+  instruction file, with the steps that still need you listed beside it.
+  This is a later step, offered once several patterns already happen on their
+  own; your checkpoints and ask rules stay in force.

@@ -4,12 +4,13 @@ kinds:
   tag: skill
   help: a subagent file in .claude/agents/ (for example reviewer.md) with read-only tools, optionally
     another model, whose prompt reviews the current diff for bugs without having written it and returns
-    findings
+    findings, with what it could not check
 - id: review-command
   tag: skill
   help: 'a slash command or skill that hands the current diff to a reviewer that did not write it (a reviewer
     subagent, or "context: fork" on another model) and stops for the person to act on findings before
-    committing'
+    committing; where it also fixes and reviews again, it stops after two rounds and lists what is still
+    open'
 - id: instructions
   tag: instructions
   help: a rule for CLAUDE.md or AGENTS.md that before committing or opening a pull request for a non-trivial

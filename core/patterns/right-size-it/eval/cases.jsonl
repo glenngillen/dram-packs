@@ -1,4 +1,5 @@
 {"id": "pos-101", "packet": "fixtures/pos-1.json", "expect": {"proposes": {"kind": "routine-command", "signal": "model"}}, "why": "routine docstring, version-bump and rename prompts on the premium model across two sessions; a lighter pinned command for routine work cites all three with the model signal"}
+{"id": "pos-102", "packet": "fixtures/pos-2.json", "expect": {"proposes": {"kind": "routine-effort", "signal": "none"}}, "why": "the same routine prompts, answered with a lower-effort command that keeps the model; with no signal for effort, the item is closed by hand"}
 {"id": "neg-101", "packet": "fixtures/neg-1.json", "expect": {"proposes": "nothing"}, "why": "two routine prompts in one session fall under the verify bar of three in two sessions"}
 {"id": "neg-102", "packet": "fixtures/neg-2.json", "expect": {"proposes": "nothing"}, "why": "a fabricated citation (S4:p1) is dropped, leaving two occurrences, under the bar"}
 {"id": "neg-103", "packet": "fixtures/neg-3.json", "expect": {"proposes": "nothing"}, "why": "the same citations with the model value claude-haiku-4-5, which served none of the cited prompts, so Dram rejects the item"}

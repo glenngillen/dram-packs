@@ -22,7 +22,7 @@ Keep the new content consumable by the existing Dram pack loader without changin
 ## Acceptance Criteria
 
 - [ ] The index and pack validate against the selected current CLI without schema or runtime edits.
-- [ ] The index and manifest use `glenngillen/core`; all 41 patterns use `glenngillen/<source-id>`.
+- [ ] The index and manifest use `glenngillen/core`; all 42 patterns use `glenngillen/<source-id>`.
 - [ ] Fully qualified IDs do not collide when loaded beside the built-in IaC and recommendation packs; `glenngillen/right-size-it` and `infracost/right-size-it` load together.
 - [ ] Every disabled pattern documents why it is disabled, which capabilities are missing and which behavior must be verified before enabling.
 - [ ] No unknown runtime field or block is included solely because `enabled` is false.

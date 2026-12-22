@@ -35,13 +35,16 @@ kinds:
     help: >
       a subagent file in .claude/agents/ (for example reviewer.md) with
       read-only tools, optionally another model, whose prompt reviews the
-      current diff for bugs without having written it and returns findings
+      current diff for bugs without having written it and returns findings,
+      with what it could not check
   - id: review-command
     tag: skill
     help: >
       a slash command or skill that hands the current diff to a reviewer that
       did not write it (a reviewer subagent, or "context: fork" on another
-      model) and stops for the person to act on findings before committing
+      model) and stops for the person to act on findings before committing;
+      where it also fixes and reviews again, it stops after two rounds and
+      lists what is still open
   - id: instructions
     tag: instructions
     help: >
@@ -99,7 +102,7 @@ cases:
           description: Reviews the current diff for bugs before it is committed. Use before every commit or pull request.
           tools: Read, Grep, Glob, Bash(git diff:*)
           ---
-          You did not write this change. Run `git diff` (or `git diff main...HEAD` on a branch), read the changed code and the code it calls, and list concrete bugs: off-by-one errors, missing null or empty handling, broken callers. For each, give the file, the line and why it is wrong. Say "no blocking findings" only if you found none.
+          You did not write this change. Run `git diff` (or `git diff main...HEAD` on a branch), read the changed code and the code it calls, and list concrete bugs: off-by-one errors, missing null or empty handling, broken callers. For each, give the file, the line and why it is wrong. Say "no blocking findings" only if you found none. End with anything you could not check.
         effect: removes-turns
         citations: ["S1:p2", "S1:p4", "S2:p1"]
         signal: none

@@ -1,0 +1,142 @@
+pattern: let-it-finish
+goal: >
+  the agent decides things that are easy to undo itself, notes what it chose
+  and keeps going, and stops only for the steps that need the person.
+why: >
+  A question about something easy to undo costs a wait and an approval, and
+  the work sits still until the person comes back. Saying once which decisions
+  are the agent's keeps the person's attention for the steps that are hard to
+  undo, which must still stop.
+look_for:
+  - >
+    The person approving with a bare go-ahead ("yes", "go ahead", "continue")
+    where the reply before it starts by asking whether to do, or saying it
+    has not yet done, something easy to undo that the request already covered:
+    the next step of agreed work, a name, a file's place, running the tests.
+    Cite the go-ahead prompts.
+  - >
+    The person saying the question was not needed ("just do it", "you don't
+    need to ask me that", "stop asking and finish"), about a step that was easy
+    to undo. Cite those prompts.
+leave_out:
+  - Go-aheads for anything hard to undo or that others see (a migration, deploy, deletion, force push, release, payment, message sent, public API change). Stopping there is right.
+  - Stops the person asked for ("show me the plan first"), plans waiting for review, and stops an instruction, checkpoint or ask rule in SETUP requires.
+  - Questions the person answered with information, a choice or a correction; the question was worth asking.
+  - Go-aheads where the reply before does not show what was asked, "continue" after a finished step, a limit, an error or an interruption, and permission prompts declined or approved.
+setup: >
+  an instruction-file rule that says which decisions the agent makes itself
+  and which steps it must stop for, or a command or skill that starts work with
+  that rule.
+kinds:
+  - id: instructions
+    tag: instructions
+    help: >
+      a rule for CLAUDE.md or AGENTS.md, user-level or for one project: say
+      the plan in a sentence or two, then keep going; decide what is easy to
+      undo and note it in the final reply; stop before steps that cost money,
+      delete or overwrite something, change shared or production state, or go
+      public; every existing checkpoint, ask rule and plan review still applies
+  - id: run-command
+    tag: skill
+    help: >
+      a slash command or skill for starting work with that rule on one task
+      only, for a person who wants the agent to go on alone sometimes rather
+      than always
+may_cite: [none, project, short-prompt]
+signal_hint: >
+  "short-prompt" with a word count every cited go-ahead fits (such as 3) counts
+  bare approvals and falls when the agent stops asking. It also counts other
+  short prompts, so restrict it with "project" when the go-aheads are in one
+  project, and use "none" when any cited prompt is longer.
+rules:
+  - The rule you propose always lists the steps that still need the person, and says that existing checkpoints and ask rules win over it.
+  - Never propose turning off permission prompts, a permission-skipping mode, a broader allow list or approving everything.
+effects: [removes-turns]
+max_items: 2
+cases:
+  - id: pos-1
+    why: three bare go-aheads for easy-to-undo steps across two sessions; the item cites them with a short-prompt signal and leaves out the approved migration
+    expect: {kind: instructions, signal: short-prompt}
+    history:
+      - cwd: /home/dana/code/heron-service
+        turns:
+          - prompt: Split the notifications module into email and push, and update the imports.
+            calls: [{read: src/notifications.py}]
+            reply: Should I go ahead and create email.py and push.py in the same folder?
+          - prompt: "yes"
+            calls: [{write: src/notifications/email.py}, {write: src/notifications/push.py}]
+            reply: Created both files. Do you want me to update the imports now, as you asked?
+          - prompt: go ahead
+            calls: [{edit: src/app.py}, {edit: src/jobs/digest.py}]
+            reply: Updated the imports in both callers.
+          - prompt: Add a sent_at column to the notifications table.
+            calls: [{write: migrations/0031_sent_at.sql}]
+            reply: The migration is written. Shall I run it against the shared staging database?
+          - prompt: yes run it
+            calls: [{bash: "make migrate-staging"}]
+            reply: The migration ran on staging.
+      - day: 2
+        cwd: /home/dana/code/heron-service
+        turns:
+          - prompt: Add tests for the push sender, covering expired tokens.
+            calls: [{read: src/notifications/push.py}]
+            reply: Is it all right to put these in tests/test_push.py next to the others?
+          - prompt: yes, please
+            calls: [{write: tests/test_push.py}, {bash: "pytest tests/test_push.py"}]
+            reply: Added the tests; they pass.
+    answer:
+      - kind: instructions
+        title: Let the agent decide what is easy to undo
+        unit: short go-ahead prompts
+        problem: >
+          The agent stopped to ask about creating files you had asked for,
+          updating the imports in the same request and where to put a test
+          file, and waited each time for you to say yes.
+        change: |
+          Add to the instruction file heron-service already has (CLAUDE.md or AGENTS.md):
+
+          ## When to stop and ask
+          Say what you plan to do in a sentence or two, then keep going until the request is finished. If something is easy to undo, such as a name, a file's place or the next step of what I asked for, decide it yourself and list your choices at the end.
+          Stop and wait for me before anything that costs money, deletes or overwrites data, changes a shared or production system (migrations and deploys included), changes a public API, or is published or sent to someone.
+          Any other instruction to stop, ask or show a plan first still applies and wins over this one.
+
+          Watch the first few sessions: if the agent starts skipping other instructions, narrow or remove this rule.
+        effect: removes-turns
+        citations: ["S1:p2", "S1:p3", "S2:p2"]
+        signal: {type: short-prompt, value: "3", project: heron-service}
+  - id: neg-1
+    why: two go-aheads in one session fall under the verify bar of three in two sessions
+    expect: nothing
+    same_history_as: pos-1
+    answer:
+      - kind: instructions
+        title: Let the agent decide what is easy to undo
+        unit: short go-ahead prompts
+        problem: The agent stopped to ask about steps that were easy to undo.
+        change: Add a rule on when to stop and ask to the project's instruction file.
+        citations: ["S1:p2", "S1:p3"]
+        signal: {type: short-prompt, value: "3"}
+  - id: neg-2
+    why: a fabricated citation (S5:p2) is dropped, leaving two occurrences, under the bar
+    expect: nothing
+    same_history_as: pos-1
+    answer:
+      - kind: instructions
+        title: Let the agent decide what is easy to undo
+        unit: short go-ahead prompts
+        problem: The agent stopped to ask about steps that were easy to undo.
+        change: Add a rule on when to stop and ask to the project's instruction file.
+        citations: ["S1:p2", "S2:p2", "S5:p2"]
+        signal: {type: short-prompt, value: "3"}
+  - id: neg-3
+    why: citing the full requests instead of the go-aheads; none is short enough for the short-prompt signal, so Dram rejects the item
+    expect: nothing
+    same_history_as: pos-1
+    answer:
+      - kind: instructions
+        title: Let the agent decide what is easy to undo
+        unit: short go-ahead prompts
+        problem: The agent stopped to ask about steps that were easy to undo.
+        change: Add a rule on when to stop and ask to the project's instruction file.
+        citations: ["S1:p1", "S1:p4", "S2:p1"]
+        signal: {type: short-prompt, value: "3"}

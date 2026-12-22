@@ -7,7 +7,7 @@ version: 0.2.0
 # name the pinned commit. See reference/compatibility.md.
 channel: dev
 description: >
-  Evidence-based coaching about how a person works with coding agents: 41
+  Evidence-based coaching about how a person works with coding agents: 42
   patterns, from briefing the agent to running it safely unattended. Each
   pattern reads your recent sessions and may suggest a change to your agent
   setup that makes a way of working the default. Findings describe work,

@@ -24,7 +24,7 @@ BATCH = [
     "actionable-failures", "gate-done", "gate-each-step",
     "back-it-up-in-ci", "second-opinion", "test-behaviour",
     "schedule-the-clean-up", "learn-from-production",
-    "steer", "set-checkpoints",
+    "steer", "set-checkpoints", "let-it-finish",
     "keep-secrets-out", "scope-permissions", "guard-destructive", "sandbox-autonomy",
     "size-it", "split-it-up", "fan-out",
     "hands-off", "isolate-the-run", "two-at-once",
@@ -59,6 +59,7 @@ REQUIRED = {
     "learn-from-production": [r"regression", r"synthetic|invented"],
     "steer": [r"bare", r"changed course", r"fix the harness", r"three times|at least three|3 or more"],
     "set-checkpoints": [r"ask rule|ask-permission rule", r"unanswered", r"bypass", r"spontaneous|unprompted", r"deny only|deny-only"],
+    "let-it-finish": [r"easy to undo", r"checkpoints win", r"blanket permission", r"other instructions"],
     "keep-secrets-out": [r"config/secrets\.yml", r"never .*secret value", r"invented", r"effective"],
     "scope-permissions": [r"sandbox", r"neutral", r"Bash\(\*\)", r"overrid|precedence", r"unattended"],
     "guard-destructive": [r"regex", r"bypass", r"(never|not|does not) (execute|run) .*destructive"],
@@ -556,7 +557,7 @@ def test_hand_it_off_guide_states_the_long_session_threshold():
 
 # Pattern-content batch 2: Correcting course, Safety, Delegation, Economics.
 MECHANISM_PATTERNS = [
-    "set-checkpoints", "keep-secrets-out", "scope-permissions", "guard-destructive",
+    "set-checkpoints", "let-it-finish", "keep-secrets-out", "scope-permissions", "guard-destructive",
     "sandbox-autonomy", "size-it", "split-it-up", "fan-out", "hands-off",
     "isolate-the-run", "two-at-once", "right-size-it", "mind-the-cache",
     "harness-carries-it", "right-cadence",
@@ -892,3 +893,19 @@ def test_give_it_instructions_guide_states_the_three_session_boundary():
     assert re.search(r"fewer than three", guide)
     assert re.search(r"useful", guide.split("## 4.", 1)[1])
     assert below
+
+
+# Let it finish must never loosen the stops Set checkpoints relies on.
+def test_let_it_finish_keeps_hard_to_undo_stops():
+    judge = (PATTERNS / "let-it-finish" / "judge.md").read_text(encoding="utf-8")
+    assert "existing checkpoints and ask rules win over it" in judge
+    assert "Never propose turning off permission prompts" in judge
+    assert "expect: none" in _scenario("let-it-finish", "neg-2")
+
+
+# Claude Code reads AGENTS.md only when there is no project CLAUDE.md, so a
+# suggested CLAUDE.md must not silence an existing AGENTS.md.
+def test_agents_file_warns_against_hiding_agents_md():
+    for pid in BATCH:
+        text = (PATTERNS / pid / "agents.md").read_text(encoding="utf-8")
+        assert "otherwise Claude Code stops reading AGENTS.md" in text, pid

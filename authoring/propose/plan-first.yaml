@@ -17,14 +17,21 @@ look_for:
   - >
     The same correction of approach coming back across sessions, which a plan
     read before the edits would have caught.
+  - >
+    The agent adding work the person did not ask for (an extra refactor, a new
+    file or dependency, a change to code the request did not mention), which
+    the person then had it undo ("I only asked for the button", "revert the
+    rest"). Cite the prompts undoing the extra work.
 leave_out:
   - One-file changes, and corrections of detail a plan would not show (a typo, a name, a failing test fixed in place).
   - Changes where the person asked for a plan first, or the agent proposed one and the person answered it before edits began.
+  - Extra work the person kept or thanked the agent for, and edits the request could not work without (a caller of a renamed function, a test for the change).
   - Sessions in plan mode, and any prompt whose reply was a plan rather than edits.
 setup: >
   a planning rule in an instruction file (propose a plan and wait for review
   before editing more than one file), a command or skill that asks for a plan,
-  or "defaultMode": "plan" in Claude Code permissions.
+  or "defaultMode": "plan" in Claude Code permissions. For extra work, a rule
+  that keeps the agent to what was asked.
 kinds:
   - id: instructions
     tag: instructions
@@ -32,6 +39,13 @@ kinds:
       a rule for CLAUDE.md or AGENTS.md, user-level or for one project, that
       has the agent propose a plan and wait for review before editing more
       than one file
+  - id: scope-rule
+    tag: instructions
+    help: >
+      a rule for CLAUDE.md or AGENTS.md, user-level or for one project, that
+      has the agent do what was asked, list other work worth doing at the end
+      and leave it alone; for extra work the person had undone, where a plan
+      would be more than the change needs
   - id: plan-command
     tag: skill
     help: >
@@ -87,6 +101,48 @@ cases:
 
           ## Changes across files
           Before editing more than one file, list the files you will change and what you will change in each, note anything you are unsure about, and wait for my review. Do not edit until I reply.
+        effect: removes-turns
+        citations: ["S1:p2", "S1:p4", "S2:p2"]
+        signal: none
+  - id: pos-2
+    why: three prompts undoing work nobody asked for, across two sessions; a scope rule cites all three
+    expect: {kind: scope-rule, signal: none}
+    history:
+      - cwd: /home/dana/code/slate-ui
+        turns:
+          - prompt: Add a copy button to the API key field.
+            calls: [{edit: src/keys/KeyField.tsx}, {edit: src/ui/Button.tsx}, {edit: src/ui/theme.ts}]
+            reply: Added the copy button and restyled the shared Button to match.
+          - prompt: I only asked for the copy button. Put the shared Button back how it was.
+            calls: [{edit: src/ui/Button.tsx}, {edit: src/ui/theme.ts}]
+            reply: Restored the shared Button.
+          - prompt: Fix the wrong plural in the empty state text.
+            calls: [{edit: src/keys/Empty.tsx}, {write: src/i18n/plural.ts}]
+            reply: Fixed the text and added a pluralisation helper.
+          - prompt: Remove the helper, one word was wrong. Just fix the word.
+            calls: [{bash: "git rm -f src/i18n/plural.ts"}, {edit: src/keys/Empty.tsx}]
+            reply: Removed the helper; only the word changed.
+      - day: 2
+        cwd: /home/dana/code/slate-ui
+        turns:
+          - prompt: Sort the keys table by last used.
+            calls: [{edit: src/keys/Table.tsx}, {edit: src/keys/api.ts}]
+            reply: The table sorts by last used, and I moved its data loading to a new hook.
+          - prompt: Undo the data loading change, I didn't ask for that. Keep the sort.
+            calls: [{edit: src/keys/api.ts}, {edit: src/keys/Table.tsx}]
+            reply: Data loading is back as it was and the sort stays.
+    answer:
+      - kind: scope-rule
+        title: Keep the agent to what you asked for
+        unit: prompts undoing work you did not ask for
+        problem: >
+          The agent restyled a shared button, added a helper and moved data
+          loading while making small changes, and you had it undo each one.
+        change: |
+          Add to the instruction file slate-ui already has (CLAUDE.md or AGENTS.md):
+
+          ## Scope
+          Do what I asked. If you notice other work worth doing, list it at the end and leave it alone. Edits the request cannot work without, such as callers of something you renamed, are part of it.
         effect: removes-turns
         citations: ["S1:p2", "S1:p4", "S2:p2"]
         signal: none

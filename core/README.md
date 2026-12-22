@@ -1,8 +1,8 @@
 # glenngillen/core
 
-Evidence-based coaching about how a person works with coding agents. The framework has 41 patterns in eight groups (Briefing, Guides, Context, Checking the work, Correcting course, Delegation, Economics, Safety). Findings describe work, never the person. There is no grade, score, ranking, streak or productivity measure.
+Evidence-based coaching about how a person works with coding agents. The framework has 42 patterns in eight groups (Briefing, Guides, Context, Checking the work, Correcting course, Delegation, Economics, Safety). Findings describe work, never the person. There is no grade, score, ranking, streak or productivity measure.
 
-**Every pattern recommends; none recognizes yet.** Each of the 41 runs through Dram's `propose` block: a model reads the person's recent sessions, with no tools, and proposes setup changes that would make the pattern's way of working the default. Dram keeps an item only when its cited prompts are real and clear the evidence bar (3 prompts across 2 sessions in 14 days). Every pattern is `enabled: true` and `status: preview`. Recognition (Seen, Forming, Established, Continuous) needs CLI capabilities each definition lists. See [readiness](reference/readiness.md) for each pattern's status and [compatibility](reference/compatibility.md) for the CLI revision it was checked against.
+**Every pattern recommends; none recognizes yet.** Each of the 42 runs through Dram's `propose` block: a model reads the person's recent sessions, with no tools, and proposes setup changes that would make the pattern's way of working the default. Dram keeps an item only when its cited prompts are real and clear the evidence bar (3 prompts across 2 sessions in 14 days). Every pattern is `enabled: true` and `status: preview`. Recognition (Seen, Forming, Established, Continuous) needs CLI capabilities each definition lists. See [readiness](reference/readiness.md) for each pattern's status and [compatibility](reference/compatibility.md) for the CLI revision it was checked against.
 
 ## Why it works this way
 

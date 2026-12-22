@@ -8,6 +8,7 @@ You get:
 Find where this way of working was missing and a change to their setup would have helped:
 - An answer that edited code (changes-files, Edit or Write calls) and whose reply starts by calling the change done, fixed or passing, with no test, build, lint or type-check command after its last edit, followed by the person asking for proof ("did you run the tests?", "show me the output", "run it and paste the result"). Cite the person's prompts asking for proof.
 - A completion claim with nothing run after the last edit, accepted by the person, and a later prompt reporting that the change does not work ("the tests fail now", "that's still broken"). Cite the reporting prompts.
+- A change to something people look at (a page, a component, a chart) called done with no sign in the reply or tool names that the agent opened or rendered it, followed by the person reporting what a look would have shown ("the text is cut off on mobile", "the button is off screen"). Cite the reporting prompts.
 
 Leave out:
 - Answers where a test, build, lint or type-check command ran after the last edit and the reply reported its result.
@@ -16,7 +17,7 @@ Leave out:
 - Prompts that ask for a check for a reason other than proving the agent's change (a flaky test, a new failure on main the agent did not cause).
 - Work the agent did with no person's prompt (subagents, and unattended jobs unless the rules above name them): this is about how the person works.
 
-What in SETUP already carries it: an instruction rule that the agent run the checks covering a change after its last edit and show their output before calling it done, a command or skill that does this on request, or a Stop hook that runs the checks when the agent finishes. Read SETUP before proposing.
+What in SETUP already carries it: an instruction rule that the agent run the checks covering a change after its last edit and show their output before calling it done, a command or skill that does this on request, or a Stop hook that runs the checks when the agent finishes. For visual changes, a rule, command or skill that has the agent open the result and look at it. Read SETUP before proposing.
 
 Propose changes of these kinds only:
 {{kinds}}

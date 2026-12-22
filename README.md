@@ -1,8 +1,8 @@
 # glenngillen dram packs
 
-Coaching packs for [Dram](https://github.com/infracost/dram), the CLI that looks at how a person works with coding agents. This repository offers one pack, **`glenngillen/core`**, from a framework of 41 coaching patterns in eight groups (Briefing, Guides, Context, Checking the work, Correcting course, Delegation, Economics, Safety), from briefing the agent to running it safely unattended.
+Coaching packs for [Dram](https://github.com/infracost/dram), the CLI that looks at how a person works with coding agents. This repository offers one pack, **`glenngillen/core`**, from a framework of 42 coaching patterns in eight groups (Briefing, Guides, Context, Checking the work, Correcting course, Delegation, Economics, Safety), from briefing the agent to running it safely unattended.
 
-**Every pattern recommends; none recognizes yet.** Each of the 41 runs through Dram's `propose` block: a model reads your recent sessions, with no tools, and proposes changes to your agent setup (an instruction rule, a command or skill, a hook, a setting) that would make that way of working the default. Dram keeps a suggestion only when the prompts it cites are real and clear its evidence bar: at least 3 prompts across 2 sessions in the last 14 days. Dram cannot yet credit you when you already work a way a pattern describes, so there are no Seen, Forming or Established stages.
+**Every pattern recommends; none recognizes yet.** Each of the 42 runs through Dram's `propose` block: a model reads your recent sessions, with no tools, and proposes changes to your agent setup (an instruction rule, a command or skill, a hook, a setting) that would make that way of working the default. Dram keeps a suggestion only when the prompts it cites are real and clear its evidence bar: at least 3 prompts across 2 sessions in the last 14 days. Dram cannot yet credit you when you already work a way a pattern describes, so there are no Seen, Forming or Established stages.
 
 Findings describe work, never the person. There is no grade, score, ranking, streak or productivity measure, and no promise of savings.
 
@@ -14,7 +14,7 @@ Four separate things, each with its own evidence. One never implies the next.
 
 | State | This release | Evidence |
 | --- | --- | --- |
-| **Content available** | All 41 patterns: definition, coaching copy (`text.yaml`), guide, the recommendation prompt (`judge.md`) and evaluation cases. | The files under [`core/patterns/`](core/patterns). |
+| **Content available** | All 42 patterns: definition, coaching copy (`text.yaml`), guide, the recommendation prompt (`judge.md`) and evaluation cases. | The files under [`core/patterns/`](core/patterns). |
 | **Structurally valid** | Yes, against the pinned CLI revision `80ec856`. Once trusted, the pack loads beside the built-in `infracost/iac` and `infracost/recommend` packs without an ID collision. | `dram pack validate` and `dram pack show`; see [compatibility](core/reference/compatibility.md#checks-run). |
 | **Evaluable** | Partly. Each pattern's propose cases replay a hand-recorded model answer against a fixture and pass, so `dram pack eval core` is green. They test Dram's verification of an answer (citations, evidence bar, signal, vocabulary, no-grade rule), **not** whether the model would write that answer. The recognition cases stay unevaluable. | `dram pack eval core`; see [readiness](core/reference/readiness.md). |
 | **Active** | Yes, as preview. Every pattern is `enabled: true`, `status: preview`. A refresh makes one model call per pattern per agent account. Estimated on one machine, on Dram's default `claude-opus-5-5`, that is about $2.72 per pattern per refresh, while added packs may spend $5 per 30 days at Dram's default budget, so most patterns are skipped unless you raise `budget.usd_30d` or `budget.added_percent`. None of the prompts has yet been run against real history. | `pattern.yaml` in each pattern; [compatibility](core/reference/compatibility.md#how-each-pattern-runs). |
@@ -32,7 +32,7 @@ From a clone of this repository, with `dram` built at the pinned revision:
 ```sh
 dram pack validate .              # the index (dram.yaml) and the pack it offers
 dram pack validate core           # the pack, loaded beside the built-in packs
-dram pack show --dir core         # its 41 patterns, each enabled as preview with a propose block
+dram pack show --dir core         # its 42 patterns, each enabled as preview with a propose block
 dram pack eval core               # every propose case passes; recognition cases are unevaluable
 ```
 
@@ -57,7 +57,7 @@ dram pack list                    # glenngillen/core beside the built-in packs
 | Path | What it holds |
 | --- | --- |
 | [`dram.yaml`](dram.yaml) | The repository index: one entry, `glenngillen/core` at `core`. |
-| [`core/`](core) | The pack: `pack.yaml`, `groups.yaml`, the 41 `patterns/<source-id>/`, and [`reference/`](core/reference) (evidence contract, parameters, progression, outcomes, verification scenarios, compatibility, readiness). See [core/README.md](core/README.md). |
+| [`core/`](core) | The pack: `pack.yaml`, `groups.yaml`, the 42 `patterns/<source-id>/`, and [`reference/`](core/reference) (evidence contract, parameters, progression, outcomes, verification scenarios, compatibility, readiness). See [core/README.md](core/README.md). |
 | [`authoring/propose/`](authoring/propose) | One spec per pattern, from which its recommendation prompt, vocabulary, schema and propose cases are generated. Not packaged. See [authoring/propose/README.md](authoring/propose/README.md). |
 | [`specs/`](specs) | The requirements the pack was written from. Not packaged. |
 | [`tools/`](tools), [`tests/`](tests), [`scripts/`](scripts) | Local authoring checks. Not packaged; the pack itself holds only YAML, Markdown and JSON data. |

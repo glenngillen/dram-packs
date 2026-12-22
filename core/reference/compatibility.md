@@ -59,19 +59,19 @@ What that means in a run:
 
 ## Checks run
 
-Run on 2026-12-08 in this repository, against the pinned build at `.tmp/dram` (`dram version` prints `dram dev`):
+Run on 2026-12-23 in this repository, against the pinned build at `.tmp/dram` (`dram version` prints `dram dev`):
 
 | Command | Result | What it shows |
 | --- | --- | --- |
-| `.tmp/dram pack validate .` | exit 0: `dram.yaml is valid: 1 pack offered`, `glenngillen/core 0.2.0 41 patterns` | The index and the pack it names load. Structural only. |
-| `.tmp/dram pack validate core` | exit 0: `glenngillen/core 0.2.0 is valid: 41 patterns` | The pack loads beside the built-in packs: ID scoping, collisions, judge placeholders, kinds and effects files, and the writes schema are accepted. Structural only. |
-| `.tmp/dram pack show --dir core --json` | 41 patterns, each `enabled: true`, `status: preview`, each with one `propose` block | Each pattern loads with its model block. |
-| `.tmp/dram pack eval core --json` | exit 0 (green): 155 passed, 0 failed, 0 errors, 607 unevaluable | Every propose case passes against its recorded answer: positives survive verification, and negatives (under the bar, a fabricated citation, a mismatched signal, a grade word) are rejected. **This tests Dram's verification, not the prompts**: the answers are hand-written. The 607 recognition cases are reported unevaluable, each with its reason. |
+| `.tmp/dram pack validate .` | exit 0: `dram.yaml is valid: 1 pack offered`, `glenngillen/core 0.2.0 42 patterns` | The index and the pack it names load. Structural only. |
+| `.tmp/dram pack validate core` | exit 0: `glenngillen/core 0.2.0 is valid: 42 patterns` | The pack loads beside the built-in packs: ID scoping, collisions, judge placeholders, kinds and effects files, and the writes schema are accepted. Structural only. |
+| `.tmp/dram pack show --dir core --json` | 42 patterns, each `enabled: true`, `status: preview`, each with one `propose` block | Each pattern loads with its model block. |
+| `.tmp/dram pack eval core --json` | exit 0 (green): 162 passed, 0 failed, 0 errors, 621 unevaluable | Every propose case passes against its recorded answer: positives survive verification, and negatives (under the bar, a fabricated citation, a mismatched signal, a grade word) are rejected. **This tests Dram's verification, not the prompts**: the answers are hand-written. The 621 recognition cases are reported unevaluable, each with its reason. |
 | `.tmp/dram --state-dir <tmp> pack show --json`, with the pack copied to `<tmp>/packs/glenngillen/core` and recorded in `<tmp>/packs.json` as from `github.com/glenngillen/dram-packs` | exit 0, but `glenngillen/core` is left out: `not an allowed source; dram pack trust glenngillen/core opts in to it` | The trust rule applies to this pack as it would after a real install. |
 | The same, after `.tmp/dram --state-dir <tmp> pack trust glenngillen/core`, then `pack list --json` and `pack show --json --blocks` | exit 0: `glenngillen/core` (trust `unverified`), `infracost/iac` and `infracost/recommend` load together; no duplicate pattern IDs; the built-in packs' views are unchanged | The pack loads beside the built-in packs as an installed, opted-in pack would. This simulates the installed layout; it is **not** a network install. |
-| `.tmp/dram --state-dir <tmp> recs refresh --estimate --json`, with the pack trusted | exit 0: 164 calls planned, about $111 for full reads | What a refresh would spend on this machine's history; no model was called. See [how each pattern runs](#how-each-pattern-runs). |
+| `.tmp/dram --state-dir <tmp> recs refresh --estimate --json`, with the pack trusted | Not re-run on 2026-12-23. On 2026-12-08, with 41 patterns: exit 0, 164 calls planned, about $111 for full reads | What a refresh would spend on this machine's history; no model was called. See [how each pattern runs](#how-each-pattern-runs). |
 | Pack-wide rejection scenarios ([verification scenarios](verification.md)) | 8 scenarios, all unevaluable | They are about recognitions, which no pattern makes; their recommendation counterparts are listed there. |
-| `bash scripts/run-tests.sh` | 445 passed, 0 skipped (with the pinned checkout and `.tmp/dram` present) | Local structural checks across all 41 patterns, including that every generated file matches its spec. **Not an evaluation**, and no model is called. |
+| `bash scripts/run-tests.sh` | 450 passed, 0 skipped (with the pinned checkout and `.tmp/dram` present) | Local structural checks across all 42 patterns, including that every generated file matches its spec. **Not an evaluation**, and no model is called. |
 
 The content tests in `tests/content/` re-run the CLI commands above (the integration ones in a temporary state directory) when `.tmp/dram` exists, and read the schema and registry from the pinned checkout (override with `DRAM_CLI_CHECKOUT`). Without them, those tests are skipped and say so.
 

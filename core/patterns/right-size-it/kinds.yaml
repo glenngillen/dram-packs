@@ -8,3 +8,7 @@ kinds:
   tag: model
   help: a lighter default "model" in settings for a project whose work is mostly routine, with an instruction-file
     note on when to switch to the premium model for hard work
+- id: routine-effort
+  tag: skill
+  help: a slash command or skill for one kind of routine work with a lower "effort" in its front matter,
+    keeping the person's model; for a person whose SETUP sets a high effort for everything

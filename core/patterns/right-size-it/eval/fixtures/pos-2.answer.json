@@ -1,0 +1,28 @@
+{
+  "items": [
+    {
+      "same_as": "",
+      "kind": "routine-effort",
+      "title": "Run routine edits at a lower effort",
+      "unit": "routine prompts under a high effort setting",
+      "problem": "You asked for docstrings, a version bump and a rename in a setup that uses high effort for everything.",
+      "change": "Create .claude/commands/routine.md:\n\n---\ndescription: Routine edits (docstrings, renames, version bumps) at a lower effort\neffort: low\n---\nMake this routine change: $ARGUMENTS\nKeep the change minimal and run the project's tests afterwards. If the task turns out to need design decisions, stop and say so.\n\nIf results get worse, raise the effort to medium.",
+      "existing": "",
+      "effect": "reduces-work",
+      "from_model": "",
+      "to_model": "",
+      "citations": [
+        "S1:p2",
+        "S1:p3",
+        "S2:p1"
+      ],
+      "signal": {
+        "type": "none",
+        "value": "",
+        "project": ""
+      },
+      "share": 0,
+      "forks": ""
+    }
+  ]
+}

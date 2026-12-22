@@ -8,14 +8,16 @@ You get:
 Find where this way of working was missing and a change to their setup would have helped:
 - A prompt asking for a change across several files whose answer edited files straight away (changes-files, Edit or Write calls), followed within a few prompts by the person correcting the approach: undoing it, redirecting it, or saying a file should not have changed. Cite the correcting prompts.
 - The same correction of approach coming back across sessions, which a plan read before the edits would have caught.
+- The agent adding work the person did not ask for (an extra refactor, a new file or dependency, a change to code the request did not mention), which the person then had it undo ("I only asked for the button", "revert the rest"). Cite the prompts undoing the extra work.
 
 Leave out:
 - One-file changes, and corrections of detail a plan would not show (a typo, a name, a failing test fixed in place).
 - Changes where the person asked for a plan first, or the agent proposed one and the person answered it before edits began.
+- Extra work the person kept or thanked the agent for, and edits the request could not work without (a caller of a renamed function, a test for the change).
 - Sessions in plan mode, and any prompt whose reply was a plan rather than edits.
 - Work the agent did with no person's prompt (subagents, and unattended jobs unless the rules above name them): this is about how the person works.
 
-What in SETUP already carries it: a planning rule in an instruction file (propose a plan and wait for review before editing more than one file), a command or skill that asks for a plan, or "defaultMode": "plan" in Claude Code permissions. Read SETUP before proposing.
+What in SETUP already carries it: a planning rule in an instruction file (propose a plan and wait for review before editing more than one file), a command or skill that asks for a plan, or "defaultMode": "plan" in Claude Code permissions. For extra work, a rule that keeps the agent to what was asked. Read SETUP before proposing.
 
 Propose changes of these kinds only:
 {{kinds}}

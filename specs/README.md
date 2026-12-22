@@ -1,6 +1,6 @@
 # Specifications: architecture overview and index
 
-This repository holds the declarative **`glenngillen/core`** Dram pack: 41 evidence-based coaching patterns about how a person uses coding agents, in eight ordered groups. It contains pack content and local authoring tools only. The Dram CLI, its loader, detectors, evaluator, recommendation engine, signing and publishing live elsewhere and are external dependencies.
+This repository holds the declarative **`glenngillen/core`** Dram pack: 42 evidence-based coaching patterns about how a person uses coding agents, in eight ordered groups. It contains pack content and local authoring tools only. The Dram CLI, its loader, detectors, evaluator, recommendation engine, signing and publishing live elsewhere and are external dependencies.
 
 The specifications in this directory are the authoritative requirements. This page describes how the repository is laid out and links every specification.
 
@@ -28,7 +28,7 @@ A pattern that is authored and structurally valid is **not** a working detector.
 | `core/patterns/<source-id>/` | Proposed | `pattern.yaml`, `text.yaml`, `guide.md`, `eval/cases.jsonl`, and `judge.md` for model-judged patterns. Pattern IDs are `glenngillen/<source-id>`. |
 | `core/` reference Markdown | Proposed | Shared evidence, progression, parameter and outcome contracts that each pattern links to. |
 | `tools/dram_pack_tools/` | Present | Python authoring helpers: strict YAML/JSONL readers, contained-reference and tree-hygiene checks, JSON Schema diagnostics, catalogue coverage. Never shipped inside `core/`. |
-| `tools/catalogue.yaml` | Present | The 41 source IDs in group and rung order, plus the `require_complete` switch for incremental coverage. |
+| `tools/catalogue.yaml` | Present | The 42 source IDs in group and rung order, plus the `require_complete` switch for incremental coverage. |
 | `tests/unit/` | Present | Pure tests of the tools against synthetic temporary trees. |
 | `tests/content/` | Present | Read-only structural checks of this repository's real content. |
 | `scripts/run-tests.sh` | Present | Runs both test tiers through `uv`. |
@@ -46,7 +46,7 @@ The `core/` files follow the current Dram conventions recorded in [requirements 
 
 | Spec | Topic |
 | --- | --- |
-| [Core catalogue](core-catalogue.md) | Scope: 41 patterns, eight groups, content-only delivery, no scoring. |
+| [Core catalogue](core-catalogue.md) | Scope: 42 patterns, eight groups, content-only delivery, no scoring. |
 | [Pack compatibility](pack-compatibility.md) | Loader conventions, `glenngillen/*` identity, disabled baseline, supported blocks and placeholders. |
 | [Pattern evidence](pattern-evidence.md) | Attribution, person-authored citations, opportunities, mechanisms in place/applied/held, privacy. |
 | [Pattern progression](pattern-progression.md) | Seen, Forming, Established, Continuous; stage-dependent completion; automation gate. |
@@ -111,6 +111,7 @@ Source IDs equal spec file names. Order within a group is the rung order.
 | --- | --- | --- |
 | 1 | `steer` | [Steer, Don't Stop](steer.md) |
 | 2 | `set-checkpoints` | [Set Checkpoints](set-checkpoints.md) |
+| 3 | `let-it-finish` | [Let It Finish](let-it-finish.md) |
 
 ### Delegation
 

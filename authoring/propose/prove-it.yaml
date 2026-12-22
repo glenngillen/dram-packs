@@ -19,6 +19,12 @@ look_for:
     A completion claim with nothing run after the last edit, accepted by the
     person, and a later prompt reporting that the change does not work ("the
     tests fail now", "that's still broken"). Cite the reporting prompts.
+  - >
+    A change to something people look at (a page, a component, a chart)
+    called done with no sign in the reply or tool names that the agent opened
+    or rendered it, followed by the person reporting what a look would have
+    shown ("the text is cut off on mobile", "the button is off screen"). Cite
+    the reporting prompts.
 leave_out:
   - Answers where a test, build, lint or type-check command ran after the last edit and the reply reported its result.
   - Answers that changed no code (discussion, reading code, documentation-only edits), and replies that made no claim that the change was done or working.
@@ -28,7 +34,8 @@ setup: >
   an instruction rule that the agent run the checks covering a change after
   its last edit and show their output before calling it done, a command or
   skill that does this on request, or a Stop hook that runs the checks when
-  the agent finishes.
+  the agent finishes. For visual changes, a rule, command or skill that has
+  the agent open the result and look at it.
 kinds:
   - id: instructions
     tag: instructions
@@ -44,6 +51,14 @@ kinds:
       a slash command or skill the person runs after "done" that has the agent
       run the checks covering the files it changed, after its last edit, and
       paste the actual output rather than a summary
+  - id: visual-check
+    tag: skill
+    help: >
+      a slash command or skill that has the agent open or render the changed
+      page or component at named sizes (for example desktop and a phone
+      width), look at each screenshot, fix what is cut off, overlapping or
+      broken, and say what it could not check; use only a browser or
+      screenshot tool that SETUP or HISTORY shows, or have the agent ask for one
 may_cite: [none, project]
 signal_hint: >
   Asking for proof is judged from prompt text and reply starts, so "none" is
@@ -94,6 +109,50 @@ cases:
           After your last edit to code, run `npm test` (and any other check that covers the files you changed). Show the command and the summary lines of its output in your reply. If anything fails, say so first and do not describe the change as done.
         effect: removes-turns
         citations: ["S1:p2", "S1:p4", "S2:p2"]
+        signal: none
+  - id: pos-2
+    why: three reports of visible breakage after UI changes called done without a look, across two sessions; a visual check command cites all three
+    expect: {kind: visual-check, signal: none}
+    history:
+      - cwd: /home/dana/code/marram-ui
+        turns:
+          - prompt: Redo the pricing cards as a three column layout.
+            calls: [{edit: src/pricing/Cards.tsx}, {bash: "npm test"}]
+            reply: Done, the pricing cards use three columns and tests pass.
+          - prompt: On my phone the third card is cut off. Fix it.
+            calls: [{edit: src/pricing/Cards.tsx}]
+            reply: Fixed, the cards stack on small screens.
+          - prompt: Now the prices overlap the plan names on mobile.
+            calls: [{edit: src/pricing/Cards.tsx}]
+            reply: Fixed the spacing.
+      - day: 2
+        cwd: /home/dana/code/marram-ui
+        turns:
+          - prompt: Add a banner for the annual plan.
+            calls: [{edit: src/pricing/Banner.tsx}, {bash: "npm test"}]
+            reply: Done, the banner shows above the cards.
+          - prompt: The banner covers the navigation. Did you look at the page?
+            calls: [{edit: src/pricing/Banner.tsx}]
+            reply: I had not opened it. The banner now sits below the navigation.
+    answer:
+      - kind: visual-check
+        title: Have the agent look at the page before it says done
+        unit: visible problems reported after a change was called done
+        problem: >
+          The pricing cards and the banner were called done on passing tests,
+          and you then found a cut-off card, overlapping text and a covered
+          navigation bar by opening the page.
+        change: |
+          Create .claude/commands/look.md in marram-ui:
+
+          ---
+          description: Open the changed page and check how it looks before calling it done
+          ---
+          Open each page you changed at a desktop width and at 390px wide, using the browser or screenshot tool available here. If there is none, say so and ask me how to view it; do not claim you looked.
+          Look at every screenshot. Fix text that is cut off, overlaps, sideways scrolling and covered controls, then look again.
+          Tell me which pages and widths you checked and what you could not check.
+        effect: removes-turns
+        citations: ["S1:p2", "S1:p3", "S2:p2"]
         signal: none
   - id: neg-1
     why: two requests in one session fall under the verify bar of three in two sessions

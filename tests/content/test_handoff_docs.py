@@ -44,7 +44,7 @@ ACTIVATION_CANDIDATES = [
     "guard-destructive",
     "isolate-the-run",
 ]
-OVERCLAIMS = re.compile(r"\b(is|are) (signed|published|stable|official)\b|officially|runnable preview|\b41 working\b", re.I)
+OVERCLAIMS = re.compile(r"\b(is|are) (signed|published|stable|official)\b|officially|runnable preview|\b42 working\b", re.I)
 
 
 def section(text, heading):
@@ -117,5 +117,5 @@ def test_compatibility_records_the_integration_and_eval_results():
     cases = [c for pid in load_catalogue(CATALOGUE).ids for c in load_jsonl(PATTERNS / pid / "eval" / "cases.jsonl")]
     runs = sum(isinstance(c["expect"], dict) for c in cases)
     assert f"{runs} passed" in checks and f"{len(cases) - runs} unevaluable" in checks and "exit 0" in checks
-    assert "41 patterns" in checks
+    assert "42 patterns" in checks
     assert "verification.md" in checks

@@ -1,6 +1,6 @@
 """Complete-catalogue gate over the real pack (structural only).
 
-From the integration slice on, every one of the 41 catalogue patterns must be
+From the integration slice on, every one of the 42 catalogue patterns must be
 present, in order, and recommending through propose. Passing here is content
 lint, never an evaluation verdict.
 """
@@ -43,9 +43,9 @@ def test_completeness_is_now_required_and_nothing_is_pending(catalogue):
     assert report.problems() == []
 
 
-def test_catalogue_holds_exactly_41_unique_qualified_ids_in_catalogue_order(catalogue):
+def test_catalogue_holds_exactly_42_unique_qualified_ids_in_catalogue_order(catalogue):
     ids = [load_yaml(PATTERNS / pid / "pattern.yaml")["id"] for pid in catalogue.ids]
-    assert len(ids) == len(set(ids)) == 41
+    assert len(ids) == len(set(ids)) == 42
     assert ids == [f"glenngillen/{pid}" for pid in catalogue.ids]
     assert sorted(p.name for p in PATTERNS.iterdir() if p.is_dir()) == sorted(catalogue.ids)
 

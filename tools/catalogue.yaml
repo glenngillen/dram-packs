@@ -26,7 +26,7 @@ groups:
       - schedule-the-clean-up
       - learn-from-production
   - name: Correcting course
-    patterns: [steer, set-checkpoints]
+    patterns: [steer, set-checkpoints, let-it-finish]
   - name: Delegation
     patterns: [size-it, split-it-up, fan-out, hands-off, isolate-the-run, two-at-once]
   - name: Economics

@@ -8,4 +8,4 @@ description: >
 packs:
   - id: glenngillen/core
     path: core
-    description: 41 coaching patterns in eight groups; all disabled (content preview)
+    description: 42 coaching patterns in eight groups; all enabled as preview
