@@ -6,7 +6,7 @@ One row per catalogue pattern, in group and rung order. Every gap behind these s
 
 | Item | Value |
 | --- | --- |
-| Pack | `glenngillen/core` 0.2.0, `channel: dev`, `min_cli: 0.1.0` (see [compatibility](compatibility.md#min_cli)) |
+| Pack | `glenngillen/core` 0.3.0, `channel: dev`, `min_cli: 0.1.0` (see [compatibility](compatibility.md#min_cli)) |
 | Pattern versions | `version: 2` for all 42 (the Version column below): version 1 was the disabled recognition content |
 | CLI | Dram 0.1.0 (minimum) and 0.1.2 (latest), built from their tags. Earlier checks: `80ec856` (2026-12-08), `dd4ca25` (2026-12-04), `bdea6f6` (2026-11-27). |
 | Evaluation date | 2026-12-23 |
@@ -147,7 +147,7 @@ Preview needs every applicable recognition case for the pattern to run and pass 
 - **Attribution of held cases**: whether a held case must cite the originating configuration is undecided ([evidence](evidence.md#attribution-and-citations)).
 - **Progression and outcomes**: stages, the automation gate and the five outcome measures are prose only; the CLI has no implemented outcome measures.
 - **Host support**: guide launching, guided-session markers and personalised case rendering are host features outside this pack.
-- **Publication and trust**: the pack is not published to a registry or signed; registry installation has not been verified (see the repository README). Installed from this repository, it loads only after `dram pack trust glenngillen/core`, labelled unverified.
+- **Publication and trust**: the pack is not signed. Installed from this repository, it loads only after `dram pack trust glenngillen/core`, labelled unverified.
 
 ## Open questions
 

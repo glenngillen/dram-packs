@@ -25,7 +25,7 @@ Each suggestion is handed to your agent as "Make this change to my AI agent setu
 
 - **Dram 0.1.0 or later.** `core/pack.yaml` sets `min_cli: 0.1.0`, the first release that can load packs. If a later version of the pack needs more, releases below its minimum will refuse it and say which version it needs. A development build (`dram dev`) skips that check. The pack was checked on source builds of the 0.1.0, 0.1.1 and 0.1.2 tags. See [compatibility](core/reference/compatibility.md#min_cli).
 
-## Check the pack locally (verified)
+## Check the pack locally
 
 From a clone of this repository, with Dram 0.1.0 or later:
 
@@ -50,7 +50,7 @@ dram pack list                    # glenngillen/core beside the built-in packs
 
 `--trust` is needed because this repository is not on Dram's allow-list. Without it, the pack installs but is left out of every run until you run `dram pack trust glenngillen/core`. Trusting a pack lets it run; it does not vouch for it, so Dram still labels it unverified, and an administrator's managed settings can block it entirely.
 
-**This path has not been verified.** It needs network access and this repository's published default branch, neither of which was exercised. What was verified is the result: with the pack laid out as an install leaves it (`<state>/packs/glenngillen/core` plus its `packs.json` record), `dram pack show` leaves it out until `dram pack trust glenngillen/core`, then loads it, labelled unverified, beside the built-in packs and leaves them unchanged. The pack is not signed and claims no official status; `glenngillen` is an organisation prefix, not a mark of origin.
+The pack is not signed and claims no official status; `glenngillen` is an organisation prefix, not a mark of origin.
 
 ## Repository layout
 

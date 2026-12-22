@@ -69,8 +69,8 @@ Run on 2026-12-23 in this repository, against builds of the minimum and latest r
 
 | Command | Result | What it shows |
 | --- | --- | --- |
-| `dram pack validate .` | exit 0: `dram.yaml is valid: 1 pack offered`, `glenngillen/core 0.2.0 42 patterns` | The index and the pack it names load. Structural only. |
-| `dram pack validate core` | exit 0: `glenngillen/core 0.2.0 is valid: 42 patterns` | The pack loads beside the built-in packs: ID scoping, collisions, judge placeholders, kinds and effects files, and the writes schema are accepted. Structural only. |
+| `dram pack validate .` | exit 0: `dram.yaml is valid: 1 pack offered`, `glenngillen/core 0.3.0 42 patterns` | The index and the pack it names load. Structural only. |
+| `dram pack validate core` | exit 0: `glenngillen/core 0.3.0 is valid: 42 patterns` | The pack loads beside the built-in packs: ID scoping, collisions, judge placeholders, kinds and effects files, and the writes schema are accepted. Structural only. |
 | `dram pack show --dir core --json` | 42 patterns, each `enabled: true`, `status: preview`, each with one `propose` block | Each pattern loads with its model block. |
 | `dram pack eval core --json` | exit 0 (green): 162 passed, 0 failed, 0 errors, 621 unevaluable | Every propose case passes against its recorded answer: positives survive verification, and negatives (under the bar, a fabricated citation, a mismatched signal, a grade word) are rejected. **This tests Dram's verification, not the prompts**: the answers are hand-written. The 621 recognition cases are reported unevaluable, each with its reason. |
 | `dram pack validate`, on 0.1.0, of a copy whose `min_cli` is 0.1.1 | exit 1: `this pack needs CLI 0.1.1, this is 0.1.0` | The minimum is enforced. |

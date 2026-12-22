@@ -1,6 +1,6 @@
 id: glenngillen/core
 name: Core
-version: 0.2.0
+version: 0.3.0
 # The first Dram release that loads this pack. The tests read this release's
 # schema, so use nothing newer without raising it. See reference/compatibility.md.
 min_cli: 0.1.0

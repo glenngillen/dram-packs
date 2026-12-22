@@ -61,7 +61,7 @@ def test_cli_validates_the_index_and_pack(run, authored):
     out = run("pack", "validate", ".")
     assert out.returncode == 0, out.stderr
     assert "1 pack offered" in out.stdout
-    assert f"glenngillen/core                  0.2.0  {len(authored)} pattern" in out.stdout
+    assert f"glenngillen/core                  0.3.0  {len(authored)} pattern" in out.stdout
 
 
 def test_cli_shows_every_pattern_enabled_with_its_propose_block(run, authored):
@@ -100,7 +100,7 @@ def installed_state(tmp_path):
     """
     state = tmp_path / "state"
     shutil.copytree(PACK, state / "packs" / "glenngillen" / "core")
-    record = {"id": "glenngillen/core", "repo": "github.com/glenngillen/dram-packs", "ref": "main", "sha": "0" * 40, "digest": "test", "version": "0.2.0", "installed": "2026-12-08T00:00:00Z"}
+    record = {"id": "glenngillen/core", "repo": "github.com/glenngillen/dram-packs", "ref": "main", "sha": "0" * 40, "digest": "test", "version": "0.3.0", "installed": "2026-12-08T00:00:00Z"}
     (state / "packs.json").write_text(json.dumps({"registries": [], "installed": [record]}))
     return state
 
