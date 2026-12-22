@@ -6,9 +6,9 @@ One row per catalogue pattern, in group and rung order. Every gap behind these s
 
 | Item | Value |
 | --- | --- |
-| Pack | `glenngillen/core` 0.2.0, `channel: dev`, no `min_cli` (see [compatibility](compatibility.md#min_cli)) |
+| Pack | `glenngillen/core` 0.2.0, `channel: dev`, `min_cli: 0.1.0` (see [compatibility](compatibility.md#min_cli)) |
 | Pattern versions | `version: 2` for all 42 (the Version column below): version 1 was the disabled recognition content |
-| CLI | Dram at `80ec856498367fe1b3fe450c79e57031e50f4643`, built locally (`dram dev`); no tagged release contains the pack loader. Earlier checks: `dd4ca25` (2026-12-04), `bdea6f6` (2026-11-27). |
+| CLI | Dram 0.1.0 (minimum) and 0.1.2 (latest), built from their tags. Earlier checks: `80ec856` (2026-12-08), `dd4ca25` (2026-12-04), `bdea6f6` (2026-11-27). |
 | Evaluation date | 2026-12-23 |
 | Commands and results | [Compatibility: checks run](compatibility.md#checks-run). `dram pack eval core`: 162 passed, 0 failed, 0 errors, 621 unevaluable; exit 0 (green). |
 | Pack-wide rejection scenarios | 8 in [verification scenarios](verification.md), all unevaluable; the recommendation counterparts they have are listed there |
@@ -102,7 +102,7 @@ The Infracost Notion page "cli-ai initial implementation" (recorded in this repo
 | `guard-destructive` | Effective enforcement per mode, destructive-command coverage, invocation and approval records, run-type attribution, configuration history; [definition](../patterns/guard-destructive/definition.md#missing-capabilities) |
 | `isolate-the-run` | Historical working-copy facts per session, active-overlap detection, unattended classification, launch attribution; [definition](../patterns/isolate-the-run/definition.md#missing-capabilities) |
 
-The second column abbreviates each definition's missing capabilities; the definition's Missing capabilities section is authoritative. At `80ec856` a pattern with only a model block runs no code checks or mechanisms, so none of them reaches `continuous`; each candidate still needs its recognition capabilities.
+The second column abbreviates each definition's missing capabilities; the definition's Missing capabilities section is authoritative. At 0.1.0 a pattern with only a model block runs no code checks or mechanisms, so none of them reaches `continuous`; each candidate still needs its recognition capabilities.
 
 
 ## Stable-quality bars (future work)
@@ -139,7 +139,7 @@ Preview needs every applicable recognition case for the pattern to run and pass 
 
 ## Unresolved dependencies
 
-- **CLI release**: no tagged Dram release contains the pack loader, so `min_cli` is absent and the pinned revision is the only compatibility evidence.
+- **CLI release**: `min_cli` is 0.1.0, so nothing a later Dram adds can be used without raising it. Compatibility was checked on builds from the release tags, not the downloaded binaries.
 - **Pattern recognizer**: `propose` proposes setup changes and cannot credit the person, so Seen, Forming, Established and Continuous are not reported. Recognition needs a recognition mode, a quote verifier, and the facts each definition lists.
 - **Habit suggestions**: Dram hands every item to the agent as "Make this change to my AI agent setup", so a pattern cannot suggest a habit on its own; it proposes the setup change that carries it.
 - **Cost**: each enabled pattern is one model call per account per refresh, on `claude-opus-5-5` by default, within the added-pack budget share; about $2.72 per pattern per refresh on one machine. See [gaps](gaps.md#cost).

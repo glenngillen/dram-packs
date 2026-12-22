@@ -16,7 +16,7 @@ Keep the new content consumable by the existing Dram pack loader without changin
 - Accordingly, the initial authoring baseline is disabled for all 41 named recognizers unless the building phase demonstrates complete support on its pinned CLI revision. Enabling requires the actual semantics and the evaluation bar, not a newer version number alone.
 - Keep unsupported outcome measures and progression rules in documentation. Do not invent block names or mislabel a one-day revert measure as fourteen-day survival.
 - Use `text.yaml`, not the production spec's illustrative `copy.yaml`. Only supported placeholders (`{cases}`, `{applicable}`, `{count}`, `{session}` for fixed-pattern copy) may be used in runtime copy.
-- Record the CLI revision used for compatibility work. Select `min_cli` from a verified released version during building; `dev` currently bypasses version refusal and cannot establish a minimum release guarantee.
+- `min_cli` names the oldest released version the pack is checked on, currently 0.1.0. The pack uses only what that release accepts, and is also checked on the latest release. `dev` currently bypasses version refusal and cannot establish a minimum release guarantee.
 - Do not claim official status from an ID or maintainer string. Signing, official provenance, publishing and any change to the CLI's allow-list are outside this task.
 
 ## Acceptance Criteria
@@ -41,5 +41,5 @@ Keep the new content consumable by the existing Dram pack loader without changin
 
 - The implementation evidence in [requirements evidence](requirements-evidence.md).
 - Identity decided by the user: pack `glenngillen/core`, patterns `glenngillen/<source-id>` (for example `glenngillen/brief-it`, `glenngillen/right-size-it`). The `glenngillen` organization prefix avoids collision with the built-in `infracost/*` patterns, including `infracost/right-size-it`.
-- Minimum supported released CLI version and final maintainer identity remain unresolved; do not infer signing authority from the repository owner.
+- Final maintainer identity remains unresolved; do not infer signing authority from the repository owner.
 

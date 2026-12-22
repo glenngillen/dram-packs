@@ -23,7 +23,7 @@ Shared rules: [evidence](../../reference/evidence.md), [parameters](../../refere
 
 ## Status
 
-**Enabled, preview** (`enabled: true`, `status: preview`), checked at Dram `80ec856`. The pattern recommends; it does not recognize. See [Detection](#detection).
+**Enabled, preview** (`enabled: true`, `status: preview`), checked at Dram 0.1.0. The pattern recommends; it does not recognize. See [Detection](#detection).
 
 ## Applicable work
 
@@ -56,7 +56,7 @@ Completing evidence: the effective rule and the applicable session. A user-level
 - A person-authored citation can be supplied by configuration attribution where the [evidence contract](../../reference/evidence.md#attribution-and-citations) allows, plus the person's prompt in the applicable session.
 - **Historical**: the rule must have existed and been effective when the session ran; current settings cannot prove past coverage.
 - **Local scanner bounds**: a secret pattern detected in a prompt is a local redaction finding. The absence of detected patterns does **not** prove no secrets exist; copy stays within what the local scanner observed.
-- **Evidence the pinned CLI (`80ec856`) does not supply**: effective settings per session (sources, precedence, mode); deny semantics across tools; the repository's secret-file locations; agent file-access records mapped to those locations; local redaction findings in person prompts; configuration history and attribution.
+- **Evidence the pinned CLI (Dram 0.1.0) does not supply**: effective settings per session (sources, precedence, mode); deny semantics across tools; the repository's secret-file locations; agent file-access records mapped to those locations; local redaction findings in person prompts; configuration history and attribution.
 
 ## Progression
 

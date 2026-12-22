@@ -24,7 +24,7 @@ Shared rules: [evidence](../../reference/evidence.md), [parameters](../../refere
 
 ## Status
 
-**Enabled, preview** (`enabled: true`, `status: preview`), checked at Dram `80ec856`. The pattern recommends; it does not recognize. See [Detection](#detection).
+**Enabled, preview** (`enabled: true`, `status: preview`), checked at Dram 0.1.0. The pattern recommends; it does not recognize. See [Detection](#detection).
 
 ## Applicable work
 
@@ -130,5 +130,5 @@ For recognition, which this pattern does not do yet:
 
 - On real history, items cite hand runs of a command defined in SETUP in three or more sessions, not built-in or plugin commands, ad-hoc prompts, or runs the person corrected.
 - Every proposed unattended run carries permissions scoped to the command and none skips permission checks; because the Scope permissions prerequisite is not checked, review that those permissions are narrow enough.
-- With the `skill` signal, the rate counts only runs you start by hand: Dram files a headless session under its unattended jobs before it builds attended sessions (`internal/blocks/history/digest.go`, checked at `80ec856`), so it falls once the command runs unattended. Confirm that on real history.
+- With the `skill` signal, the rate counts only runs you start by hand: Dram files a headless session under its unattended jobs before it builds attended sessions (`internal/blocks/history/digest.go`, checked at Dram 0.1.0), so it falls once the command runs unattended. Confirm that on real history.
 - Recognition still needs every capability above; until then the recognition cases stay unevaluable.

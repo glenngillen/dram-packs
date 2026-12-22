@@ -1,17 +1,15 @@
-"""Shared read-only access to the pinned CLI compatibility source."""
+"""Shared read-only access to the schema of the pack's minimum Dram release."""
 
 from __future__ import annotations
 
 import pytest
 
-from dram_pack_tools.pinned import PINNED_REVISION, checkout_path, checkout_revision, load_pinned
+from dram_pack_tools.pinned import checkout_path, load_pinned, min_cli
 
 
 @pytest.fixture(scope="session")
 def pinned():
     checkout = checkout_path()
-    if not (checkout / "internal/pack/schema.json").is_file():
-        pytest.skip(f"pinned Dram CLI checkout not found at {checkout} (set DRAM_CLI_CHECKOUT); schema checks not run")
-    revision = checkout_revision(checkout)
-    assert revision in (None, PINNED_REVISION), f"CLI checkout is at {revision}, not the pinned {PINNED_REVISION}"
-    return load_pinned(checkout, revision)
+    if not (checkout / ".git").exists():
+        pytest.skip(f"Dram CLI checkout not found at {checkout} (set DRAM_CLI_CHECKOUT); schema checks not run")
+    return load_pinned(checkout, min_cli())

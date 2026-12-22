@@ -22,7 +22,7 @@ Shared rules: [evidence](../../reference/evidence.md), [parameters](../../refere
 
 ## Status
 
-**Enabled, preview** (`enabled: true`, `status: preview`), checked at Dram `80ec856`. The pattern recommends; it does not recognize. See [Detection](#detection).
+**Enabled, preview** (`enabled: true`, `status: preview`), checked at Dram 0.1.0. The pattern recommends; it does not recognize. See [Detection](#detection).
 
 ## Applicable work
 

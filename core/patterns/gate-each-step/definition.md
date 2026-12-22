@@ -26,7 +26,7 @@ Shared rules: [evidence](../../reference/evidence.md), [parameters](../../refere
 
 ## Status
 
-**Enabled, preview** (`enabled: true`, `status: preview`), checked at Dram `80ec856`. The pattern recommends; it does not recognize. See [Detection](#detection).
+**Enabled, preview** (`enabled: true`, `status: preview`), checked at Dram 0.1.0. The pattern recommends; it does not recognize. See [Detection](#detection).
 
 ## Applicable work
 
@@ -62,7 +62,7 @@ Completing evidence: the attributable configuration and the relevant run that bl
 - **Cite** the attributable configuration (hook or pre-commit) and the run that blocked or fed back, with its output as recorded. Person-authored attribution comes from the person's configuration where the [evidence contract](../../reference/evidence.md#attribution-and-citations) allows, plus the person's prompt that started the work.
 - **Historical**: the configuration must have existed when the session ran.
 - **Bypass detection**: a commit made with `--no-verify` or an equivalent skip is evidence the gate did not run, not that it passed.
-- **Evidence the pinned CLI (`80ec856`) does not supply**: hook and pre-commit run results (event, command, exit status, output, duration); bypass flags; check classification (type, lint, unit test or formatter); configuration attribution and history; repository coverage.
+- **Evidence the pinned CLI (Dram 0.1.0) does not supply**: hook and pre-commit run results (event, command, exit status, output, duration); bypass flags; check classification (type, lint, unit test or formatter); configuration attribution and history; repository coverage.
 
 ## Progression
 

@@ -24,7 +24,7 @@ Shared rules: [evidence](../../reference/evidence.md), [parameters](../../refere
 
 ## Status
 
-**Enabled, preview** (`enabled: true`, `status: preview`), checked at Dram `80ec856`. The pattern recommends; it does not recognize. See [Detection](#detection).
+**Enabled, preview** (`enabled: true`, `status: preview`), checked at Dram 0.1.0. The pattern recommends; it does not recognize. See [Detection](#detection).
 
 ## Applicable work
 
@@ -60,7 +60,7 @@ A failing CI run that the person then fixed before merging still shows the chang
 - **Agent provenance**: the commits must be linked to the person's agent sessions; a commit message alone is weak evidence.
 - **Historical**: the workflow must have existed and run when the change was integrated. Today's workflow file cannot prove a past run.
 - **Completion window**: the merge is the completing event and must fall within the window in the person's local time ([completion windows](../../reference/evidence.md#completion-windows)).
-- **Evidence the pinned CLI (`80ec856`) does not supply**: CI run records linked to commits or pull requests; which jobs run tests; default-branch identity; merge linkage (branch or pull request to default branch); agent provenance of commits. This pack cannot add network reads to fetch CI runs.
+- **Evidence the pinned CLI (Dram 0.1.0) does not supply**: CI run records linked to commits or pull requests; which jobs run tests; default-branch identity; merge linkage (branch or pull request to default branch); agent provenance of commits. This pack cannot add network reads to fetch CI runs.
 
 ## Progression
 

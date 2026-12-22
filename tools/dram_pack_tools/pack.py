@@ -32,7 +32,7 @@ PATTERN_DEFS = {"pattern": "patternFile", "text": "textFile", "kinds": "kindsFil
 INDEX_NAME = "dram.yaml"
 INDEX_VERSION = 1
 
-# Pinned at 80ec856 (unchanged since dd4ca25): internal/blocks/checks/checks.go ``Implemented`` and
+# Dram 0.1.0, the pack's min_cli (later releases run more): internal/blocks/checks/checks.go ``Implemented`` and
 # ``GateImplemented``, and mechanism.go ``MechanismImplemented``. Every other
 # registry block validates but does not run in that slot.
 IMPLEMENTED_CHECKS = frozenset({"tool_call_matches", "tool_call_sequence"})
@@ -45,7 +45,8 @@ GRADE_WORDS = re.compile(r"(?i)\b(grade|score|rank)\b|%")
 GRADED_SLOTS = ("summary", "next_step", "advice", "interrupt")
 
 # internal/pack/pack.go ``placeholders``: what a judge prompt must carry, or
-# the pack is refused. {{agents}} is required too when the block names an
+# the pack is refused. Dram 0.1.0 no longer requires {{inputs}}, which it fills
+# with a pointer to its own list; every prompt here still has it. {{agents}} is required too when the block names an
 # agents file.
 JUDGE_PLACEHOLDERS = ("{{inputs}}", "{{effects}}", "{{kinds}}", "{{signals}}", "{{max}}", "{{min_occurrences}}", "{{min_sessions}}")
 

@@ -146,9 +146,6 @@ Source IDs equal spec file names. Order within a group is the rung order.
 
 [Requirements evidence](requirements-evidence.md) records every source relied on: the user-supplied production specification, the pack-content-only scope decision and later user decisions, the inspected Dram CLI revision and what it supports, the example community pack layout and the internal implementation note naming the eight first activation candidates. Treat that record as the basis for compatibility claims and recheck it against the pinned CLI before enabling any detector.
 
-## Open questions
+## Settled questions
 
-- Which released Dram CLI version should be the pack's `min_cli`?
-  - evidence: The compatibility revision is pinned in requirements evidence, but a build from that revision reports `dev`, which bypasses version refusal and cannot prove a released minimum.
-  - options: Use the earliest tagged release whose schema accepts every field used; if none does, record the pinned revision and the reason, and confirm with a maintainer.
-  - location: specs/README.md / Repository layout
+- The pack's `min_cli` is 0.1.0, the first Dram release that can load it (2026-12-23); see `core/reference/compatibility.md`.

@@ -25,7 +25,7 @@ Shared rules: [evidence](../../reference/evidence.md), [parameters](../../refere
 
 ## Status
 
-**Enabled, preview** (`enabled: true`, `status: preview`), checked at Dram `80ec856`. The pattern recommends; it does not recognize. See [Detection](#detection).
+**Enabled, preview** (`enabled: true`, `status: preview`), checked at Dram 0.1.0. The pattern recommends; it does not recognize. See [Detection](#detection).
 
 ## Applicable work
 
@@ -125,6 +125,6 @@ For recognition, which this pattern does not do yet:
 ## Open questions
 
 - What is the reference tier for "lighter"?
-  - evidence: The spec leaves the reference tier and routine work beyond the example list unresolved unless documented CLI contracts settle them; none does at `80ec856`.
+  - evidence: The spec leaves the reference tier and routine work beyond the example list unresolved unless documented CLI contracts settle them; none does at Dram 0.1.0.
   - options: Lighter than the person's usual model (as in Right-size it); lighter than the most capable model available to the person; leave unassessed until the CLI supplies tiers.
   - location: core/patterns/harness-carries-it/definition.md / Applicable work

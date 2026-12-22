@@ -98,7 +98,7 @@ def test_verification_rejections_are_preserved_as_unevaluable_scenarios():
     for sid, s in scenarios.items():
         assert s.get("expect") == "rejected", sid
         reason = s.get("unevaluable", "")
-        assert "80ec856" in reason and len(reason) > 80, f"{sid}: unevaluable reason must name the pinned gap"
+        assert "Dram 0.1.0" in reason and len(reason) > 80, f"{sid}: unevaluable reason must name the pinned gap"
 
 
 def test_evidence_contract_links_the_verification_scenarios():

@@ -19,7 +19,7 @@ Start with [principles](reference/principles.md): what the pack is for, and the 
 | [Outcomes](reference/outcomes.md) | The five intended quality measures and their groups. |
 | [Authoring and readiness](reference/authoring.md) | The pattern directory, the per-pattern checklist and the readiness vocabulary. |
 | [Verification scenarios](reference/verification.md) | Pack-wide rejections a recognizer must make (fabricated citations, changed quotes, agent-only attribution, out-of-window completion), all unevaluable at the pinned CLI except where a propose case covers the same rule. |
-| [Compatibility](reference/compatibility.md) | Pinned CLI revision, `min_cli`, identity, what runs and the checks performed. |
+| [Compatibility](reference/compatibility.md) | Minimum and latest Dram releases checked, `min_cli`, identity, what runs and the checks performed. |
 | [Readiness](reference/readiness.md) | One status row per catalogue pattern. |
 | [Gaps](reference/gaps.md) | Every gap between the pack's intent, what its patterns need and what Dram allows, with the changes that would close them. |
 

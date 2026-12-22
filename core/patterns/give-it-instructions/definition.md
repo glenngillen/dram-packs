@@ -23,7 +23,7 @@ Shared rules: [evidence](../../reference/evidence.md), [parameters](../../refere
 
 ## Status
 
-**Enabled, preview** (`enabled: true`, `status: preview`), checked at Dram `80ec856`. The pattern recommends; it does not recognize. See [Detection](#detection).
+**Enabled, preview** (`enabled: true`, `status: preview`), checked at Dram 0.1.0. The pattern recommends; it does not recognize. See [Detection](#detection).
 
 ## Applicable work
 
@@ -56,7 +56,7 @@ Completing evidence: the instruction content (quoted from what was loaded) and t
 - **Cite** the attributable instruction content and its use: the loaded file's path, a quoted excerpt of its meaningful content, and the session that loaded it.
 - **Attribution**: a repository file committed to the repository, or a user-level file in the person's configuration. A file the agent wrote unreviewed is not attributable to the person.
 - **Historical**: the file must have existed and been loaded **when the session ran**. Current configuration alone cannot prove a past session read it, and a modification time alone does not prove a substantive refresh.
-- **Evidence the pinned CLI (`80ec856`) does not supply**: which instruction files a session loaded; their content at the time; instruction-file history per repository; per-repository session counts over the window.
+- **Evidence the pinned CLI (Dram 0.1.0) does not supply**: which instruction files a session loaded; their content at the time; instruction-file history per repository; per-repository session counts over the window.
 
 ## Progression
 
@@ -111,7 +111,7 @@ For recognition, which this pattern does not do yet:
 - **Repository/session aggregation**: per-repository counts of the person's main sessions in the window, excluding subagents and Dram's analysis sessions.
 - **File history**: instruction-file content over time, for historical loading and the four-week refresh.
 - **A deterministic non-trivial rule**, confirmed by a person (see [open questions](#open-questions)).
-- **A runnable check** that reads per-session instruction loading. A presence check such as `repo_file_matches` (declared, not run in `detection.code` at `80ec856`, and no longer bound here) would not express loading even once it runs.
+- **A runnable check** that reads per-session instruction loading. A presence check such as `repo_file_matches` (declared, not run in `detection.code` at Dram 0.1.0, and no longer bound here) would not express loading even once it runs.
 
 ## Verify before relying on it
 

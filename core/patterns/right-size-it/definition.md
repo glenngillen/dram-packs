@@ -26,7 +26,7 @@ Shared rules: [evidence](../../reference/evidence.md), [parameters](../../refere
 
 ## Status
 
-**Enabled, preview** (`enabled: true`, `status: preview`), checked at Dram `80ec856`. The pattern recommends; it does not recognize. See [Detection](#detection).
+**Enabled, preview** (`enabled: true`, `status: preview`), checked at Dram 0.1.0. The pattern recommends; it does not recognize. See [Detection](#detection).
 
 ## Applicable work
 
@@ -129,6 +129,6 @@ For recognition, which this pattern does not do yet:
 ## Open questions
 
 - How is the person's "usual model" determined?
-  - evidence: The spec says "usual model" and unknown tiers need established CLI semantics, not an invented averaging rule; no such semantics exist at `80ec856`.
+  - evidence: The spec says "usual model" and unknown tiers need established CLI semantics, not an invented averaging rule; no such semantics exist at Dram 0.1.0.
   - options: The most-used model by turns over the previous four weeks; the configured default model at session time; leave unassessed until the CLI supplies a fact.
   - location: core/patterns/right-size-it/definition.md / Applicable work
