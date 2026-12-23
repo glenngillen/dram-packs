@@ -1,0 +1,51 @@
+{
+  "activity": {
+    "window": {
+      "start": "2026-10-07T14:00:00Z",
+      "end": "2026-10-07T15:00:00Z"
+    },
+    "sessions": [
+      {
+        "meta": {
+          "session_id": "harbor-5",
+          "source": "claude",
+          "cwd": "/home/sam/code/harbor-api",
+          "git_branches": [
+            "pager-fix"
+          ]
+        },
+        "title": "Read the comments",
+        "tokens": {},
+        "work_records": [
+          {
+            "id": "harbor-5-w",
+            "intent": "",
+            "tokens": null,
+            "evidence_ids": [
+              "harbor-5-p1",
+              "harbor-5-c1"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "evidence": [
+    {
+      "id": "harbor-5-p1",
+      "role": "user",
+      "prompt": true,
+      "ref": null,
+      "text": "What did the reviewer say on the pager pull request?",
+      "timestamp": "2026-10-07T14:00:00Z"
+    },
+    {
+      "id": "harbor-5-c1",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Bash {\"command\": \"gh pr view 12 --comments\"}",
+      "timestamp": "2026-10-07T14:01:00Z"
+    }
+  ],
+  "usage": []
+}

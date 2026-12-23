@@ -1,0 +1,30 @@
+name: Learn from review
+summary: Turn a review comment that keeps coming back into a change to your setup.
+
+preview_note: >
+  Preview. A model read the review comments on changes you opened and
+  suggested this one. Dram checked that the comments it cites are real, not
+  that the change suits you.
+
+report:
+  seen: >
+    A kind of review comment that had recurred stopped after a change to
+    your setup, in {cases} of {applicable} cases.
+  not_seen: >
+    {count} kinds of review comment came back on more than one change.
+
+next_step: >
+  Take the comment you have addressed most often and ask what would have
+  caught it: a check, a fact in the instruction file, or a review before the
+  pull request.
+
+advice: >
+  The second time a reviewer writes the same comment, the first fix was in
+  the wrong place. A check is the strongest answer, a stated project fact the
+  next, and a review pass before the pull request covers what is left.
+
+fix_prompt: >
+  Here is review feedback I have had more than once. For each kind, tell me
+  whether a check could catch it, whether it comes from a fact about this
+  project that belongs in the instruction file, or whether it needs a review
+  pass before the pull request. Show me the change before making it.

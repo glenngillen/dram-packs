@@ -1,0 +1,12 @@
+### R1 | harbor-api #52 | 2026-11-18
+- t1 inline src/audit/handler.ts [resolved] [outdated]
+  > r1: The audit times need to be UTC like the rest of the API.
+  < Fixed.
+### R2 | harbor-api #44 | 2026-11-13
+- t1 inline src/invoices/handler.ts [resolved] [outdated]
+  > r1: Same as the export: this should be UTC, not local.
+  < Fixed.
+### R3 | harbor-api #41 | 2026-11-10
+- t1 inline src/export/handler.ts [resolved] [outdated]
+  > r1: createdAt is in local time; every API time in this service is UTC.
+  < Fixed.

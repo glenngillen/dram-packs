@@ -1,0 +1,131 @@
+{
+  "since": "2026-11-01T00:00:00Z",
+  "repositories": [
+    {
+      "project": "harbor-api",
+      "forge": "github",
+      "host": "github.com",
+      "path": "acme/harbor-api",
+      "status": "ok",
+      "login": "git credentials",
+      "changes": [
+        {
+          "number": 61,
+          "url": "https://github.com/acme/harbor-api/pull/61",
+          "title": "Change 61",
+          "opened_at": "2026-11-12T09:00:00Z",
+          "threads": [
+            {
+              "kind": "inline",
+              "path": "src/export/rows.ts",
+              "resolved": false,
+              "comments": [
+                {
+                  "by": "r1",
+                  "at": "2026-11-12T12:00:00Z",
+                  "text": "Rename x to exportRow."
+                }
+              ]
+            },
+            {
+              "kind": "inline",
+              "path": "src/export/rows.ts",
+              "resolved": false,
+              "comments": [
+                {
+                  "by": "r1",
+                  "at": "2026-11-12T12:00:00Z",
+                  "text": "tmp says nothing here."
+                }
+              ]
+            },
+            {
+              "kind": "inline",
+              "path": "src/export/rows.ts",
+              "resolved": false,
+              "comments": [
+                {
+                  "by": "r1",
+                  "at": "2026-11-12T12:00:00Z",
+                  "text": "handle is too vague."
+                }
+              ]
+            },
+            {
+              "kind": "inline",
+              "path": "src/export/rows.ts",
+              "resolved": false,
+              "comments": [
+                {
+                  "by": "r1",
+                  "at": "2026-11-12T12:00:00Z",
+                  "text": "res2 could be page."
+                }
+              ]
+            },
+            {
+              "kind": "inline",
+              "path": "src/export/rows.ts",
+              "resolved": false,
+              "comments": [
+                {
+                  "by": "r1",
+                  "at": "2026-11-12T12:00:00Z",
+                  "text": "fn2 needs a real name."
+                }
+              ]
+            },
+            {
+              "kind": "inline",
+              "path": "src/export/rows.ts",
+              "resolved": false,
+              "comments": [
+                {
+                  "by": "r1",
+                  "at": "2026-11-12T12:00:00Z",
+                  "text": "data is unclear."
+                }
+              ]
+            },
+            {
+              "kind": "inline",
+              "path": "src/export/rows.ts",
+              "resolved": false,
+              "comments": [
+                {
+                  "by": "r1",
+                  "at": "2026-11-12T12:00:00Z",
+                  "text": "cb could be onRow."
+                }
+              ]
+            },
+            {
+              "kind": "inline",
+              "path": "src/export/rows.ts",
+              "resolved": false,
+              "comments": [
+                {
+                  "by": "r1",
+                  "at": "2026-11-12T12:00:00Z",
+                  "text": "n could be rowCount."
+                }
+              ]
+            },
+            {
+              "kind": "inline",
+              "path": "src/export/rows.ts",
+              "resolved": false,
+              "comments": [
+                {
+                  "by": "r1",
+                  "at": "2026-11-12T12:00:00Z",
+                  "text": "flag could be includeDrafts."
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

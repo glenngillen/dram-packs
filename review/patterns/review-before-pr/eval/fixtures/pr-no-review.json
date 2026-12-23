@@ -1,0 +1,67 @@
+{
+  "activity": {
+    "window": {
+      "start": "2026-10-07T14:00:00Z",
+      "end": "2026-10-07T15:00:00Z"
+    },
+    "sessions": [
+      {
+        "meta": {
+          "session_id": "harbor-3",
+          "source": "claude",
+          "cwd": "/home/sam/code/harbor-api",
+          "git_branches": [
+            "pager-fix"
+          ]
+        },
+        "title": "Rename a flag",
+        "tokens": {},
+        "work_records": [
+          {
+            "id": "harbor-3-w",
+            "intent": "",
+            "tokens": null,
+            "evidence_ids": [
+              "harbor-3-p1",
+              "harbor-3-c1",
+              "harbor-3-c2",
+              "harbor-3-c3"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "evidence": [
+    {
+      "id": "harbor-3-p1",
+      "role": "user",
+      "prompt": true,
+      "ref": null,
+      "text": "Rename the --all flag to --every and open a pull request.",
+      "timestamp": "2026-10-07T14:00:00Z"
+    },
+    {
+      "id": "harbor-3-c1",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Bash {\"command\": \"go test ./...\"}",
+      "timestamp": "2026-10-07T14:01:00Z"
+    },
+    {
+      "id": "harbor-3-c2",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Bash {\"command\": \"git push -u origin rename-flag\"}",
+      "timestamp": "2026-10-07T14:02:00Z"
+    },
+    {
+      "id": "harbor-3-c3",
+      "role": "tool_call",
+      "ref": null,
+      "text": "Bash {\"command\": \"gh pr create --fill\"}",
+      "timestamp": "2026-10-07T14:03:00Z"
+    }
+  ],
+  "usage": []
+}

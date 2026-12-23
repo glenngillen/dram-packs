@@ -1,0 +1,93 @@
+{
+  "since": "2026-11-01T00:00:00Z",
+  "repositories": [
+    {
+      "project": "harbor-api",
+      "forge": "github",
+      "host": "github.com",
+      "path": "acme/harbor-api",
+      "status": "ok",
+      "login": "git credentials",
+      "changes": [
+        {
+          "number": 41,
+          "url": "https://github.com/acme/harbor-api/pull/41",
+          "title": "Change 41",
+          "opened_at": "2026-11-10T09:00:00Z",
+          "threads": [
+            {
+              "kind": "inline",
+              "path": "src/export/handler.ts",
+              "resolved": true,
+              "outdated": true,
+              "comments": [
+                {
+                  "by": "r1",
+                  "at": "2026-11-10T12:00:00Z",
+                  "text": "createdAt is in local time; every API time in this service is UTC."
+                },
+                {
+                  "by": "author",
+                  "at": "2026-11-10T13:00:00Z",
+                  "text": "Fixed."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "number": 44,
+          "url": "https://github.com/acme/harbor-api/pull/44",
+          "title": "Change 44",
+          "opened_at": "2026-11-13T09:00:00Z",
+          "threads": [
+            {
+              "kind": "inline",
+              "path": "src/invoices/handler.ts",
+              "resolved": true,
+              "outdated": true,
+              "comments": [
+                {
+                  "by": "r1",
+                  "at": "2026-11-13T12:00:00Z",
+                  "text": "Same as the export: this should be UTC, not local."
+                },
+                {
+                  "by": "author",
+                  "at": "2026-11-13T13:00:00Z",
+                  "text": "Fixed."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "number": 52,
+          "url": "https://github.com/acme/harbor-api/pull/52",
+          "title": "Change 52",
+          "opened_at": "2026-11-18T09:00:00Z",
+          "threads": [
+            {
+              "kind": "inline",
+              "path": "src/audit/handler.ts",
+              "resolved": true,
+              "outdated": true,
+              "comments": [
+                {
+                  "by": "r1",
+                  "at": "2026-11-18T12:00:00Z",
+                  "text": "The audit times need to be UTC like the rest of the API."
+                },
+                {
+                  "by": "author",
+                  "at": "2026-11-18T13:00:00Z",
+                  "text": "Fixed."
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
