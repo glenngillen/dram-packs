@@ -9,7 +9,9 @@ Nothing here asks for a pattern-specific feature. Each gap is a general
 capability that other packs could use.
 
 A working example for gaps 1, 2, 5 and 7, on GitHub and GitLab, is in
-[reference/review-comments](../../reference/review-comments/README.md).
+[reference/review-comments](../../reference/review-comments/README.md). How a
+pack asks for the data, and what the person approves, is in
+[permissions.md](permissions.md).
 
 ## Summary
 
@@ -22,9 +24,11 @@ A working example for gaps 1, 2, 5 and 7, on GitHub and GitLab, is in
 | 5 | No consent setting for other people's text | Shipping 1 and 2 | No |
 | 6 | A review not run as a shell command cannot be told apart | `review-before-pr` accuracy | No |
 | 7 | Fixtures cannot hold review comments | Six `learn-from-review` cases | No |
+| 8 | Trust does not cover what a pack reads | Shipping 2 to added packs | No |
 
-Order: 1, 5 and 7 first (collection, with its consent and fixtures), then 2,
-then 3 and 4. Gap 6 is independent.
+Order: 8 first, so that no pack already trusted gains access in an update.
+Then 1, 5 and 7 (collection, with its consent and fixtures), then 2, then 3
+and 4. Gap 6 is independent.
 
 ## 1. Review comments are not collected
 
@@ -59,7 +63,8 @@ then 3 and 4. Gap 6 is independent.
   setup and the history. An item cites prompts by label, and Dram drops a
   citation that names no real prompt.
 - **Missing:** a fourth input, and a citable label for a comment.
-- **Would close it:** an `input` value for review comments, shown to the
+- **Would close it:** an `input` for review comments, with settings for how far
+  it reaches ([the format](permissions.md#the-format)), shown to the
   model grouped by project and pull request with a label per thread; that
   label accepted in `citations`; the same real-citation check; and the
   `verify` bar counted over distinct pull requests, so nine comments on one
@@ -106,12 +111,11 @@ then 3 and 4. Gap 6 is independent.
 - **Missing:** review comments are written by other people. Reading them is
   a network call Dram does not make today, and sending them to a model
   sends a colleague's words.
-- **Would close it:** a setting, off by default, that turns the collector
-  on; a line in `doctor` saying whether it is on; and a rule that a finding
+- **Would close it:** a setting, off by default for every pack, that turns the
+  collector on; a line in `doctor` saying whether it is on; and a rule that a finding
   says what comments were about and never who wrote them.
 - **Closed when:** with the setting off, no login is looked for, no forge is
-  contacted and the
-  pattern is reported unevaluable.
+  contacted and the pattern is reported unevaluable.
 
 ## 6. A review not run as a shell command cannot be told apart
 
@@ -136,6 +140,22 @@ then 3 and 4. Gap 6 is independent.
   Dram's citation checking and not the prompt.
 - **Would close it:** review comments in the fixture format, with gap 1.
 - **Closed when:** those six cases lose their `unevaluable` reason.
+
+## 8. Trust does not cover what a pack reads
+
+- **Wanted:** to know what an added pack will read before trusting it, and to
+  be asked again if that grows.
+- **Today:** `dram pack trust` covers a pack or a repository, whatever it reads
+  and whatever version it is. An update can add an input without a question.
+  That matters little while every input is the person's own data.
+- **Missing:** a record of what was approved, to compare an update with.
+- **Would close it:** [permissions.md](permissions.md): Dram lists what a pack
+  reads, asks before giving an added pack review comments, saves the answer,
+  and pauses a pattern that comes to ask for more. Packs from
+  `github.com/infracost/*` and repositories an administrator allows are not
+  asked about.
+- **Closed when:** a trusted pack that adds `reviews` in an update has that
+  pattern paused until the person approves it.
 
 ## Not a gap in Dram
 

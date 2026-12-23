@@ -7,7 +7,9 @@ standard library, so its parts can be lifted into the CLI. It is not part of
 any pack, and Dram does not run it.
 
 It covers gaps [1, 2, 5 and 7](../../review/reference/gaps.md). It does not
-cover 3 and 4 (keeping groups between runs, and counting them), or 6.
+cover 3 and 4 (keeping groups between runs, and counting them), or 6. How a
+pack asks for this data, and what the person approves (gap 8), is proposed in
+[permissions.md](../../review/reference/permissions.md) and not written here.
 
 ## Try it
 
@@ -154,5 +156,6 @@ and `neg-1`, where nine comments on one change count as one occurrence.
 | A GitHub fine-grained token without access to pull requests | Not tried. Pull requests are asked for by name so that GitHub should refuse. |
 | `target/judge.md` | Never run against a model. |
 
-Not handled: a GitLab server under a path (`example.com/gitlab`), SSH host
+Not handled: the `scope` and `include` settings (it always reads `worked_in`
+and every kind, over the checkouts it is given), a GitLab server under a path (`example.com/gitlab`), SSH host
 aliases from `~/.ssh/config`, and reading only what is new since the last run.

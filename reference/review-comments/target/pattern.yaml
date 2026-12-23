@@ -20,7 +20,12 @@ detection:
     - current
     - setup
     - history
-    - reviews # NEW: the REVIEWS section, and its labels accepted in citations
+    # NEW: the REVIEWS section, and its labels accepted in citations. The
+    # settings are in review/reference/permissions.md.
+    - reviews:
+        authored_by: me
+        scope: worked_in
+        include: [inline, review, conversation]
     window_days: 30
     max_items: 3
     kinds: kinds.yaml

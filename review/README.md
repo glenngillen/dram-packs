@@ -51,11 +51,12 @@ not already cover it.
 
 `learn-from-review` stays disabled, and six of its cases stay
 `unevaluable`, until the Dram CLI can read review comments and give them to
-a model pattern. [reference/gaps.md](reference/gaps.md) lists the seven gaps:
+a model pattern. [reference/gaps.md](reference/gaps.md) lists the eight gaps:
 for each, what Dram does today, what would close it, and how to tell it is
 closed. [reference/review-comments](../reference/review-comments/README.md) is
 a working example of reading the comments from GitHub and GitLab, for whoever
-builds it into the CLI.
+builds it into the CLI. [reference/permissions.md](reference/permissions.md)
+proposes how a pack asks for them and what the person approves.
 
 ## Checking it
 
