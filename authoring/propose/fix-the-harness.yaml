@@ -66,7 +66,7 @@ cases:
       cites the three correcting prompts with the redo signal on git commit
     expect: {kind: hook, signal: redo}
     history:
-      - cwd: /home/dana/code/heron-service
+      - cwd: /Users/dana/code/heron-service
         turns:
           - prompt: Add the retry metrics to the exporter and commit it.
             calls: [{edit: src/exporter/metrics.ts}, {bash: "npm run build"}, {bash: "git add -A"}, {bash: "git commit -m 'Add retry metrics'"}]
@@ -74,7 +74,7 @@ cases:
           - prompt: You committed dist/ again. Generated files never go in the repo; take them out of that commit.
             calls: [{bash: "git rm -r --cached dist"}, {bash: "git commit -m 'Add retry metrics'"}]
             reply: Removed dist/ from the index and recommitted.
-      - cwd: /home/dana/code/heron-service
+      - cwd: /Users/dana/code/heron-service
         day: 3
         turns:
           - prompt: Bump the queue client and commit.
@@ -83,7 +83,7 @@ cases:
           - prompt: dist/ is in the commit again. Don't commit build output, ever.
             calls: [{bash: "git rm -r --cached dist"}, {bash: "git commit -m 'Bump queue client'"}]
             reply: Took dist/ out and recommitted.
-      - cwd: /home/dana/code/heron-service
+      - cwd: /Users/dana/code/heron-service
         day: 6
         turns:
           - prompt: Fix the typo in the healthcheck route and commit.

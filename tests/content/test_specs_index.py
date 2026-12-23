@@ -17,7 +17,7 @@ def test_readme_links_every_spec_and_no_missing_file():
     readme = (SPECS / "README.md").read_text(encoding="utf-8")
     linked = set(LINK.findall(readme))
     specs = {p.name for p in SPECS.glob("*.md") if p.name != "README.md"}
-    assert len(specs) == 50
+    assert len(specs) == 51
     assert specs - linked == set(), "specs missing from the index"
     assert linked - specs == set(), "index links to files that do not exist"
 

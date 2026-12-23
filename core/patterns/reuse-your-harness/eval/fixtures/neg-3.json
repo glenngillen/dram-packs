@@ -9,8 +9,8 @@
         "meta": {
           "session_id": "s1",
           "source": "claude",
-          "cwd": "/home/dana/code/lanternfish-api",
-          "root": "/home/dana/.claude",
+          "cwd": "/Users/dana/code/lanternfish-api",
+          "root": "/Users/dana/.claude",
           "git_branches": [
             "main"
           ]
@@ -39,8 +39,8 @@
         "meta": {
           "session_id": "s2",
           "source": "claude",
-          "cwd": "/home/dana/code/quillmark",
-          "root": "/home/dana/.claude",
+          "cwd": "/Users/dana/code/quillmark",
+          "root": "/Users/dana/.claude",
           "git_branches": [
             "main"
           ]
@@ -71,8 +71,8 @@
         "meta": {
           "session_id": "s3",
           "source": "claude",
-          "cwd": "/home/dana/code/orchard-jobs",
-          "root": "/home/dana/.claude",
+          "cwd": "/Users/dana/code/orchard-jobs",
+          "root": "/Users/dana/.claude",
           "git_branches": [
             "main"
           ]
@@ -241,7 +241,7 @@
       "id": "s3-p1-c1",
       "role": "tool_call",
       "ref": null,
-      "text": "Read {\"file_path\": \"/home/dana/code/lanternfish-api/.claude/commands/pr-description.md\"}",
+      "text": "Read {\"file_path\": \"/Users/dana/code/lanternfish-api/.claude/commands/pr-description.md\"}",
       "timestamp": "2026-11-15T09:00:20Z"
     },
     {

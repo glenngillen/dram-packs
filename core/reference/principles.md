@@ -133,7 +133,7 @@ The eight groups, foundational to advanced, each covering a part of the harness.
 | **Guides** | What the agent knows before it starts: instructions, conventions, saved workflows and tools. Guides are how one correction becomes permanent. |
 | **Context** | What's in the agent's working memory during a session. Keeping it relevant keeps the agent sharp and cheap. |
 | **Checking the work** | How the work gets checked, and where checks are enforced: from the person checking, to the agent running checks, to checks that block it at each step and before "done", to CI, independent reviews and checks that keep running after the work ships. Quality is kept as early as possible. |
-| **Correcting course** | Correcting the agent while the work is under way: redirecting it when it goes wrong, and setting checkpoints ahead of time so it stops and asks. Making a correction permanent is Fix the harness, in Guides. |
+| **Correcting course** | Correcting the agent while the work is under way: redirecting it when it goes wrong, setting checkpoints ahead of time so it stops and asks, and saying which decisions it makes itself. Making a correction permanent is Fix the harness, in Guides. |
 | **Delegation** | Handing the agent work at the right size and letting it run: subagents, unattended runs, isolation, parallel sessions. These pay off most once Checking the work is in place. |
 | **Economics** | Getting the same results for less: the right model for the task, the harness doing the work a bigger model would, and context that stays cached. |
 | **Safety** | Giving the agent autonomy in proportion to what it could break. These advance alongside Delegation: next steps don't suggest more autonomy without them. |

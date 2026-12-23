@@ -1,0 +1,38 @@
+name: Let It Finish
+summary: Have the agent decide what is easy to undo, and stop only for what needs you.
+
+preview_note: >
+  Preview. A model read your recent sessions and suggested this change. Dram
+  checked that the prompts it cites are real, not that the change suits you.
+
+report:
+  seen: >
+    You told the agent which decisions were its own, and it carried on
+    without asking, in {cases} of {applicable} pieces of work.
+  not_seen: >
+    {count} times the agent stopped to ask about something easy to undo, and
+    you only told it to go ahead.
+  continuous: >
+    An instruction rule has the agent decide what is easy to undo, and it
+    still stops for the steps you kept for yourself.
+  slipped: >
+    The agent stopped for a choice your rule covers, or went past a step you
+    kept for yourself, in {session}.
+
+next_step: >
+  On your next piece of work, tell the agent to decide anything easy to undo
+  and note it, and name the steps where it must still stop and ask you.
+
+advice: >
+  A question about a file name or the next step of what you already asked for
+  leaves the work waiting on you. Say once which decisions are the agent's
+  and which are yours. Keep the list of steps that need you explicit, and
+  check in the first few sessions that the agent still follows your other
+  instructions.
+
+fix_prompt: >
+  Tell me in a sentence or two what you plan to do, then keep going until it
+  is finished. Decide anything easy to undo yourself and list your choices at
+  the end. Stop and ask me before anything that costs money, deletes or
+  overwrites data, changes a shared or production system, or is published.
+  Any other instruction to stop or ask first still applies.

@@ -2,10 +2,11 @@
 kinds:
 - id: headless-run
   tag: script
-  help: a script that runs the owned command headless (for example claude -p "/triage" with --allowedTools
+  help: 'a script that runs the owned command headless (for example claude -p "/triage" with --allowedTools
     listing only the tools and commands it uses, never with permission checks skipped) and puts the output
     where the person uses it, plus the cron line or CI schedule for the person to install; give the full
-    file content
+    file content. Give the run a limit (for example --max-turns) and have it end with a short report:
+    what is done, what is not, and what needs the person'
 - id: permissions
   tag: config
   help: permission rules in .claude/settings.json, "allow" and "deny", scoped to exactly what the command

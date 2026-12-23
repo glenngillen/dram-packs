@@ -33,7 +33,9 @@ kinds:
       claude -p "/triage" with --allowedTools listing only the tools and
       commands it uses, never with permission checks skipped) and puts the
       output where the person uses it, plus the cron line or CI schedule for
-      the person to install; give the full file content
+      the person to install; give the full file content. Give the run a limit
+      (for example --max-turns) and have it end with a short report: what is
+      done, what is not, and what needs the person
   - id: permissions
     tag: config
     help: >
@@ -46,6 +48,7 @@ signal_hint: >
   "skill" with the command's name fits: it counts the runs started by hand
   today, and once the command runs unattended those hand runs fall.
 rules:
+  - Every unattended run you propose has a limit that stops it and ends with a report; say in the change that the limit is a starting point to adjust, and that a run with no report stopped early.
   - Every unattended run you propose has permissions scoped to the command; never propose skipping or bypassing permission checks.
 effects: [removes-turns]
 max_items: 2
@@ -54,7 +57,7 @@ cases:
     why: the person ran their own /triage command by hand in three sessions and each time only applied its result; the skill signal matches all three cited runs
     expect: {kind: headless-run, signal: skill}
     history:
-      - cwd: /home/dana/code/kestrel-cli
+      - cwd: /Users/dana/code/kestrel-cli
         turns:
           - prompt: /triage
             invocation: triage
@@ -63,7 +66,7 @@ cases:
           - prompt: Apply those.
             calls: [{bash: "gh issue edit 412 --add-label bug"}, {bash: "gh issue edit 415 --add-label docs"}, {bash: "gh issue edit 416 --add-label enhancement"}]
             reply: Applied the labels.
-      - cwd: /home/dana/code/kestrel-cli
+      - cwd: /Users/dana/code/kestrel-cli
         day: 3
         turns:
           - prompt: /triage
@@ -73,7 +76,7 @@ cases:
           - prompt: Looks right, apply them.
             calls: [{bash: "gh issue edit 421 --add-label bug"}, {bash: "gh issue edit 423 --add-label question"}]
             reply: Done.
-      - cwd: /home/dana/code/kestrel-cli
+      - cwd: /Users/dana/code/kestrel-cli
         day: 6
         turns:
           - prompt: /triage
@@ -96,10 +99,12 @@ cases:
           #!/usr/bin/env bash
           set -euo pipefail
           cd "$(dirname "$0")/.."
-          claude -p "/triage, then apply the labels you propose" \
+          claude -p "/triage, then apply the labels you propose. End with a report: what you labelled, what you left and why, and what needs me." \
+            --max-turns 30 \
             --allowedTools "Bash(gh issue list:*)" "Bash(gh issue edit:*)"
 
-          Schedule it each weekday morning with this crontab line: 0 8 * * 1-5 /home/dana/code/kestrel-cli/scripts/triage.sh
+          The turn limit is a starting point. A run with no closing report stopped before it finished; raise the limit if that keeps happening.
+          Schedule it each weekday morning with this crontab line: 0 8 * * 1-5 /Users/dana/code/kestrel-cli/scripts/triage.sh
         effect: removes-turns
         citations: ["S1:p1", "S2:p1", "S3:p1"]
         signal: {type: skill, value: triage}

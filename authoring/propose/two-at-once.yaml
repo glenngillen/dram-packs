@@ -52,7 +52,7 @@ cases:
     why: three long agent turns across two sessions with no other session working during them; a side-task script cites all three with no signal
     expect: {kind: side-task-script, signal: none}
     history:
-      - cwd: /home/dana/code/lanternfish-api
+      - cwd: /Users/dana/code/lanternfish-api
         turns:
           - prompt: Refactor the store package to use the new repository interface and keep the integration tests green.
             calls: [{read: store/orders.go}, {edit: store/orders.go}, {edit: store/customers.go}, {edit: store/invoices.go}, {bash: go test ./store/...}, {edit: store/invoices.go}, {bash: go test ./store/...}, {bash: go test ./...}]
@@ -62,7 +62,7 @@ cases:
             calls: [{bash: make integration}, {edit: store/orders_test.go}, {bash: make integration}, {edit: handlers/order.go}, {bash: make integration}]
             reply: Two tests failed on the new interface; both are fixed and the suite passes.
       - day: 2
-        cwd: /home/dana/code/lanternfish-api
+        cwd: /Users/dana/code/lanternfish-api
         turns:
           - prompt: Migrate the handlers to the new router, one package at a time, running the tests after each.
             calls: [{edit: handlers/order.go}, {bash: go test ./handlers/...}, {edit: handlers/customer.go}, {bash: go test ./handlers/...}, {edit: handlers/invoice.go}, {bash: go test ./handlers/...}, {bash: go test ./...}]

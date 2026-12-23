@@ -1,24 +1,24 @@
 # Gaps
 
-Every gap between what this pack is for, what its patterns need to observe, and what Dram lets a pack do, in one place. Checked against Dram `80ec856` on 2026-12-08. Each pattern's `definition.md` has its own detail (Detection, Missing capabilities); [readiness](readiness.md) lists where suggestions rest on weak evidence; [compatibility](compatibility.md) records the checks behind these claims.
+Every gap between what this pack is for, what its patterns need to observe, and what Dram lets a pack do, in one place. Checked against Dram 0.1.0, the pack's minimum release, on 2026-12-23; costs were measured on 2026-12-08 at `80ec856`. Each pattern's `definition.md` has its own detail (Detection, Missing capabilities); [readiness](readiness.md) lists where suggestions rest on weak evidence; [compatibility](compatibility.md) records the checks behind these claims.
 
 Four layers, used throughout:
 
 - **Intent**: what the framework is for ([principles](principles.md)).
 - **Measure**: the facts a pattern's definition needs to judge it.
-- **Possible**: what a pack can do at `80ec856`. Every pattern runs through Dram's `propose` block: a model reads SETUP and HISTORY with no tools and proposes setup changes, which Dram verifies.
+- **Possible**: what a pack can do at 0.1.0. Every pattern runs through Dram's `propose` block: a model reads SETUP and HISTORY with no tools and proposes setup changes, which Dram verifies.
 - **Gap**: the difference, and the Dram change that would close it.
 
 ## Intent against what runs
 
-| Intent | What we want to measure | Possible at `80ec856` | Gap | Would close it |
+| Intent | What we want to measure | Possible at 0.1.0 | Gap | Would close it |
 | --- | --- | --- | --- | --- |
 | Recognize what the person does well (Seen) | The person's act, quoted from their own prompt, inside the window | `propose` proposes changes; it never credits the person | **No pattern recognizes.** A person who already works this way sees nothing, or, for Prove it, gets the suggestion because of the very prompts the definition credits | A recognition mode for `propose`: an answer that names a pattern and stage, cites a prompt and quotes it exactly, with a verifier that rejects the whole recognition on a fabricated citation or changed quote |
 | Show progress over time (Forming, Established) | Instances across weeks, each credited to the week its follow-through finished | Not judged for any pattern, code or model | No progression at all | Stage logic over stored recognitions, with completion windows |
 | Credit a mechanism that holds (Continuous) | The mechanism in place at the time, applied in the window, and holding | Three mechanism blocks over configuration as it is **now**, for **code-checked** patterns only | Model patterns get no mechanism; nothing reads configuration as it was, or whether a hook ran or blocked | Mechanisms for model patterns; configuration history per session; hook and pre-commit run records |
 | Point out missed moments (opportunities) | The missed moment, cited from person-authored evidence | An item needs 3 cited prompts across 2 sessions in 14 days; labels name only attended person prompts; a fabricated citation is dropped | Close for repeated problems; a single clear miss never qualifies, and an item is a setup change, not the moment itself | Per-pattern evidence bar (already configurable: `verify`), and an item type for a moment |
 | Coach the next step | The pattern's own `next_step`, `advice`, guide and fix prompt | An item carries the model's title, problem and change, the pattern's `preview_note`, and the fix prompt "Make this change to my AI agent setup" | **A habit cannot be an item**, so each pattern proposes the setup change that carries it. The authored `next_step`, `advice`, `interrupt`, `fix_prompt` and guide are never shown with an item | A per-kind fix prompt, or none, so a habit item makes sense; show the pattern's copy and guide beside its items |
-| Confirm a fix worked | The problem's rate falling after the change | Dram confirms by a structural signal's rate. 28 of 41 patterns offer one; several count the problem only approximately ([readiness](readiness.md#where-suggestions-rest-on-weak-evidence)) | 13 patterns can only be closed by hand: Brief it, Define done, Evidence, not claims, Isolate the run, Learn from production, Set the expectations yourself, Prove it, Check at the right cadence, Save it, Second opinion, Steer, don't stop, Test behaviour, Two at once | Signals over judged events (a correction, a reopened task), or a judged re-check after the change |
+| Confirm a fix worked | The problem's rate falling after the change | Dram confirms by a structural signal's rate. 29 of 42 patterns offer one; several count the problem only approximately ([readiness](readiness.md#where-suggestions-rest-on-weak-evidence)) | 13 patterns can only be closed by hand: Brief it, Define done, Evidence, not claims, Isolate the run, Learn from production, Set the expectations yourself, Prove it, Check at the right cadence, Save it, Second opinion, Steer, don't stop, Test behaviour, Two at once | Signals over judged events (a correction, a reopened task), or a judged re-check after the change |
 | Measure outcomes | Five outcome measures ([outcomes](outcomes.md)) | `reverted_within` and `repeat_correction` are declared; no CLI code uses them | None measured | Implement the outcome blocks |
 | Keep safety ahead of autonomy | Safety patterns Seen before autonomy suggestions | Patterns cannot read each other's state; specs put safety rules in each prompt | Hands off, Fan out, Two at once and Sandbox autonomy cannot check their prerequisites | Cross-pattern state a pattern can read |
 | Judge every case | Each case run by `dram pack eval` | Recorded model answers replayed through parse and verify | Tests Dram's verification, never the prompt. Fixtures cannot carry SETUP or command-only sessions | A live evaluation mode that calls the model on fixtures; SETUP in fixtures |
@@ -33,7 +33,7 @@ Four layers, used throughout:
 
 ## Facts the patterns need
 
-| Fact | Status at `80ec856` | Patterns that need it |
+| Fact | Status at 0.1.0 | Patterns that need it |
 | --- | --- | --- |
 | Command arguments, flags, file paths | Collected; HISTORY shows command heads and tool names only | Keep secrets out, Guard destructive commands, Back it up in CI, Set the expectations yourself, Learn from production, Script it, Point, don't paste, Plan first (files per change), Hand it off |
 | Tool output and full replies | Collected; only the start of each reply is given | Prove it, Evidence, not claims, Make failures actionable, Define done, Test behaviour, Gate "done", Gate each step, Checks by default, Steer, don't stop |
@@ -95,11 +95,11 @@ Four layers, used throughout:
 
 ## The asks, in order
 
-1. **Make many patterns affordable**: put the shared SETUP and HISTORY before the pattern's prompt and cache it (about 46 to 72% less), let one call serve several patterns that read the same input, let a pack choose a lighter model for a pattern, and reserve output nearer what answers use.
+1. **Make many patterns affordable**: put the shared SETUP and HISTORY before the pattern's prompt and cache it (about 46 to 72% less), let one call serve several patterns that read the same input (since 0.1.0 the built-in patterns share one, but added packs do not), let a pack choose a lighter model for a pattern, and reserve output nearer what answers use.
 2. **Let a pattern suggest a habit**: a per-kind fix prompt, or none, and show the pattern's own copy and guide beside its items.
 3. **Let a pattern credit the person**: a recognition mode for `propose` with a quote verifier that rejects a fabricated or changed citation, then stage logic and completion windows.
 4. **Give the judge the facts Dram already collects**: command arguments and file paths, tool output, full replies, git survival, interruptions, paired-session packets.
 5. **Record what it does not**: hook and pre-commit runs, permission mode and approvals, configuration as it was per session, instruction loading, execution environment, launch provenance, CI runs.
 6. **Signals as checks** in `detection.code` and `applies_to`, and mechanisms for model patterns.
 7. **Evaluation**: a live mode that calls the model on fixtures, and SETUP in fixtures.
-8. **Smaller fixes**: inflected grade words; whole-item rejection on a fabricated citation; a tagged release with the pack loader, so `min_cli` can be set.
+8. **Smaller fixes**: inflected grade words; whole-item rejection on a fabricated citation.

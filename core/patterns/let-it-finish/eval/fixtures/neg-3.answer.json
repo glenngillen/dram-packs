@@ -1,0 +1,28 @@
+{
+  "items": [
+    {
+      "same_as": "",
+      "kind": "instructions",
+      "title": "Let the agent decide what is easy to undo",
+      "unit": "short go-ahead prompts",
+      "problem": "The agent stopped to ask about steps that were easy to undo.",
+      "change": "Add a rule on when to stop and ask to the project's instruction file.",
+      "existing": "",
+      "effect": "removes-turns",
+      "from_model": "",
+      "to_model": "",
+      "citations": [
+        "S1:p1",
+        "S1:p4",
+        "S2:p1"
+      ],
+      "signal": {
+        "type": "short-prompt",
+        "value": "3",
+        "project": ""
+      },
+      "share": 0,
+      "forks": ""
+    }
+  ]
+}

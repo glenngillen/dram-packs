@@ -66,7 +66,7 @@ cases:
     why: three requests for the same work across four or more independent services, each done service by service in the main session, across two sessions; the item cites all three
     expect: {kind: fan-out-command, signal: none}
     history:
-      - cwd: /home/dana/code/harbourline
+      - cwd: /Users/dana/code/harbourline
         turns:
           - prompt: Bump the logging client to v3 in the billing, auth, notifications and search services and fix any call sites.
             calls: [{edit: services/billing/package.json}, {edit: services/billing/src/log.ts}, {bash: "npm test --workspace billing"}, {edit: services/auth/package.json}, {edit: services/auth/src/log.ts}, {bash: "npm test --workspace auth"}, {edit: services/notifications/package.json}, {bash: "npm test --workspace notifications"}, {edit: services/search/package.json}, {bash: "npm test --workspace search"}]
@@ -74,7 +74,7 @@ cases:
           - prompt: For each of billing, auth, notifications and search, find every place we read a secret from env instead of the vault client.
             calls: [{bash: "grep -rn process.env services/billing/src"}, {bash: "grep -rn process.env services/auth/src"}, {bash: "grep -rn process.env services/notifications/src"}, {bash: "grep -rn process.env services/search/src"}]
             reply: "Here is what I found, service by service: billing has two, auth one, notifications none, search three."
-      - cwd: /home/dana/code/harbourline
+      - cwd: /Users/dana/code/harbourline
         day: 3
         turns:
           - prompt: Add the health check endpoint to billing, auth, notifications, search and payouts, same shape as in gateway.
@@ -126,7 +126,7 @@ cases:
     why: parallel subagent results finished and waited before the person asked for them to be combined, three times across two sessions; the background-unseen signal matches all three cited prompts
     expect: {kind: fan-out-command, signal: background-unseen}
     history:
-      - cwd: /home/dana/code/harbourline
+      - cwd: /Users/dana/code/harbourline
         turns:
           - prompt: Use a background subagent per service to check billing, auth and search for calls to the deprecated rates API.
             calls: ['Task {"subagent_type": "general-purpose", "description": "billing rates API calls", "run_in_background": true}', 'Task {"subagent_type": "general-purpose", "description": "auth rates API calls", "run_in_background": true}', 'Task {"subagent_type": "general-purpose", "description": "search rates API calls", "run_in_background": true}']
@@ -143,7 +143,7 @@ cases:
             minute: 150
             background_done_minutes_before: 35
             reply: Here is the table of retry helper uses.
-      - cwd: /home/dana/code/harbourline
+      - cwd: /Users/dana/code/harbourline
         day: 2
         turns:
           - prompt: Background subagents, one per service for billing, auth, search and payouts, list the feature flags each reads.

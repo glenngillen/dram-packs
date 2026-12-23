@@ -1,0 +1,28 @@
+{
+  "items": [
+    {
+      "same_as": "",
+      "kind": "instructions",
+      "title": "Let the agent decide what is easy to undo",
+      "unit": "short go-ahead prompts",
+      "problem": "The agent stopped to ask about creating files you had asked for, updating the imports in the same request and where to put a test file, and waited each time for you to say yes.",
+      "change": "Add to the instruction file heron-service already has (CLAUDE.md or AGENTS.md):\n\n## When to stop and ask\nSay what you plan to do in a sentence or two, then keep going until the request is finished. If something is easy to undo, such as a name, a file's place or the next step of what I asked for, decide it yourself and list your choices at the end.\nStop and wait for me before anything that costs money, deletes or overwrites data, changes a shared or production system (migrations and deploys included), changes a public API, or is published or sent to someone.\nAny other instruction to stop, ask or show a plan first still applies and wins over this one.\n\nWatch the first few sessions: if the agent starts skipping other instructions, narrow or remove this rule.",
+      "existing": "",
+      "effect": "removes-turns",
+      "from_model": "",
+      "to_model": "",
+      "citations": [
+        "S1:p2",
+        "S1:p3",
+        "S2:p2"
+      ],
+      "signal": {
+        "type": "short-prompt",
+        "value": "3",
+        "project": "heron-service"
+      },
+      "share": 0,
+      "forks": ""
+    }
+  ]
+}

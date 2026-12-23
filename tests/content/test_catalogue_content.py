@@ -21,7 +21,7 @@ EXPECTED_GROUPS = [
     ("Guides", 7),
     ("Context", 3),
     ("Checking the work", 11),
-    ("Correcting course", 2),
+    ("Correcting course", 3),
     ("Delegation", 6),
     ("Economics", 4),
     ("Safety", 4),
@@ -33,9 +33,9 @@ def catalogue():
     return load_catalogue(CATALOGUE)
 
 
-def test_catalogue_has_41_ids_in_eight_ordered_groups(catalogue):
+def test_catalogue_has_42_ids_in_eight_ordered_groups(catalogue):
     assert [(g.name, len(g.patterns)) for g in catalogue.groups] == EXPECTED_GROUPS
-    assert len(catalogue.ids) == len(set(catalogue.ids)) == 41
+    assert len(catalogue.ids) == len(set(catalogue.ids)) == 42
 
 
 def test_every_catalogue_id_has_a_matching_spec(catalogue):

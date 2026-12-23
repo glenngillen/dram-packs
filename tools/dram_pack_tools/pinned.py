@@ -1,24 +1,29 @@
-"""The pinned Dram CLI compatibility source.
+"""The Dram release the pack is checked against: its own ``min_cli``.
 
-The schema and block registry are read, never copied, from a Dram CLI
-checkout at the recorded revision. Nothing here invents a field or a block.
+The schema and block registry are read, never copied, from that release's tag
+in a Dram CLI checkout. Whatever commit the checkout has checked out does not
+matter, and nothing in it is changed. Nothing here invents a field or a block.
 """
 
 from __future__ import annotations
 
 import json
 import os
+import re
+import subprocess
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
 from .diagnostics import Diagnostic, PackContentError
+from .readers import load_yaml
 
-PINNED_REVISION = "80ec856498367fe1b3fe450c79e57031e50f4643"
+MANIFEST = Path(__file__).resolve().parents[2] / "core" / "pack.yaml"
 DEFAULT_CHECKOUT = Path("/Volumes/Development/infracost/dram")
 CHECKOUT_ENV = "DRAM_CLI_CHECKOUT"
 SCHEMA_PATH = "internal/pack/schema.json"
 BLOCKS_PATH = "internal/pack/blocks.json"
+VERSION = re.compile(r"\d+\.\d+\.\d+")
 
 
 @dataclass(frozen=True)
@@ -32,47 +37,35 @@ def checkout_path() -> Path:
     return Path(os.environ.get(CHECKOUT_ENV, str(DEFAULT_CHECKOUT)))
 
 
-def _read_json(path: Path) -> Any:
-    try:
-        return json.loads(path.read_text(encoding="utf-8"))
-    except FileNotFoundError:
-        raise PackContentError([Diagnostic(str(path), "pinned-missing", "pinned CLI file not found")]) from None
-    except (OSError, ValueError) as err:
-        raise PackContentError([Diagnostic(str(path), "pinned-invalid", f"cannot read pinned CLI file: {err}")]) from None
+def min_cli(manifest: Path = MANIFEST) -> str:
+    """The oldest Dram release the pack says it needs."""
+    version = load_yaml(manifest).get("min_cli")
+    if not isinstance(version, str) or not VERSION.fullmatch(version):
+        raise PackContentError([Diagnostic(str(manifest), "min-cli", f"min_cli must be major.minor.patch, not {version!r}")])
+    return version
 
 
-def checkout_revision(checkout: Path) -> str | None:
-    """The commit a checkout's HEAD names, read from ``.git`` without running git."""
-    git = Path(checkout) / ".git"
+def _read_json(checkout: Path, tag: str, path: str) -> Any:
+    source = f"{checkout}@{tag}:{path}"
+    # The checkout may belong to another user; this only reads from it.
+    cmd = ["git", "-c", "safe.directory=*", "-C", str(checkout), "show", f"refs/tags/{tag}:{path}"]
+    out = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8")
+    if out.returncode != 0:
+        message = f"cannot read it (is the tag fetched?): {out.stderr.strip()}"
+        raise PackContentError([Diagnostic(source, "pinned-missing", message)])
     try:
-        head = (git / "HEAD").read_text(encoding="utf-8").strip()
-    except OSError:
-        return None
-    if not head.startswith("ref:"):
-        return head or None
-    ref = head[len("ref:") :].strip()
-    try:
-        return (git / ref).read_text(encoding="utf-8").strip() or None
-    except OSError:
-        pass
-    try:
-        packed = (git / "packed-refs").read_text(encoding="utf-8")
-    except OSError:
-        return None
-    for line in packed.splitlines():
-        parts = line.split()
-        if len(parts) == 2 and parts[1] == ref and not line.startswith(("#", "^")):
-            return parts[0]
-    return None
+        return json.loads(out.stdout)
+    except ValueError as err:
+        raise PackContentError([Diagnostic(source, "pinned-invalid", f"not valid JSON: {err}")]) from None
 
 
-def load_pinned(checkout: Path, revision: str | None = None) -> Pinned:
-    """Read ``schema.json`` and ``blocks.json`` from a CLI checkout."""
-    checkout = Path(checkout)
-    schema = _read_json(checkout / SCHEMA_PATH)
-    registry = _read_json(checkout / BLOCKS_PATH)
+def load_pinned(checkout: Path, version: str) -> Pinned:
+    """Read ``schema.json`` and ``blocks.json`` as Dram ``version`` was released."""
+    checkout, tag = Path(checkout), f"v{version}"
+    schema = _read_json(checkout, tag, SCHEMA_PATH)
+    registry = _read_json(checkout, tag, BLOCKS_PATH)
     if not isinstance(schema, dict) or not isinstance(schema.get("$defs"), dict):
-        raise PackContentError([Diagnostic(str(checkout / SCHEMA_PATH), "pinned-invalid", "schema has no $defs")])
+        raise PackContentError([Diagnostic(f"{tag}:{SCHEMA_PATH}", "pinned-invalid", "schema has no $defs")])
     if not isinstance(registry, dict) or not isinstance(registry.get("blocks"), dict):
-        raise PackContentError([Diagnostic(str(checkout / BLOCKS_PATH), "pinned-invalid", "registry has no blocks")])
-    return Pinned(schema=schema, registry=registry, revision=revision)
+        raise PackContentError([Diagnostic(f"{tag}:{BLOCKS_PATH}", "pinned-invalid", "registry has no blocks")])
+    return Pinned(schema=schema, registry=registry, revision=tag)

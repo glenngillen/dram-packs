@@ -61,7 +61,7 @@ cases:
     why: three side tasks done in the main session at a large context, with the person restating the main work afterwards, across two sessions; the context signal matches all three
     expect: {kind: subagent, signal: context}
     history:
-      - cwd: /home/dana/code/quayside-search
+      - cwd: /Users/dana/code/quayside-search
         usage: {model: claude-sonnet-4-5, input_tokens: 70000}
         turns:
           - prompt: Add cursor pagination to the search endpoint.
@@ -78,7 +78,7 @@ cases:
             calls: [{bash: "ls node_modules/@elastic/elasticsearch/lib"}, {read: node_modules/@elastic/elasticsearch/lib/api/types.d.ts}, {bash: "grep -rn search_after node_modules/@elastic/elasticsearch"}]
             tokens: 185000
             reply: The client passes search_after through as an array of sort values.
-      - cwd: /home/dana/code/quayside-search
+      - cwd: /Users/dana/code/quayside-search
         day: 2
         usage: {model: claude-sonnet-4-5, input_tokens: 70000}
         turns:

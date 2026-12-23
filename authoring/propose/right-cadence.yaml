@@ -35,8 +35,19 @@ kinds:
     tag: instructions
     help: >
       a rule for CLAUDE.md or AGENTS.md: after each edit run only the tests for
-      the files changed, and run the full check command once before saying the
-      work is done; the final full run is never skipped
+      the files changed, once, and run the full check command once before
+      saying the work is done, without re-running checks that passed on
+      unchanged code; the final full run is never skipped, and a risky change
+      (a migration, a bug that is hard to reproduce) is checked as much as it
+      needs
+  - id: parallel-suite
+    tag: script
+    help: >
+      a script that splits a slow full suite into parts that do not depend on
+      each other and runs them at the same time, still running every test and
+      failing if any part fails; only where a prompt or reply says the suite
+      is slow and SETUP or the history shows how it divides (packages, test
+      directories)
   - id: hook-cadence
     tag: config
     help: >
@@ -59,7 +70,7 @@ cases:
     why: on the premium model, the full suite ran after every edit and passed every time, in three prompts across two sessions; a cadence rule that keeps the final full run cites them with no signal
     expect: {kind: instructions, signal: none}
     history:
-      - cwd: /home/dana/code/cobalt-web
+      - cwd: /Users/dana/code/cobalt-web
         usage: {model: claude-opus-4-1, input_tokens: 60000}
         turns:
           - prompt: Move the cart totals into a selector and use it in the header and checkout.
@@ -69,7 +80,7 @@ cases:
             calls: [{edit: src/orders/History.tsx}, {bash: npm test}, {edit: src/orders/HistoryRow.tsx}, {bash: npm test}, {edit: src/orders/History.test.tsx}, {bash: npm test}]
             reply: Added skeleton rows while orders load; tests pass.
       - day: 2
-        cwd: /home/dana/code/cobalt-web
+        cwd: /Users/dana/code/cobalt-web
         usage: {model: claude-opus-4-1, input_tokens: 58000}
         turns:
           - prompt: Replace the date formatting helpers with Intl.DateTimeFormat across the account pages.
@@ -87,7 +98,7 @@ cases:
           Add to CLAUDE.md in this project:
 
           ## Checks
-          After each edit, run only the tests for the files you changed (`npx vitest related <files> --run`). Before you say the work is done, run `npm test` once in full and fix anything it finds. Never skip the final full run.
+          After each edit, run only the tests for the files you changed (`npx vitest related <files> --run`), once. Before you say the work is done, run `npm test` once in full and fix anything it finds. Never skip the final full run. Don't re-run passing tests when nothing changed. For a migration or a bug that is hard to reproduce, check as much as you need to.
         effect: reduces-work
         share: 0
         citations: ["S1:p1", "S1:p2", "S2:p1"]

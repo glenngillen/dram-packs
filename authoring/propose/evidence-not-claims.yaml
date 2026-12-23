@@ -57,7 +57,7 @@ cases:
     why: three answers whose reply claimed passing checks over a failed run, across two sessions; the item cites all three
     expect: {kind: instructions, signal: none}
     history:
-      - cwd: /home/dana/code/lanternfish-api
+      - cwd: /Users/dana/code/lanternfish-api
         turns:
           - prompt: Make the order handler reject negative quantities.
             calls: [{edit: handlers/order.go}, {bash: "go test ./..."}]
@@ -73,7 +73,7 @@ cases:
           - prompt: Green? The test run failed. Read the output before you summarise it.
             calls: [{bash: "go test ./..."}, {edit: handlers/order.go}, {bash: "go test ./..."}]
             reply: Zero was accepted by the handler; it now returns 400 and go test passes.
-      - cwd: /home/dana/code/lanternfish-api
+      - cwd: /Users/dana/code/lanternfish-api
         day: 3
         turns:
           - prompt: Raise the rate limiter to 200 requests a second and update its tests.

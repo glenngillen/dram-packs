@@ -1,8 +1,8 @@
 pattern: right-size-it
 goal: >
   routine work (renames, docstrings, formatting, version bumps, simple fixes)
-  runs on a lighter model chosen on purpose, and the premium model is kept for
-  hard problems.
+  runs on a lighter model or at a lower effort chosen on purpose, and the
+  premium model at higher effort is kept for hard problems.
 why: >
   Routine edits rarely need the most capable model. Sending them to a lighter
   one by default, with a deliberate switch back for hard work, keeps the
@@ -17,6 +17,12 @@ look_for:
     premium model, while SETUP has no lighter default, no command, skill or
     subagent pinned to a lighter model for that work, and the totals of spend
     by model are mostly premium.
+  - >
+    Routine requests in an account or project whose SETUP sets a high effort
+    (high, xhigh or max) for everything, with no command, skill or subagent
+    that lowers it for that work. SETUP shows the effort as it is now, and
+    HISTORY never shows a prompt's effort: say what the setting is, not what
+    a prompt ran at. Cite the routine prompts.
 leave_out:
   - Prompts whose work is not plainly routine (design, debugging, a change across many files with judgement calls), and prompts that changed no files.
   - People whose usual model is already a lighter one; using it is not a choice to make.
@@ -25,8 +31,8 @@ leave_out:
 setup: >
   a lighter default model in settings with the premium model chosen on purpose
   for hard work, a planning-on-premium, executing-on-lighter setting, or a
-  command, skill or subagent pinned to a lighter model ("model" in its front
-  matter) for routine work.
+  command, skill or subagent pinned to a lighter model or a lower effort
+  ("model" or "effort" in its front matter) for routine work.
 kinds:
   - id: routine-command
     tag: skill
@@ -40,16 +46,24 @@ kinds:
       a lighter default "model" in settings for a project whose work is
       mostly routine, with an instruction-file note on when to switch to the
       premium model for hard work
+  - id: routine-effort
+    tag: skill
+    help: >
+      a slash command or skill for one kind of routine work with a lower
+      "effort" in its front matter, keeping the person's model; for a person
+      whose SETUP sets a high effort for everything
 may_cite: [model, model-switch, project, none]
 signal_hint: >
   "model" with the premium model's id counts routine prompts on that model and
   falls when they move to the lighter one (a pinned subagent would not move
   it: the prompt that calls one still runs on the session's model); give
   "from_model" and "to_model"
-  with the "reprices" effect. Add "project" when the routine work is all in one
+  with the "reprices" effect. A lower effort on the same model moves no
+  signal, so use "none" or "project" for it. Add "project" when the routine work is all in one
   project.
-effects: [reprices, removes-turns]
+effects: [reprices, reduces-work, removes-turns]
 rules:
+  - For a lower effort on the same model use "reduces-work", never "reprices", with "share" 0 unless the history supports an estimate. Effort levels do not mean the same on different models, so never carry a level over from one model to another, and say in the change to raise it again if results get worse.
   - With "reprices", set "from_model" to the premium model the cited prompts ran on and "to_model" to the lighter model the change uses, both as model ids from HISTORY or SETUP.
 max_items: 2
 cases:
@@ -57,7 +71,7 @@ cases:
     why: routine docstring, version-bump and rename prompts on the premium model across two sessions; a lighter pinned command for routine work cites all three with the model signal
     expect: {kind: routine-command, signal: model}
     history:
-      - cwd: /home/dana/code/wren-sdk
+      - cwd: /Users/dana/code/wren-sdk
         usage: {model: claude-opus-4-1, input_tokens: 45000}
         turns:
           - prompt: Design the retry policy for the streaming client; I want jitter and a cap, and it must survive reconnects.
@@ -70,7 +84,7 @@ cases:
             calls: [{edit: pyproject.toml}, {edit: CHANGELOG.md}]
             reply: Bumped to 2.4.1 and added the entry.
       - day: 3
-        cwd: /home/dana/code/wren-sdk
+        cwd: /Users/dana/code/wren-sdk
         usage: {model: claude-opus-4-1, input_tokens: 38000}
         turns:
           - prompt: Rename fetch_user to load_user everywhere.
@@ -101,6 +115,32 @@ cases:
         to_model: claude-sonnet-4-5
         citations: ["S1:p2", "S1:p3", "S2:p1"]
         signal: {type: model, value: claude-opus-4-1}
+  - id: pos-2
+    why: the same routine prompts, answered with a lower-effort command that keeps the model; with no signal for effort, the item is closed by hand
+    expect: {kind: routine-effort, signal: none}
+    same_history_as: pos-1
+    answer:
+      - kind: routine-effort
+        title: Run routine edits at a lower effort
+        unit: routine prompts under a high effort setting
+        problem: >
+          You asked for docstrings, a version bump and a rename in a setup
+          that uses high effort for everything.
+        change: |
+          Create .claude/commands/routine.md:
+
+          ---
+          description: Routine edits (docstrings, renames, version bumps) at a lower effort
+          effort: low
+          ---
+          Make this routine change: $ARGUMENTS
+          Keep the change minimal and run the project's tests afterwards. If the task turns out to need design decisions, stop and say so.
+
+          If results get worse, raise the effort to medium.
+        effect: reduces-work
+        share: 0
+        citations: ["S1:p2", "S1:p3", "S2:p1"]
+        signal: none
   - id: neg-1
     why: two routine prompts in one session fall under the verify bar of three in two sessions
     expect: nothing

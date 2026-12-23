@@ -57,11 +57,12 @@ groups:
     name: Correcting course
     description: >
       Correcting the agent while the work is under way: redirecting it when
-      it goes wrong, and setting checkpoints ahead of time so it stops and
-      asks. Making a correction permanent is Fix the harness, in Guides.
+      it goes wrong, setting checkpoints ahead of time so it stops and asks,
+      and saying which decisions it makes itself. Making a correction permanent is Fix the harness, in Guides.
     patterns:
       - steer
       - set-checkpoints
+      - let-it-finish
   - id: delegation
     name: Delegation
     description: >

@@ -63,7 +63,7 @@ cases:
       requests and proposes a codebase map
     expect: {kind: codebase-map, signal: none}
     history:
-      - cwd: /home/dana/code/tallyhouse
+      - cwd: /Users/dana/code/tallyhouse
         turns:
           - prompt: Find the bug somewhere in billing, half-cent invoices come out wrong.
             calls:
@@ -86,7 +86,7 @@ cases:
               - {read: billing/refunds.py}
               - {edit: billing/refunds.py}
             reply: The refunds are summed twice, once in the nightly job and once in billing/refunds.py.
-      - cwd: /home/dana/code/tallyhouse
+      - cwd: /Users/dana/code/tallyhouse
         day: 4
         turns:
           - prompt: Something in billing breaks for zero-amount invoices, can you find it?

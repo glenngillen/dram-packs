@@ -59,7 +59,7 @@ cases:
     why: the person declined the agent's package installs in three prompts across two sessions; a scoped permissions block with a deny rule cites them with the declined signal
     expect: {kind: scoped-permissions, signal: declined}
     history:
-      - cwd: /home/dana/code/tern-cli
+      - cwd: /Users/dana/code/tern-cli
         turns:
           - prompt: Parse the config file as TOML instead of INI.
             calls: [{bash: npm install @iarna/toml}, {edit: src/config.ts}, {bash: npm test}]
@@ -73,7 +73,7 @@ cases:
             declined: [1]
             reply: I'll use the existing ANSI helper in src/output.ts rather than adding chalk.
       - day: 2
-        cwd: /home/dana/code/tern-cli
+        cwd: /Users/dana/code/tern-cli
         turns:
           - prompt: Show a progress bar while the sync command runs.
             calls: [{bash: npm install cli-progress}, {edit: src/commands/sync.ts}, {bash: npm test}]

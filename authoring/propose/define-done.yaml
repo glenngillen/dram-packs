@@ -55,7 +55,7 @@ cases:
     why: three accepted features reopened for not matching intent, in two sessions after the requests that gave no criteria; the item cites the three reopenings
     expect: {kind: done-when-command, signal: none}
     history:
-      - cwd: /home/dana/code/orchard-jobs
+      - cwd: /Users/dana/code/orchard-jobs
         turns:
           - prompt: Add retries to the webhook delivery job. Make sure it's done properly.
             calls: [{edit: jobs/webhook_delivery.rb}, {edit: lib/retry_policy.rb}]
@@ -67,7 +67,7 @@ cases:
             calls: [{write: app/services/invoice_export.rb}, {edit: config/routes.rb}]
             reply: Added /invoices/export.csv.
       - day: 2
-        cwd: /home/dana/code/orchard-jobs
+        cwd: /Users/dana/code/orchard-jobs
         turns:
           - prompt: The webhook retries go on forever when the payload is invalid. That's not what I meant, a 4xx should fail straight away and only 5xx should retry.
             calls: [{edit: jobs/webhook_delivery.rb}, {edit: lib/retry_policy.rb}]
@@ -76,7 +76,7 @@ cases:
             calls: [{edit: app/controllers/projects_controller.rb}]
             reply: The archived filter is now admin-only.
       - day: 4
-        cwd: /home/dana/code/orchard-jobs
+        cwd: /Users/dana/code/orchard-jobs
         turns:
           - prompt: The invoice export writes dollars with decimals and no header. The finance import needs integer cents and a header row.
             calls: [{edit: app/services/invoice_export.rb}]

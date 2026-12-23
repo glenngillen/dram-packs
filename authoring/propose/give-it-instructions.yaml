@@ -34,7 +34,7 @@ kinds:
   - id: project-instructions
     tag: instructions
     help: >
-      a new CLAUDE.md or AGENTS.md for one project, given in full, with the
+      a new CLAUDE.md or AGENTS.md for one project that has neither, given in full, with the
       build and test commands, the package manager and the conventions the
       history shows the agent guessing or the person repeating
   - id: user-instructions
@@ -55,7 +55,7 @@ cases:
     why: a project with three sessions and no instruction file, where the agent guessed the test command and it failed in three prompts across two sessions; the item cites them with a tool-error signal
     expect: {kind: project-instructions, signal: tool-error}
     history:
-      - cwd: /home/dana/code/ledgerline
+      - cwd: /Users/dana/code/ledgerline
         turns:
           - prompt: Fix the flaky currency rounding test in the ledger package.
             calls: [{read: packages/ledger/src/round.ts}, {bash: "npm test"}]
@@ -65,7 +65,7 @@ cases:
             calls: [{bash: "pnpm --filter ledger test"}, {edit: packages/ledger/src/round.ts}]
             reply: Fixed the rounding; the ledger tests pass.
       - day: 2
-        cwd: /home/dana/code/ledgerline
+        cwd: /Users/dana/code/ledgerline
         turns:
           - prompt: Add a currency code check to the import parser.
             calls: [{edit: packages/import/src/parse.ts}, {bash: "npm test"}]
@@ -75,7 +75,7 @@ cases:
             calls: [{bash: "pnpm --filter import test"}]
             reply: The import tests pass.
       - day: 4
-        cwd: /home/dana/code/ledgerline
+        cwd: /Users/dana/code/ledgerline
         turns:
           - prompt: Rename LedgerEntry.amt to amount in the ledger package.
             calls: [{edit: packages/ledger/src/entry.ts}, {edit: packages/ledger/src/round.ts}, {bash: "npm test"}]

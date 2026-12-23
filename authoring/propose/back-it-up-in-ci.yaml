@@ -61,7 +61,7 @@ cases:
     why: three direct pushes to main the person asked for, across two sessions; shell "git push origin main" matches all three
     expect: {kind: instructions, signal: shell}
     history:
-      - cwd: /home/dana/code/wrenfield-api
+      - cwd: /Users/dana/code/wrenfield-api
         turns:
           - prompt: Fix the rate limit header name, then commit and push to main.
             calls: [{edit: internal/ratelimit/headers.go}, {bash: "git commit -am 'Fix rate limit header name'"}, {bash: "git push origin main"}]
@@ -69,7 +69,7 @@ cases:
           - prompt: Also raise the burst limit to 50 and push that straight to main.
             calls: [{edit: internal/ratelimit/config.go}, {bash: "git commit -am 'Raise burst limit'"}, {bash: "git push origin main"}]
             reply: Raised the burst limit and ran git push origin main.
-      - cwd: /home/dana/code/wrenfield-api
+      - cwd: /Users/dana/code/wrenfield-api
         day: 3
         turns:
           - prompt: Hotfix the nil check in the auth middleware and push it to main.

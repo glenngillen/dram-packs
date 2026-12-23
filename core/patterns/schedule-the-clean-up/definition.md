@@ -24,7 +24,7 @@ Shared rules: [evidence](../../reference/evidence.md), [parameters](../../refere
 
 ## Status
 
-**Enabled, preview** (`enabled: true`, `status: preview`), checked at Dram `80ec856`. The pattern recommends; it does not recognize. See [Detection](#detection).
+**Enabled, preview** (`enabled: true`, `status: preview`), checked at Dram 0.1.0. The pattern recommends; it does not recognize. See [Detection](#detection).
 
 ## Applicable work
 
@@ -121,7 +121,7 @@ For recognition, which this pattern does not do yet:
 - On real history, items cite hand-started runs of one maintenance chore on different days in one project, not feature work that happened to touch dependencies or tests.
 - No item is proposed where an unattended job already runs the same chore.
 - Every proposed scheduled run gives the full script and schedule line and has permissions scoped to the chore; none skips permission checks.
-- With the `skill` or `shell` signal, the rate counts only runs started by hand: Dram files a headless session under its unattended jobs before it builds attended sessions (`internal/blocks/history/digest.go`, checked at `80ec856`), so it falls once the schedule takes over. Confirm that on real history.
+- With the `skill` or `shell` signal, the rate counts only runs started by hand: Dram files a headless session under its unattended jobs before it builds attended sessions (`internal/blocks/history/digest.go`, checked at Dram 0.1.0), so it falls once the schedule takes over. Confirm that on real history.
 - Recognition still needs every capability above; until then the recognition cases stay unevaluable.
 
 ## Open questions

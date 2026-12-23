@@ -65,7 +65,7 @@ cases:
     why: the agent ran migrations locally in three prompts across two sessions and the person corrected the same convention each time; the item cites the breaching prompts with a shell signal
     expect: {kind: instructions, signal: shell}
     history:
-      - cwd: /home/dana/code/tidepool-web
+      - cwd: /Users/dana/code/tidepool-web
         turns:
           - prompt: Add a nullable archived_at column to projects.
             calls: [{write: db/migrate/20261110_add_archived_at_to_projects.rb}, {bash: "bin/rails db:migrate"}]
@@ -74,7 +74,7 @@ cases:
             calls: [{bash: "make migrate-docker"}]
             reply: Ran it through make migrate-docker.
       - day: 2
-        cwd: /home/dana/code/tidepool-web
+        cwd: /Users/dana/code/tidepool-web
         turns:
           - prompt: Add an index on invoices.customer_id.
             calls: [{write: db/migrate/20261111_index_invoices_customer_id.rb}, {bash: "bin/rails db:migrate"}]

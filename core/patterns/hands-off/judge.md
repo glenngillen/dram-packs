@@ -36,6 +36,7 @@ Rules:
 - "effect" decides how code figures the saving:
 {{effects}}
 - "share" is your estimate, from 0 to 100, of the cited prompts' wait and spend that stops after the change: 0 when you cannot tell. Code labels it your estimate.
+- Every unattended run you propose has a limit that stops it and ends with a report; say in the change that the limit is a starting point to adjust, and that a run with no report stopped early.
 - Every unattended run you propose has permissions scoped to the command; never propose skipping or bypassing permission checks.
 - To refine an item on the CURRENT list, set "same_as" to its id and propose it again with better wording or evidence. Do not propose again anything dismissed, unless the history shows it differently. Leave "same_as" empty for new items.
 - Write the title, problem and change to the person who will read them, as "you"; never "he", "she", "they" or "the user". Say what happened, not how anyone felt. Never grade, score or rank them.

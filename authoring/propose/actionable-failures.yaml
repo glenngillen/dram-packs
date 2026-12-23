@@ -63,7 +63,7 @@ cases:
     why: the same failing lint check rerun in later prompts while the person supplied the rule, three times across two sessions; redo on npm run lint matches all three
     expect: {kind: feedback-hook, signal: redo}
     history:
-      - cwd: /home/dana/code/wrenfield-web
+      - cwd: /Users/dana/code/wrenfield-web
         turns:
           - prompt: Add a settings page with a save button.
             calls: [{write: src/pages/Settings.tsx}, {bash: "npm run lint"}]
@@ -76,7 +76,7 @@ cases:
           - prompt: It's the no-raw-button rule. Use the shared Button from components/Button.
             calls: [{edit: src/pages/Settings.tsx}, {bash: "npm run lint"}]
             reply: Switched to the shared Button; npm run lint passes.
-      - cwd: /home/dana/code/wrenfield-web
+      - cwd: /Users/dana/code/wrenfield-web
         day: 2
         turns:
           - prompt: Add a delete account button to the profile page.

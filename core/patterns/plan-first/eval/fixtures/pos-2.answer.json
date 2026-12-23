@@ -1,0 +1,28 @@
+{
+  "items": [
+    {
+      "same_as": "",
+      "kind": "scope-rule",
+      "title": "Keep the agent to what you asked for",
+      "unit": "prompts undoing work you did not ask for",
+      "problem": "The agent restyled a shared button, added a helper and moved data loading while making small changes, and you had it undo each one.",
+      "change": "Add to the instruction file slate-ui already has (CLAUDE.md or AGENTS.md):\n\n## Scope\nDo what I asked. If you notice other work worth doing, list it at the end and leave it alone. Edits the request cannot work without, such as callers of something you renamed, are part of it.",
+      "existing": "",
+      "effect": "removes-turns",
+      "from_model": "",
+      "to_model": "",
+      "citations": [
+        "S1:p2",
+        "S1:p4",
+        "S2:p2"
+      ],
+      "signal": {
+        "type": "none",
+        "value": "",
+        "project": ""
+      },
+      "share": 0,
+      "forks": ""
+    }
+  ]
+}

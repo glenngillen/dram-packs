@@ -1,4 +1,5 @@
 {"id": "pos-101", "packet": "fixtures/pos-1.json", "expect": {"proposes": {"kind": "instructions", "signal": "none"}}, "why": "three corrections of approach after multi-file edits, across two sessions; the item cites all three"}
+{"id": "pos-102", "packet": "fixtures/pos-2.json", "expect": {"proposes": {"kind": "scope-rule", "signal": "none"}}, "why": "three prompts undoing work nobody asked for, across two sessions; a scope rule cites all three"}
 {"id": "neg-101", "packet": "fixtures/neg-1.json", "expect": {"proposes": "nothing"}, "why": "two corrections in one session fall under the verify bar of three in two sessions"}
 {"id": "neg-102", "packet": "fixtures/neg-2.json", "expect": {"proposes": "nothing"}, "why": "a fabricated citation (S7:p3) is dropped, leaving two occurrences, under the bar"}
 {"id": "neg-103", "packet": "fixtures/neg-3.json", "expect": {"proposes": "nothing"}, "why": "an item that grades the person is rejected and not shown, whatever its evidence"}

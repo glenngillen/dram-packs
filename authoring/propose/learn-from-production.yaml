@@ -56,7 +56,7 @@ cases:
     why: three pasted production errors fixed with source edits only, one of them coming back, across two sessions; the item cites all three
     expect: {kind: instructions, signal: none}
     history:
-      - cwd: /home/dana/code/tillpoint-checkout
+      - cwd: /Users/dana/code/tillpoint-checkout
         turns:
           - prompt: |
               Sentry alert from prod, fix it:
@@ -70,7 +70,7 @@ cases:
               ERROR payments.webhook duplicate key value violates unique constraint "refunds_provider_ref_key" host=web-prod-3
             calls: [{read: src/payments/webhook.ts}, {edit: src/payments/webhook.ts}]
             reply: The webhook now ignores a refund it has already stored.
-      - cwd: /home/dana/code/tillpoint-checkout
+      - cwd: /Users/dana/code/tillpoint-checkout
         day: 4
         turns:
           - prompt: |

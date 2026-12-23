@@ -332,8 +332,10 @@ def fixture(history: list[dict[str, Any]]) -> dict[str, Any]:
         meta: dict[str, Any] = {
             "session_id": sid,
             "source": s.get("source", "claude"),
-            "cwd": s.get("cwd", "/home/dana/code/orchard-api"),
-            "root": s.get("root", "/home/dana/.claude"),
+            # Not /home: Dram looks these invented paths up, and macOS sends every
+            # lookup under /home to the automounter, which made an eval take minutes.
+            "cwd": s.get("cwd", "/Users/dana/code/orchard-api"),
+            "root": s.get("root", "/Users/dana/.claude"),
             "git_branches": [s.get("branch", "main")],
         }
         if s.get("headless"):

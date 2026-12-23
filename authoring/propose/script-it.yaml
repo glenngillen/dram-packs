@@ -61,7 +61,7 @@ cases:
     why: three mechanical changes made by editing file after file, across two sessions; the item cites the three requests
     expect: {kind: instructions, signal: none}
     history:
-      - cwd: /home/dana/code/harbor-ui
+      - cwd: /Users/dana/code/harbor-ui
         turns:
           - prompt: Rename fetchUser to getUser everywhere in src.
             calls: [{edit: src/api/users.ts}, {edit: src/pages/Profile.tsx}, {edit: src/pages/Settings.tsx}, {edit: src/hooks/useUser.ts}, {edit: src/components/Avatar.tsx}, {edit: src/components/Header.tsx}, {edit: src/pages/Admin.tsx}, {edit: src/api/users.test.ts}, {edit: src/hooks/useUser.test.ts}]
@@ -70,7 +70,7 @@ cases:
             calls: [{edit: src/utils/format.ts}, {edit: src/utils/dates.ts}, {edit: src/pages/Reports.tsx}, {edit: src/components/Table.tsx}, {edit: src/components/Filters.tsx}, {edit: src/hooks/useDebounce.ts}, {edit: src/pages/Admin.tsx}, {edit: src/utils/sort.ts}]
             reply: Updated the lodash imports in eight files.
       - day: 3
-        cwd: /home/dana/code/harbor-ui
+        cwd: /Users/dana/code/harbor-ui
         turns:
           - prompt: Replace every logger.warn(message) call with log.warn({ msg }) from the new logging module.
             calls: [{edit: src/api/client.ts}, {edit: src/api/users.ts}, {edit: src/api/billing.ts}, {edit: src/pages/Checkout.tsx}, {edit: src/pages/Reports.tsx}, {edit: src/hooks/useSession.ts}, {edit: src/components/ErrorBoundary.tsx}, {edit: src/utils/retry.ts}, {edit: src/utils/storage.ts}, {edit: src/pages/Admin.tsx}]

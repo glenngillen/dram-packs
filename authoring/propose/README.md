@@ -46,7 +46,7 @@ Attended sessions are `S1`, `S2`, ... in history order, and prompts `p1`, `p2`, 
 
 ### History
 
-A history is a list of sessions; each session has `turns`, and optionally `day` (days after 2026-11-10, default its position), `hour`, `cwd` (default `/home/dana/code/orchard-api`, so project `orchard-api`), `headless`, `usage` (default usage for its turns, `{model, input_tokens}`) and `title`. Each turn has:
+A history is a list of sessions; each session has `turns`, and optionally `day` (days after 2026-11-10, default its position), `hour`, `cwd` (default `/Users/dana/code/orchard-api`, so project `orchard-api`), `headless`, `usage` (default usage for its turns, `{model, input_tokens}`) and `title`. Each turn has:
 
 | Key | Gives |
 | --- | --- |
@@ -61,7 +61,7 @@ A history is a list of sessions; each session has `turns`, and optionally `day` 
 | `background_done_minutes_before` | A background task finished this long before the prompt: `background-unseen`. |
 | `minute` | Minutes after the session start (default 30 per turn). |
 
-Recipes that set off each signal, checked against Dram `80ec856`:
+Recipes that set off each signal, checked against Dram 0.1.0:
 
 | Signal | History | Value |
 | --- | --- | --- |

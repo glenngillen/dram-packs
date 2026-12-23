@@ -57,7 +57,7 @@ cases:
     why: the type check failed at the end on errors from earlier edits three times across two sessions; tool-error on npm run typecheck matches all three
     expect: {kind: post-edit-hook, signal: tool-error}
     history:
-      - cwd: /home/dana/code/osprey-dashboard
+      - cwd: /Users/dana/code/osprey-dashboard
         turns:
           - prompt: Add a label to each chart series.
             calls: [{edit: src/chart.ts}, {edit: src/series.ts}]
@@ -79,7 +79,7 @@ cases:
             calls: [{edit: src/shortcuts.ts}, {bash: "npm run typecheck"}]
             errors: [2]
             reply: The shortcut works, but npm run typecheck fails in legend.ts from the collapsible change, where open is possibly undefined.
-      - cwd: /home/dana/code/osprey-dashboard
+      - cwd: /Users/dana/code/osprey-dashboard
         day: 2
         turns:
           - prompt: Switch the tooltip to the new number formatter.

@@ -5,5 +5,9 @@ effects:
   requires:
   - from_model
   - to_model
+- id: reduces-work
+  block: shared_reduction
+  requires:
+  - share
 - id: removes-turns
   block: saved_turns

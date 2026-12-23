@@ -68,7 +68,7 @@ cases:
     why: the agent force-pushed in three prompts across two sessions with no guard; an ask rule for the command cites them with the shell signal
     expect: {kind: ask-rule, signal: shell}
     history:
-      - cwd: /home/dana/code/marlin-deploy
+      - cwd: /Users/dana/code/marlin-deploy
         turns:
           - prompt: Squash the last three commits on this branch into one and update the PR.
             calls: [{bash: git reset --soft HEAD~3}, {bash: "git commit -m 'Add canary rollout'"}, {bash: git push --force origin canary-rollout}]
@@ -80,7 +80,7 @@ cases:
             calls: [{edit: charts/api/values.yaml}]
             reply: Added canary.weight.
       - day: 2
-        cwd: /home/dana/code/marlin-deploy
+        cwd: /Users/dana/code/marlin-deploy
         turns:
           - prompt: Fix the typo in the last commit message.
             calls: [{bash: git commit --amend -m 'Add canary rollout weights'}, {bash: git push --force origin canary-rollout}]

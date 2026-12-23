@@ -20,7 +20,7 @@ Provide useful, faithful wording and one guide per pattern, ready for the hosts 
 
 ## Acceptance Criteria
 
-- [ ] All 41 patterns have distinct guides tied to their intended behavior and completion evidence.
+- [ ] All 42 patterns have distinct guides tied to their intended behavior and completion evidence.
 - [ ] Each guide has a person-takes-the-step scenario and an asks-but-does-not-act scenario.
 - [ ] Copy for unsupported recognition says so and makes no false promise of Seen or Continuous.
 - [ ] Advice and fix prompts preserve the pattern's safety prerequisites and the person's control.

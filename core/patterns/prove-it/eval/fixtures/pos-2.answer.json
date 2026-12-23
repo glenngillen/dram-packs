@@ -1,0 +1,28 @@
+{
+  "items": [
+    {
+      "same_as": "",
+      "kind": "visual-check",
+      "title": "Have the agent look at the page before it says done",
+      "unit": "visible problems reported after a change was called done",
+      "problem": "The pricing cards and the banner were called done on passing tests, and you then found a cut-off card, overlapping text and a covered navigation bar by opening the page.",
+      "change": "Create .claude/commands/look.md in marram-ui:\n\n---\ndescription: Open the changed page and check how it looks before calling it done\n---\nOpen each page you changed at a desktop width and at 390px wide, using the browser or screenshot tool available here. If there is none, say so and ask me how to view it; do not claim you looked.\nLook at every screenshot. Fix text that is cut off, overlaps, sideways scrolling and covered controls, then look again.\nTell me which pages and widths you checked and what you could not check.",
+      "existing": "",
+      "effect": "removes-turns",
+      "from_model": "",
+      "to_model": "",
+      "citations": [
+        "S1:p2",
+        "S1:p3",
+        "S2:p2"
+      ],
+      "signal": {
+        "type": "none",
+        "value": "",
+        "project": ""
+      },
+      "share": 0,
+      "forks": ""
+    }
+  ]
+}

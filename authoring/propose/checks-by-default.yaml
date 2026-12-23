@@ -60,7 +60,7 @@ cases:
     why: the person asked for the same checks by hand after three code changes, across two sessions; the item cites the three requests
     expect: {kind: instructions, signal: none}
     history:
-      - cwd: /home/dana/code/quillmark
+      - cwd: /Users/dana/code/quillmark
         turns:
           - prompt: Strip trailing whitespace from parsed headings.
             calls: [{edit: quillmark/parse.py}]
@@ -75,7 +75,7 @@ cases:
           - prompt: Now pytest and ruff again please.
             calls: [{bash: "pytest"}, {bash: "ruff check ."}]
             reply: Both pass.
-      - cwd: /home/dana/code/quillmark
+      - cwd: /Users/dana/code/quillmark
         day: 2
         turns:
           - prompt: Rename Heading.level to depth across the package.

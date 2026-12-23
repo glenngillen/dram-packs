@@ -4,6 +4,11 @@ kinds:
   tag: instructions
   help: a rule for CLAUDE.md or AGENTS.md, user-level or for one project, that has the agent propose a
     plan and wait for review before editing more than one file
+- id: scope-rule
+  tag: instructions
+  help: a rule for CLAUDE.md or AGENTS.md, user-level or for one project, that has the agent do what was
+    asked, list other work worth doing at the end and leave it alone; for extra work the person had undone,
+    where a plan would be more than the change needs
 - id: plan-command
   tag: skill
   help: a slash command or skill that asks for a plan of files and changes and stops for review before

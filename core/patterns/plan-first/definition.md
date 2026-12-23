@@ -24,7 +24,7 @@ Shared rules: [evidence](../../reference/evidence.md), [parameters](../../refere
 
 ## Status
 
-**Enabled, preview** (`enabled: true`, `status: preview`), checked at Dram `80ec856`. The pattern recommends; it does not recognize. See [Detection](#detection).
+**Enabled, preview** (`enabled: true`, `status: preview`), checked at Dram 0.1.0. The pattern recommends; it does not recognize. See [Detection](#detection).
 
 ## Applicable work
 
@@ -97,8 +97,8 @@ The mechanism is a **relevant instruction rule, default plan mode or plan-then-e
 
 Dram's `propose` block runs [judge.md](judge.md) through the person's agent CLI with every tool turned off. The model reads SETUP and HISTORY (per prompt: the prompt text, the start of the reply, tool and command names, and flags such as changes-files) and proposes setup changes. Dram keeps an item only when its citations name at least 3 prompts across 2 sessions in the last 14 days, and a structural signal, when one is named, matches those prompts. Generated from `authoring/propose/plan-first.yaml`.
 
-- **Looks for**: a request for a change across several files whose answer edited files straight away, followed within a few prompts by the person correcting the approach. The corrections are the [opportunity](#opportunities-and-coaching) this definition already names.
-- **Proposes** ([kinds.yaml](kinds.yaml)): a planning rule for an instruction file, a plan command or skill that stops before edits, or a setting that starts a project's sessions in plan mode. Each item is sent to the agent as a setup change, so a habit on its own is never proposed.
+- **Looks for**: a request for a change across several files whose answer edited files straight away, followed within a few prompts by the person correcting the approach; and work the person did not ask for that they then had undone. The corrections are the [opportunity](#opportunities-and-coaching) this definition already names.
+- **Proposes** ([kinds.yaml](kinds.yaml)): a planning rule for an instruction file, a plan command or skill that stops before edits, a setting that starts a project's sessions in plan mode, or, for extra work, a scope rule: do what was asked, list other work at the end and leave it alone. Each item is sent to the agent as a setup change, so a habit on its own is never proposed.
 - **Leaves out**: one-file changes, corrections of detail, changes that began from a plan the person answered, plan-mode sessions, and unattended or subagent work.
 - **Signal**: usually `none`, so an item is closed by hand. `project` narrows it to one project. No signal counts "corrected after multi-file edits", so Dram cannot confirm a fix by a falling rate.
 - **Narrower than the definition**: HISTORY has no plan-mode provenance and no per-file edit order, and the model judges "correction of approach" from prompt text. Reviewed plans are never credited: Seen, Forming, Established and Continuous are not reported.

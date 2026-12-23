@@ -1,13 +1,12 @@
 id: glenngillen/core
 name: Core
-version: 0.2.0
-# min_cli is deliberately absent. No tagged Dram release contains the pack
-# loader (it first appears after v0.1.0-preview.4; checked again at the pinned
-# revision 80ec856), and the field only takes major.minor.patch, so it cannot
-# name the pinned commit. See reference/compatibility.md.
+version: 0.3.0
+# The first Dram release that loads this pack. The tests read this release's
+# schema, so use nothing newer without raising it. See reference/compatibility.md.
+min_cli: 0.1.0
 channel: dev
 description: >
-  Evidence-based coaching about how a person works with coding agents: 41
+  Evidence-based coaching about how a person works with coding agents: 42
   patterns, from briefing the agent to running it safely unattended. Each
   pattern reads your recent sessions and may suggest a change to your agent
   setup that makes a way of working the default. Findings describe work,

@@ -58,7 +58,7 @@ cases:
       three switching prompts with the context signal
     expect: {kind: instructions, signal: context}
     history:
-      - cwd: /home/dana/code/ledgerline-app
+      - cwd: /Users/dana/code/ledgerline-app
         usage: {model: claude-sonnet-4-5, input_tokens: 60000}
         turns:
           - prompt: Pick up LL-214, the invoices list should paginate at 50 rows.
@@ -114,7 +114,7 @@ cases:
             calls: [{read: src/auth/login.ts}, {edit: src/auth/login.ts}]
             tokens: 196000
             minute: 120
-      - cwd: /home/dana/code/ledgerline-app
+      - cwd: /Users/dana/code/ledgerline-app
         day: 3
         usage: {model: claude-sonnet-4-5, input_tokens: 60000}
         turns:
