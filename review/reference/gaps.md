@@ -8,6 +8,9 @@ missing, what would close it, and how to tell it is closed.
 Nothing here asks for a pattern-specific feature. Each gap is a general
 capability that other packs could use.
 
+A working example for gaps 1, 2, 5 and 7, on GitHub and GitLab, is in
+[reference/review-comments](../../reference/review-comments/README.md).
+
 ## Summary
 
 | # | Gap | Blocks | Touches the model call |
@@ -32,10 +35,12 @@ then 3 and 4. Gap 6 is independent.
   GitLab). It never reads the tracker itself. Tool output is collected but
   not given to packs, so comments an agent fetched are not visible either.
 - **Missing:** the comments.
-- **Would close it:** a collector that takes the pull request references
-  Dram already records and fetches their review comments through the forge's
-  own CLI (`gh`, `glab`), using the person's existing login and no token of
-  Dram's own. Per comment, keep: project, pull request, file path, comment
+- **Would close it:** a collector that takes each project's git remotes and
+  asks the forge's API for the changes the person authored there. The
+  references Dram records are not enough: only `gh pr create` marks one as
+  created. It cannot rely on `gh` or `glab` being installed, so it uses the
+  first login it finds: an environment variable, a login of Dram's own, `gh`
+  or `glab`, or the one git pushes with. Per comment, keep: project, pull request, file path, comment
   text (redacted and clipped as prompts are), time, whether the author is
   the pull request's author, whether the author is a bot account, whether it
   starts a thread or replies, and whether the thread was resolved. Keep no
@@ -43,7 +48,7 @@ then 3 and 4. Gap 6 is independent.
 - **Do not build in:** any reading of a comment's format. Labels, severity
   markers and tool layouts differ by team and many teams have none.
 - **Closed when:** a run with the setting on stores comments for a pull
-  request a fixture session created, and a run with no CLI login reports
+  request the person opened, and a run with no login reports
   the pattern unevaluable with that reason, not as "no comments".
 
 ## 2. A model pattern cannot be given review comments or cite them
@@ -58,7 +63,8 @@ then 3 and 4. Gap 6 is independent.
   model grouped by project and pull request with a label per thread; that
   label accepted in `citations`; the same real-citation check; and the
   `verify` bar counted over distinct pull requests, so nine comments on one
-  pull request are one occurrence.
+  pull request are one occurrence. The pattern and prompt as they would then
+  be are in [target](../../reference/review-comments/target/pattern.yaml).
 - **Closed when:** this pack's `judge.md` can drop its rule that only
   feedback written in a prompt counts, and a fabricated comment label is
   dropped the way a fabricated prompt label is.
@@ -103,7 +109,8 @@ then 3 and 4. Gap 6 is independent.
 - **Would close it:** a setting, off by default, that turns the collector
   on; a line in `doctor` saying whether it is on; and a rule that a finding
   says what comments were about and never who wrote them.
-- **Closed when:** with the setting off, no forge CLI is run and the
+- **Closed when:** with the setting off, no login is looked for, no forge is
+  contacted and the
   pattern is reported unevaluable.
 
 ## 6. A review not run as a shell command cannot be told apart

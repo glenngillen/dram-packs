@@ -53,7 +53,9 @@ not already cover it.
 `unevaluable`, until the Dram CLI can read review comments and give them to
 a model pattern. [reference/gaps.md](reference/gaps.md) lists the seven gaps:
 for each, what Dram does today, what would close it, and how to tell it is
-closed.
+closed. [reference/review-comments](../reference/review-comments/README.md) is
+a working example of reading the comments from GitHub and GitLab, for whoever
+builds it into the CLI.
 
 ## Checking it
 
