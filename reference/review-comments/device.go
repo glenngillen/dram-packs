@@ -25,7 +25,7 @@ type Device struct {
 //
 // On GitHub the client ID should be a GitHub App's, with read access to pull
 // requests and nothing else; its permissions are the app's, so no scope is
-// sent. An OAuth App would need "repo", which can also write. On GitLab (17.2
+// sent. An OAuth App would need "repo", which can also write. On GitLab (17.3
 // or later) the scope is read_api, the least that reads discussions.
 func DeviceFor(f Forge, host, clientID string) Device {
 	if f == GitLab {
@@ -75,13 +75,13 @@ func DeviceLogin(ctx context.Context, client *http.Client, d Device, show func(p
 	if start.Interval == 0 {
 		wait = 5 * time.Second
 	}
-	if start.ExpiresIn > 0 {
-		var cancel context.CancelFunc
-		ctx, cancel = context.WithTimeout(ctx, time.Duration(start.ExpiresIn)*time.Second)
-		defer cancel()
+	if start.ExpiresIn <= 0 {
+		start.ExpiresIn = 900
 	}
+	ctx, cancel := context.WithTimeout(ctx, time.Duration(start.ExpiresIn)*time.Second)
+	defer cancel()
 	poll := url.Values{"client_id": {d.ClientID}, "device_code": {start.DeviceCode}, "grant_type": {"urn:ietf:params:oauth:grant-type:device_code"}}
-	for {
+	for failed := 0; ; {
 		select {
 		case <-ctx.Done():
 			return DeviceToken{}, fmt.Errorf("device login was not finished: %w", ctx.Err())
@@ -89,8 +89,13 @@ func DeviceLogin(ctx context.Context, client *http.Client, d Device, show func(p
 		}
 		a, err := postForm(ctx, client, d.TokenURL, poll)
 		if err != nil {
-			return DeviceToken{}, err
+			// The person may be typing the code: one bad answer is not the end.
+			if failed++; failed == 5 {
+				return DeviceToken{}, err
+			}
+			continue
 		}
+		failed = 0
 		switch a.Error {
 		case "authorization_pending":
 		case "slow_down":

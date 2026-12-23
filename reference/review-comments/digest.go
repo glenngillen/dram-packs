@@ -38,9 +38,13 @@ const InputHelp = `REVIEWS: review comments other people and review tools left o
 // digestOrder puts comments on the code first when not everything fits.
 var digestOrder = []string{KindInline, KindReview, KindConversation}
 
-// Digest writes the report in at most limit runes. When it does not all fit,
-// inline threads are kept before summaries and conversation, and recent
-// changes before old ones, and the text says how many were left out.
+// notesRoom is kept free for the lines that say what is missing.
+const notesRoom = 400
+
+// Digest writes the report in at most limit runes, which must be more than
+// notesRoom for any thread to fit. When not all do, inline threads are kept
+// before summaries and conversation, and recent changes before old ones. The
+// text says what was left out and what could not be read.
 func (r Report) Digest(limit int) Digest {
 	type entry struct {
 		change, thread int
@@ -76,7 +80,7 @@ func (r Report) Digest(limit int) Digest {
 		if !headed[e.change] {
 			n += utf8.RuneCountInString(changes[e.change].head) + len("### R9999 \n")
 		}
-		if size+n > limit {
+		if size+n > limit-notesRoom {
 			left++
 			continue
 		}
@@ -86,8 +90,12 @@ func (r Report) Digest(limit int) Digest {
 
 	d := Digest{refs: map[string]string{}}
 	var b strings.Builder
+	partial := 0
 	for i, c := range changes {
 		if len(kept[i]) == 0 {
+			if c.Truncated && len(c.Threads) == 0 {
+				partial++
+			}
 			continue
 		}
 		fmt.Fprintf(&b, "### R%d %s\n", i+1, c.head)
@@ -99,6 +107,15 @@ func (r Report) Digest(limit int) Digest {
 	}
 	if left > 0 {
 		fmt.Fprintf(&b, "(%d more threads did not fit and cannot be cited)\n", left)
+	}
+	if partial > 0 {
+		fmt.Fprintf(&b, "(%d more changes have comments that were not read)\n", partial)
+	}
+	if n := r.Unread(); n > 0 {
+		fmt.Fprintf(&b, "(%d repositories could not be read: what was said there is unknown, not nothing)\n", n)
+	}
+	if slices.ContainsFunc(r.Repositories, func(repo Repository) bool { return repo.Truncated }) {
+		b.WriteString("(a repository had more changes than could be listed)\n")
 	}
 	d.Text = b.String()
 	return d

@@ -36,6 +36,8 @@ func (r Repo) apiURL() string {
 	return "https://" + r.Host + "/api/graphql"
 }
 
+// githubCloud is github.com and its data residency tenants, as opposed to a
+// server. It says how a host is spoken to, not that it may be.
 func githubCloud(host string) bool {
 	return host == "github.com" || strings.HasSuffix(host, ".ghe.com")
 }
@@ -51,9 +53,12 @@ var (
 var sshHosts = map[string]string{"ssh.github.com": "github.com", "altssh.gitlab.com": "gitlab.com"}
 
 // ParseRemote reads a git remote URL. It is false for a local path, and for a
-// host that is neither known nor named in hosts: a remote is written by
-// whoever made the repository, so an unknown host is never contacted to find
-// out what it is.
+// host the person has not named; then the Repo has a Host and no Forge.
+//
+// A remote is written by whoever made the repository, so a host is trusted
+// with a login only when it is github.com, gitlab.com, in hosts, or in the
+// person's own gh or glab variables. A name such as github.example.net proves
+// nothing: git and gh can both answer for it with a login meant for another.
 func ParseRemote(remote string, hosts map[string]Forge) (Repo, bool) {
 	var host, path string
 	if u, err := url.Parse(remote); err == nil && u.Host != "" {
@@ -76,17 +81,17 @@ func ParseRemote(remote string, hosts map[string]Forge) (Repo, bool) {
 		host = h
 	}
 	path = strings.TrimSuffix(strings.Trim(path, "/"), ".git")
-	r := Repo{Forge: forgeOf(host, hosts), Host: host, Path: path}
 	if !hostName.MatchString(host) || strings.Contains("/"+path+"/", "/../") || strings.Contains("/"+path+"/", "/./") {
 		return Repo{}, false
 	}
+	r := Repo{Forge: forgeOf(host, hosts), Host: host, Path: path}
 	switch r.Forge {
 	case GitHub:
 		return r, githubPath.MatchString(path)
 	case GitLab:
 		return r, gitlabPath.MatchString(path)
 	}
-	return Repo{}, false
+	return r, false
 }
 
 func forgeOf(host string, hosts map[string]Forge) Forge {
@@ -94,10 +99,20 @@ func forgeOf(host string, hosts map[string]Forge) Forge {
 		return f
 	}
 	switch {
-	case githubCloud(host), host == envHost("GH_HOST"), strings.HasPrefix(host, "github."):
+	case host == "github.com", host == envHost("GH_HOST"):
 		return GitHub
-	case host == "gitlab.com", host == envHost("GITLAB_HOST"), strings.HasPrefix(host, "gitlab."):
+	case host == "gitlab.com", host == gitlabHost():
 		return GitLab
+	}
+	return ""
+}
+
+// gitlabHost is the host glab's variables name, under any of its names for it.
+func gitlabHost() string {
+	for _, n := range []string{"GITLAB_HOST", "GITLAB_URI", "GL_HOST"} {
+		if h := envHost(n); h != "" {
+			return h
+		}
 	}
 	return ""
 }

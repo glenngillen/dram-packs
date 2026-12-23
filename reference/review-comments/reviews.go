@@ -7,6 +7,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"maps"
 	"net/http"
 	"strings"
 	"time"
@@ -20,9 +21,11 @@ const (
 	StatusOK           Status = "ok"
 	StatusDisabled     Status = "disabled"
 	StatusNoLogin      Status = "no_login"
+	StatusLoginRefused Status = "login_refused"
 	StatusNoAccess     Status = "no_access"
 	StatusRateLimited  Status = "rate_limited"
-	StatusUnknownForge Status = "unknown_forge"
+	StatusUnknownForge Status = "unknown_forge" // a host the person has not named
+	StatusNoRemote     Status = "no_remote"     // nowhere for a review to be
 	StatusError        Status = "error"
 )
 
@@ -32,7 +35,8 @@ type Project struct {
 	Remotes []string
 }
 
-// Report is everything one run read. It holds no reviewer names.
+// Report is everything one run read. It holds no reviewer names, only the
+// account name of the person whose run it is.
 type Report struct {
 	Since        time.Time    `json:"since"`
 	Repositories []Repository `json:"repositories"`
@@ -47,9 +51,14 @@ type Repository struct {
 	Status  Status `json:"status"`
 	// Login names the source of the login used, never the login itself.
 	Login string `json:"login,omitempty"`
+	// Account is whose changes were asked for, so a token that belongs to
+	// another account can be told apart from having had no reviews.
+	Account string `json:"account,omitempty"`
 	// Tried says why each login source was not used, for `dram doctor`.
 	Tried   []string `json:"tried,omitempty"`
 	Changes []Change `json:"changes,omitempty"`
+	// Truncated is set when there were more changes than the forge would list.
+	Truncated bool `json:"truncated,omitempty"`
 }
 
 // Change is one pull or merge request the person authored.
@@ -104,14 +113,18 @@ type Options struct {
 	// Logins are tried in order for each repository.
 	Logins []Login
 	Client *http.Client
-	// Hosts adds self-managed hosts to the ones recognized by name.
+	// Hosts are the self-managed servers and ghe.com tenants the person has
+	// said may be sent a login. No other is contacted.
 	Hosts map[string]Forge
 	// BaseURL overrides a repository's API address, for tests.
 	BaseURL func(Repo) string
 }
 
-// maxText is the longest comment kept, in runes.
-const maxText = 600
+// maxText is the longest comment kept, in runes. A longer one ends in cutMark.
+const (
+	maxText = 600
+	cutMark = " [...]"
+)
 
 var (
 	errRefused = errors.New("the login was refused")
@@ -134,6 +147,8 @@ type found struct {
 	parent  string // the repository it was forked from
 	me      string
 	changes []rawChange
+	// truncated is set when the forge would not list every change.
+	truncated bool
 }
 
 type rawChange struct {
@@ -169,47 +184,62 @@ func Collect(ctx context.Context, projects []Project, o Options) (Report, error)
 	if o.Since.IsZero() {
 		return report, errors.New("reviews: Options.Since is required")
 	}
-	c := &collector{o: o, api: newAPI(o.Client), tokens: map[string]token{}, paused: map[string]error{}, names: map[string]string{}, users: map[string]*gitlabUser{}}
+	c := &collector{o: o, api: newAPI(o.Client), tokens: map[string]token{}, paused: map[string]error{}, names: map[string]map[string]string{}, users: map[string]*gitlabUser{}}
 
 	type job struct {
 		project string
 		repo    Repo
 	}
 	var queue []job
-	seen := map[string]bool{}
-	push := func(project string, r Repo) {
-		if !seen[r.key()] {
-			seen[r.key()] = true
-			queue = append(queue, job{project, r})
-		}
-	}
 	for _, p := range projects {
-		known := false
+		status, host, known := StatusNoRemote, "", false
 		for _, remote := range p.Remotes {
-			if r, ok := ParseRemote(remote, o.Hosts); ok {
+			r, ok := ParseRemote(remote, o.Hosts)
+			if ok {
 				known = true
-				push(p.Name, r)
+				queue = append(queue, job{p.Name, r})
+			} else if r.Host != "" && r.Forge == "" {
+				status, host = StatusUnknownForge, r.Host
 			}
 		}
 		if !known {
-			report.Repositories = append(report.Repositories, Repository{Project: p.Name, Status: StatusUnknownForge})
+			report.Repositories = append(report.Repositories, Repository{Project: p.Name, Host: host, Status: status})
 		}
 	}
+	first := len(report.Repositories)
+	var all []*found // for report.Repositories from first on
+	done := map[string]bool{}
 	for i := 0; i < len(queue); i++ {
 		if err := ctx.Err(); err != nil {
 			return report, err
 		}
 		j := queue[i]
-		got, f := c.repository(ctx, j.repo)
-		got.Project = j.project
-		report.Repositories = append(report.Repositories, got)
-		if f == nil {
+		if done[j.repo.key()] {
 			continue
 		}
-		seen[Repo{j.repo.Forge, j.repo.Host, f.path}.key()] = true
+		done[j.repo.key()] = true
+		got, f := c.repository(ctx, j.repo)
+		if now := (Repo{j.repo.Forge, j.repo.Host, f.path}); now.key() != j.repo.key() {
+			if done[now.key()] { // renamed, and read under its new name already
+				continue
+			}
+			done[now.key()] = true
+		}
+		got.Project = j.project
+		report.Repositories = append(report.Repositories, got)
+		all = append(all, f)
 		// A change from a fork is opened on the repository it came from.
 		if f.parent != "" {
-			push(j.project, Repo{j.repo.Forge, j.repo.Host, f.parent})
+			queue = append(queue, job{j.project, Repo{j.repo.Forge, j.repo.Host, f.parent}})
+		}
+	}
+	// Text is cleaned last, when everyone who took part anywhere is known.
+	for i, f := range all {
+		c.nameReviewers(report.Repositories[first+i].Host, f)
+	}
+	for i, f := range all {
+		if r := &report.Repositories[first+i]; r.Status == StatusOK {
+			r.Changes = c.changes(r.Host, f)
 		}
 	}
 	return report, nil
@@ -223,19 +253,26 @@ type token struct {
 type collector struct {
 	o      Options
 	api    *api
-	tokens map[string]token // by login source, host and path
-	paused map[string]error // hosts that asked for no more requests
-	names  map[string]string
+	tokens map[string]token             // by login source, host and path
+	paused map[string]error             // hosts that asked for no more requests
+	names  map[string]map[string]string // host, then lowercase login, to ID
 	users  map[string]*gitlabUser
+
+	reviewers int
 }
 
-// repository reads one repository with the first login that can see it.
+// repository reads one repository. A login that finds no changes may belong to
+// another account, so the rest are tried too, and the first that worked is
+// kept if none finds any. What was learned is returned even on a failure,
+// since the repository a fork came from may still be readable.
 func (c *collector) repository(ctx context.Context, r Repo) (Repository, *found) {
 	out := Repository{Forge: r.Forge, Host: r.Host, Path: r.Path, Status: StatusNoLogin}
+	best := &found{path: r.Path}
 	if err := c.paused[r.Host]; err != nil {
 		out.Status, out.Tried = StatusRateLimited, []string{err.Error()}
-		return out, nil
+		return out, best
 	}
+	tried := map[string]bool{}
 	for _, l := range c.o.Logins {
 		t := c.token(ctx, l, r)
 		if t.err != nil || t.value == "" {
@@ -246,28 +283,45 @@ func (c *collector) repository(ctx context.Context, r Repo) (Repository, *found)
 			out.Tried = append(out.Tried, l.Name+": "+why)
 			continue
 		}
+		if tried[t.value] {
+			continue
+		}
+		tried[t.value] = true
 		f, err := c.fetch(ctx, r, t.value)
 		if err == nil {
-			out.Status, out.Login, out.Path = StatusOK, l.Name, f.path
-			out.Changes = c.changes(r.Host, f)
-			return out, f
+			if out.Status != StatusOK || len(f.changes) > 0 {
+				out.Status, out.Login, out.Account, out.Path, out.Truncated = StatusOK, l.Name, f.me, f.path, f.truncated
+				best = f
+			}
+			if len(f.changes) > 0 {
+				break
+			}
+			continue
 		}
 		out.Tried = append(out.Tried, l.Name+": "+err.Error())
+		if f != nil && best.parent == "" {
+			best.parent = f.parent
+		}
+		status, stop := StatusError, true
 		var limited rateLimited
 		switch {
 		case errors.As(err, &limited):
-			out.Status, c.paused[r.Host] = StatusRateLimited, err
-			return out, nil
+			status, c.paused[r.Host] = StatusRateLimited, err
 		case errors.Is(err, errNoRepo):
-			out.Status = StatusNoAccess
+			status, stop = StatusNoAccess, false
 		case errors.Is(err, errRefused):
-			// Another source may hold a better login.
-		default:
-			out.Status = StatusError
-			return out, nil
+			status, stop = StatusLoginRefused, false
+		}
+		// An answer already had is kept, and a login that works but cannot
+		// see the repository says more than one that was refused.
+		if out.Status != StatusOK && !(out.Status == StatusNoAccess && status == StatusLoginRefused) {
+			out.Status = status
+		}
+		if stop {
+			break
 		}
 	}
-	return out, nil
+	return out, best
 }
 
 func (c *collector) token(ctx context.Context, l Login, r Repo) token {
@@ -294,35 +348,53 @@ func (c *collector) fetch(ctx context.Context, r Repo, token string) (*found, er
 	return nil, fmt.Errorf("no reader for %q", r.Forge)
 }
 
-// changes keeps the threads someone else took part in during the window, with
-// names replaced and text cleaned.
-func (c *collector) changes(host string, f *found) []Change {
-	var out []Change
-	for _, raw := range f.changes {
-		names := map[string]string{strings.ToLower(f.me): ByAuthor}
-		for _, t := range raw.threads {
+// nameReviewers gives everyone who commented an ID that holds for the run.
+func (c *collector) nameReviewers(host string, f *found) {
+	if c.names[host] == nil {
+		c.names[host] = map[string]string{}
+	}
+	names := c.names[host]
+	for _, ch := range f.changes {
+		for _, t := range ch.threads {
 			for _, m := range t.comments {
-				if l := strings.ToLower(m.login); names[l] == "" {
-					names[l] = c.reviewer(host, l)
+				if l := strings.ToLower(m.login); l != strings.ToLower(f.me) && names[l] == "" {
+					c.reviewers++
+					names[l] = fmt.Sprintf("r%d", c.reviewers)
 				}
 			}
 		}
+	}
+}
+
+// changes keeps the threads someone else took part in during the window, with
+// names replaced and text cleaned.
+func (c *collector) changes(host string, f *found) []Change {
+	names := maps.Clone(c.names[host])
+	names[strings.ToLower(f.me)] = ByAuthor
+	clean := func(s string) string {
+		// One rune more than is kept shows whether there was more.
+		s = c.o.Clean(maskNames(s, names), maxText+1)
+		if r := []rune(s); len(r) > maxText {
+			return string(r[:maxText]) + cutMark
+		}
+		return s
+	}
+	var out []Change
+	for _, raw := range f.changes {
 		ch := raw.Change
-		ch.Title = c.o.Clean(maskNames(ch.Title, names), maxText)
+		ch.Title = clean(ch.Title)
 		for _, rt := range raw.threads {
-			t, recent, reviewed := rt.Thread, false, false
+			t, recent := rt.Thread, false
+			t.Path = clean(t.Path)
 			for _, m := range rt.comments {
 				if strings.TrimSpace(m.text) == "" {
 					continue
 				}
 				by := names[strings.ToLower(m.login)]
-				if by != ByAuthor {
-					reviewed = true
-					recent = recent || !m.at.Before(c.o.Since)
-				}
-				t.Comments = append(t.Comments, Comment{By: by, Bot: m.bot, At: m.at, Text: c.o.Clean(maskNames(m.text, names), maxText)})
+				recent = recent || by != ByAuthor && !m.at.Before(c.o.Since)
+				t.Comments = append(t.Comments, Comment{By: by, Bot: m.bot, At: m.at, Text: clean(m.text)})
 			}
-			if reviewed && recent {
+			if recent {
 				ch.Threads = append(ch.Threads, t)
 			}
 		}
@@ -333,24 +405,26 @@ func (c *collector) changes(host string, f *found) []Change {
 	return out
 }
 
-func (c *collector) reviewer(host, login string) string {
-	k := host + "\x00" + login
-	if c.names[k] == "" {
-		c.names[k] = fmt.Sprintf("r%d", len(c.names)+1)
+// Unread is how many repositories could not be read.
+func (r Report) Unread() int {
+	n := 0
+	for _, repo := range r.Repositories {
+		if repo.Status != StatusOK && repo.Status != StatusNoRemote {
+			n++
+		}
 	}
-	return c.names[k]
+	return n
 }
 
-// Evaluable reports whether a pattern may be judged on the report, and if
-// not, why. A run that could read nothing says so, never "no comments".
+// Evaluable reports whether a pattern may be judged on the report. A reason
+// comes with false, and with true when only some repositories could be read.
+// A run that could read nothing says so, never "no comments".
 func (r Report) Evaluable() (bool, string) {
 	counts := map[Status]int{}
 	for _, repo := range r.Repositories {
 		counts[repo.Status]++
 	}
-	if counts[StatusOK] > 0 {
-		return true, ""
-	}
+	why := "no project has a remote"
 	for _, s := range []struct {
 		status Status
 		why    string
@@ -358,13 +432,22 @@ func (r Report) Evaluable() (bool, string) {
 		{StatusDisabled, "reading review comments is turned off"},
 		{StatusRateLimited, "the forge asked for no more requests for now"},
 		{StatusError, "the forge could not be read"},
-		{StatusNoAccess, "no login found can see these repositories"},
+		{StatusNoAccess, "no login found can see the repository"},
+		{StatusLoginRefused, "the login found was refused: it has expired, or may not read the API"},
 		{StatusNoLogin, "no login for the forge was found"},
-		{StatusUnknownForge, "no project has a GitHub or GitLab remote"},
+		{StatusUnknownForge, "the host is not one you have named as GitHub or GitLab"},
 	} {
 		if counts[s.status] > 0 {
-			return false, s.why
+			why = s.why
+			break
 		}
 	}
-	return false, "no projects in the window"
+	unread := r.Unread()
+	switch {
+	case counts[StatusOK] == 0:
+		return false, why
+	case unread > 0:
+		return true, fmt.Sprintf("%d of %d repositories could not be read: %s", unread, unread+counts[StatusOK], why)
+	}
+	return true, ""
 }

@@ -33,8 +33,7 @@ func DefaultLogins(saved func(context.Context, Repo) (string, error)) []Login {
 }
 
 // envToken reads the variables gh and glab read. Each is used only for the
-// host it is for: a repository chooses its own remote, so sending a token to
-// any host that looks like a GitLab would give it away.
+// host it is for, so a server's token never reaches gitlab.com or the reverse.
 func envToken(_ context.Context, r Repo) (string, error) {
 	first := func(names ...string) string {
 		for _, n := range names {
@@ -53,7 +52,7 @@ func envToken(_ context.Context, r Repo) (string, error) {
 	case r.Forge == GitHub && r.Host == envHost("GH_HOST"):
 		return first("GH_ENTERPRISE_TOKEN", "GITHUB_ENTERPRISE_TOKEN"), nil
 	case r.Forge == GitLab:
-		host := envHost("GITLAB_HOST")
+		host := gitlabHost()
 		if host == "" {
 			host = "gitlab.com"
 		}

@@ -1,7 +1,8 @@
 # TARGET, not a loadable pattern: learn-from-review as it would be written
-# once Dram has the `reviews` input. Released versions refuse the three keys
-# marked NEW. The rest of the pattern's files stay as they are in
-# review/patterns/learn-from-review/.
+# once Dram has the `reviews` input. Released versions refuse the keys marked
+# NEW, and a prompt without {{min_occurrences}} and {{min_sessions}}. judge.md
+# and text.yaml here replace the ones in review/patterns/learn-from-review/;
+# the rest stay as they are.
 id: glenngillen/learn-from-review
 version: 2
 status: preview
@@ -28,7 +29,9 @@ detection:
     - none
 verify:
   evidence: reviews # NEW: what is counted; prompts when left out
-  min_changes: 2 # NEW: distinct pull or merge requests, not comments
+  # NEW: distinct pull or merge requests, not comments. It replaces
+  # min_occurrences and min_sessions, whose defaults (3 in 2) must not apply.
+  min_changes: 2
 
 seen:
   when: >

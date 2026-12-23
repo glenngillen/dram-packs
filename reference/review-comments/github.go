@@ -18,19 +18,20 @@ fragment threads on PullRequestReviewThreadConnection {
 }`
 
 // githubSearch finds the changes and reads their first page of threads in one
-// request. The repository is asked for by name as well, because a search
-// leaves out one the login cannot see without saying so.
+// request. The repository and its pull requests are asked for by name as well,
+// because a search leaves out what the login cannot see without saying so.
 const githubSearch = `
 query($q: String!, $owner: String!, $name: String!, $after: String) {
   viewer { login }
-  repository(owner: $owner, name: $name) { nameWithOwner parent { nameWithOwner } }
+  repository(owner: $owner, name: $name) { nameWithOwner parent { nameWithOwner } pullRequests(first: 1) { totalCount } }
   search(type: ISSUE, query: $q, first: 20, after: $after) {
+    issueCount
     pageInfo { hasNextPage endCursor }
     nodes { ... on PullRequest {
       id number url title createdAt
       reviewThreads(first: 50) { ...threads }
-      reviews(first: 50) { pageInfo { hasNextPage } nodes { author { __typename login } body submittedAt } }
-      comments(first: 50) { pageInfo { hasNextPage } nodes { author { __typename login } body createdAt } }
+      reviews(last: 50) { pageInfo { hasPreviousPage } nodes { author { __typename login } body submittedAt } }
+      comments(last: 50) { pageInfo { hasPreviousPage } nodes { author { __typename login } body createdAt } }
     } }
   }
 }` + githubFields
@@ -41,8 +42,9 @@ query($id: ID!, $after: String) {
 }` + githubFields
 
 type githubPage struct {
-	HasNextPage bool   `json:"hasNextPage"`
-	EndCursor   string `json:"endCursor"`
+	HasNextPage     bool   `json:"hasNextPage"`
+	HasPreviousPage bool   `json:"hasPreviousPage"`
+	EndCursor       string `json:"endCursor"`
 }
 
 type githubComment struct {
@@ -96,6 +98,7 @@ type githubChange struct {
 
 func (c *collector) github(ctx context.Context, base string, r Repo, token string) (*found, error) {
 	f := &found{path: r.Path}
+	read := 0
 	for after := any(nil); ; {
 		var page struct {
 			Viewer     struct{ Login string }
@@ -104,21 +107,22 @@ func (c *collector) github(ctx context.Context, base string, r Repo, token strin
 				Parent        *struct{ NameWithOwner string }
 			}
 			Search struct {
-				PageInfo githubPage
-				Nodes    []githubChange
+				IssueCount int
+				PageInfo   githubPage
+				Nodes      []githubChange
 			}
 		}
 		owner, name, _ := strings.Cut(f.path, "/")
 		q := "repo:" + f.path + " is:pr author:@me updated:>=" + c.o.Since.UTC().Format(time.DateOnly)
 		if err := c.graphql(ctx, base, token, githubSearch, map[string]any{"q": q, "owner": owner, "name": name, "after": after}, &page); err != nil {
-			return nil, err
+			return f, err
 		}
 		if page.Repository == nil {
-			return nil, errNoRepo
+			return f, errNoRepo
 		}
 		if now := page.Repository.NameWithOwner; !strings.EqualFold(now, f.path) {
 			// Renamed: a search finds only the current name.
-			f.path, after = now, nil
+			f.path, f.changes, read, after = now, nil, 0, nil
 			continue
 		}
 		f.me = page.Viewer.Login
@@ -128,11 +132,14 @@ func (c *collector) github(ctx context.Context, base string, r Repo, token strin
 		for _, n := range page.Search.Nodes {
 			ch, err := c.githubChange(ctx, base, token, n)
 			if err != nil {
-				return nil, err
+				return f, err
 			}
 			f.changes = append(f.changes, ch)
 		}
+		read += len(page.Search.Nodes)
 		if !page.Search.PageInfo.HasNextPage {
+			// A search gives 1,000 results at most.
+			f.truncated = page.Search.IssueCount > read
 			return f, nil
 		}
 		after = page.Search.PageInfo.EndCursor
@@ -141,7 +148,7 @@ func (c *collector) github(ctx context.Context, base string, r Repo, token strin
 
 func (c *collector) githubChange(ctx context.Context, base, token string, n githubChange) (rawChange, error) {
 	out := rawChange{Change: Change{Number: n.Number, URL: n.URL, Title: n.Title, OpenedAt: n.CreatedAt,
-		Truncated: n.Reviews.PageInfo.HasNextPage || n.Comments.PageInfo.HasNextPage}}
+		Truncated: n.Reviews.PageInfo.HasPreviousPage || n.Comments.PageInfo.HasPreviousPage}}
 	for threads := n.Threads; ; {
 		for _, t := range threads.Nodes {
 			rt := rawThread{Thread: Thread{Kind: KindInline, Path: t.Path, Resolved: &t.IsResolved, Outdated: &t.IsOutdated}}

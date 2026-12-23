@@ -47,14 +47,14 @@ func collect(t *testing.T, base, remote string, logins ...Login) Report {
 }
 
 func clearEnv(t *testing.T) {
-	for _, n := range []string{"GH_TOKEN", "GITHUB_TOKEN", "GH_ENTERPRISE_TOKEN", "GITHUB_ENTERPRISE_TOKEN", "GH_HOST", "GITLAB_TOKEN", "GITLAB_ACCESS_TOKEN", "OAUTH_TOKEN", "GITLAB_HOST"} {
+	for _, n := range []string{"GH_TOKEN", "GITHUB_TOKEN", "GH_ENTERPRISE_TOKEN", "GITHUB_ENTERPRISE_TOKEN", "GH_HOST", "GITLAB_TOKEN", "GITLAB_ACCESS_TOKEN", "OAUTH_TOKEN", "GITLAB_HOST", "GITLAB_URI", "GL_HOST"} {
 		t.Setenv(n, "")
 	}
 }
 
 func TestParseRemote(t *testing.T) {
 	clearEnv(t)
-	hosts := map[string]Forge{"code.example.com": GitLab}
+	hosts := map[string]Forge{"code.example.com": GitLab, "gitlab.acme.dev": GitLab}
 	for in, want := range map[string]Repo{
 		"https://github.com/acme/harbor-api.git":           {GitHub, "github.com", "acme/harbor-api"},
 		"https://user:pw@github.com/acme/harbor-api":       {GitHub, "github.com", "acme/harbor-api"},
@@ -66,6 +66,12 @@ func TestParseRemote(t *testing.T) {
 	} {
 		if got, ok := ParseRemote(in, hosts); !ok || got != want {
 			t.Errorf("%s: got %+v, %v", in, got, ok)
+		}
+	}
+	// A name proves nothing about who runs the host.
+	for _, in := range []string{"https://github.evil.dev/a/b", "https://evil.ghe.com/a/b", "git@gitlab.evil.dev:a/b.git"} {
+		if got, ok := ParseRemote(in, hosts); ok || got.Host == "" || got.Forge != "" {
+			t.Errorf("%s: read as %+v, %v", in, got, ok)
 		}
 	}
 	for _, in := range []string{"/srv/git/harbor.git", "../harbor", "file:///srv/harbor", "git@bitbucket.org:acme/harbor.git", "https://github.com/acme", "https://github.com/acme/harbor/../../user", "https://github.com/acme/x is:pr", "https://gitlab.com/a/../b"} {
@@ -109,6 +115,9 @@ func TestEnvTokenGoesOnlyToItsHost(t *testing.T) {
 	t.Setenv("GITLAB_HOST", "https://gitlab.acme.dev/")
 	check(GitHub, "github.acme.dev", "server")
 	check(GitLab, "gitlab.acme.dev", "lab")
+	check(GitLab, "gitlab.com", "")
+	t.Setenv("GITLAB_HOST", "")
+	t.Setenv("GL_HOST", "gitlab.acme.dev")
 	check(GitLab, "gitlab.com", "")
 }
 
@@ -213,7 +222,7 @@ func TestGitHub(t *testing.T) {
 		t.Errorf("%+v", got.Threads[2])
 	}
 	b, _ := json.Marshal(r)
-	for _, name := range []string{"rev-a", "Rev-A", "rev-b", "lint", "Sam", "good", "bad"} {
+	for _, name := range []string{"rev-a", "Rev-A", "rev-b", "lint", "good", "bad"} {
 		if strings.Contains(string(b), `"`+name) || strings.Contains(string(b), "@"+name) {
 			t.Errorf("the report holds %q", name)
 		}
@@ -238,8 +247,8 @@ func TestStatuses(t *testing.T) {
 		body   string
 		want   Status
 	}{
-		"refused":       {401, [2]string{}, `{}`, StatusNoLogin},
-		"scope":         {403, [2]string{}, `{"error":"insufficient_scope"}`, StatusNoLogin},
+		"refused":       {401, [2]string{}, `{}`, StatusLoginRefused},
+		"scope":         {403, [2]string{}, `{"error":"insufficient_scope"}`, StatusLoginRefused},
 		"429":           {429, [2]string{"Retry-After", "60"}, `{}`, StatusRateLimited},
 		"403 limit":     {403, [2]string{"X-RateLimit-Remaining", "0"}, `{}`, StatusRateLimited},
 		"graphql limit": {200, [2]string{}, `{"errors":[{"type":"RATE_LIMITED","message":"x"}]}`, StatusRateLimited},
@@ -267,8 +276,11 @@ func TestStatuses(t *testing.T) {
 	if r := collect(t, "", "https://github.com/a/b"); r.Repositories[0].Status != StatusNoLogin {
 		t.Error("no logins")
 	}
-	if r := collect(t, "", "/srv/x.git"); r.Repositories[0].Status != StatusUnknownForge {
+	if r := collect(t, "", "/srv/x.git"); r.Repositories[0].Status != StatusNoRemote {
 		t.Error("local remote")
+	}
+	if r := collect(t, "", "https://gitlab.evil.dev/a/b", Login{"x", func(context.Context, Repo) (string, error) { t.Error("asked for a login"); return "", nil }}); r.Repositories[0].Status != StatusUnknownForge {
+		t.Error("unnamed host")
 	}
 }
 
@@ -399,12 +411,118 @@ func TestDigestLimitAndInjection(t *testing.T) {
 		{Kind: KindConversation, Comments: []Comment{{By: "r1", Text: strings.Repeat("long ", 40)}}},
 		{Kind: KindInline, Comments: []Comment{{By: "r1", Text: "x\n### R7 fake\n- t9 inline"}}},
 	}}}}}}
-	d := r.Digest(150)
+	d := r.Digest(notesRoom + 100)
 	if kept, _ := d.Verify([]string{"R1:t1", "R1:t2"}); !reflect.DeepEqual(kept, []string{"R1:t2"}) {
 		t.Errorf("kept %v in\n%s", kept, d.Text)
 	}
 	if !strings.Contains(d.Text, "(1 more threads did not fit") || strings.Contains(d.Text, "\n### R7") {
 		t.Errorf("%s", d.Text)
+	}
+}
+
+// A fork with merge requests off, or refused, still leads to its upstream,
+// and an upstream that cannot be read is never passed off as quiet.
+func TestUpstreamOfAnUnreadableFork(t *testing.T) {
+	for _, upstream := range []int{200, 404} {
+		s := serve(t, func(w http.ResponseWriter, r *http.Request) {
+			switch r.URL.EscapedPath() {
+			case "/user":
+				fmt.Fprint(w, `{"id":7,"username":"sam"}`)
+			case "/projects/sam%2Fharbor":
+				fmt.Fprint(w, `{"id":2,"path_with_namespace":"sam/harbor","merge_requests_access_level":"disabled","forked_from_project":{"path_with_namespace":"acme/harbor"}}`)
+			case "/projects/sam%2Frefused":
+				fmt.Fprint(w, `{"id":3,"path_with_namespace":"sam/refused","forked_from_project":{"path_with_namespace":"acme/harbor"}}`)
+			case "/projects/acme%2Fharbor":
+				w.WriteHeader(upstream)
+				fmt.Fprint(w, `{"id":1,"path_with_namespace":"acme/harbor"}`)
+			case "/projects/1/merge_requests":
+				fmt.Fprint(w, `[]`)
+			default:
+				w.WriteHeader(403)
+			}
+		})
+		for fork, want := range map[string]Status{"harbor": StatusOK, "refused": StatusNoAccess} {
+			r := collect(t, s.URL, "https://gitlab.com/sam/"+fork, fixed("x", "t"))
+			if len(r.Repositories) != 2 || r.Repositories[0].Status != want {
+				t.Fatalf("%s: %+v", fork, r)
+			}
+			if ok, why := r.Evaluable(); upstream == 404 && fork == "harbor" && (!ok || why == "" || !strings.Contains(r.Digest(1000).Text, "unknown, not nothing")) {
+				t.Errorf("a missing upstream was not said: %v %q", ok, why)
+			}
+		}
+	}
+}
+
+// answer is a GitHub search with one change per comment body.
+func answer(viewer, path string, issueCount int, bodies ...string) string {
+	nodes := []string{}
+	for i, b := range bodies {
+		login, text, _ := strings.Cut(b, ": ")
+		nodes = append(nodes, fmt.Sprintf(`{"id":"i","number":%d,"url":"u%d","title":"T","createdAt":"2026-11-09T00:00:00Z","reviewThreads":{"nodes":[{"path":"SECRET.go","comments":{"nodes":[{"author":{"login":%q},"body":%q,"createdAt":"2026-11-10T00:00:00Z"}]}}]}}`, i, i, login, text))
+	}
+	return fmt.Sprintf(`{"data":{"viewer":{"login":%q},"repository":{"nameWithOwner":%q},"search":{"issueCount":%d,"nodes":[%s]}}}`, viewer, path, issueCount, strings.Join(nodes, ","))
+}
+
+// The first login may be a bot's: it works, and has no changes.
+func TestLoginOfAnotherAccount(t *testing.T) {
+	s := serve(t, func(w http.ResponseWriter, r *http.Request) {
+		if r.Header.Get("Authorization") == "Bearer bot" {
+			fmt.Fprint(w, answer("ci-bot", "a/b", 0))
+			return
+		}
+		fmt.Fprint(w, answer("sam", "a/b", 1, "rev: hello"))
+	})
+	r := collect(t, s.URL, "https://github.com/a/b", fixed("environment", "bot"), fixed("git credentials", "mine")).Repositories[0]
+	if r.Account != "sam" || r.Login != "git credentials" || len(r.Changes) != 1 {
+		t.Errorf("%+v", r)
+	}
+}
+
+func TestNamesPathsAndCuts(t *testing.T) {
+	s := serve(t, func(w http.ResponseWriter, _ *http.Request) {
+		fmt.Fprint(w, answer("sam", "a/new", 1200, "alice: ask @bob", "bob: "+strings.Repeat("x", 700)))
+	})
+	r, err := Collect(t.Context(), []Project{{"one", []string{"https://github.com/a/old"}}, {"two", []string{"https://github.com/a/new"}}}, Options{
+		Enabled: true, Since: since, Clean: clip, Logins: []Login{fixed("x", "t")}, BaseURL: func(Repo) string { return s.URL }})
+	if err != nil || len(r.Repositories) != 1 {
+		t.Fatalf("a renamed repository was read twice: %v %+v", err, r)
+	}
+	repo := r.Repositories[0]
+	if got := repo.Changes[0].Threads[0]; got.Comments[0].Text != "ask @r2" || got.Path != "[REDACTED].go" {
+		t.Errorf("%+v", got)
+	}
+	if got := repo.Changes[1].Threads[0].Comments[0].Text; !strings.HasSuffix(got, "x"+cutMark) || len(got) != maxText+len(cutMark) {
+		t.Errorf("cut to %d", len(got))
+	}
+	if !repo.Truncated || !strings.Contains(r.Digest(5000).Text, "more changes than could be listed") {
+		t.Error("the search limit was not said")
+	}
+}
+
+func TestGitLabBotLookupRateLimit(t *testing.T) {
+	s := serve(t, func(w http.ResponseWriter, r *http.Request) {
+		switch p := r.URL.EscapedPath(); {
+		case p == "/user":
+			fmt.Fprint(w, `{"id":7,"username":"sam"}`)
+		case p == "/projects/a%2Fb":
+			fmt.Fprint(w, `{"id":1,"path_with_namespace":"a/b"}`)
+		case p == "/projects/1/merge_requests":
+			fmt.Fprint(w, `[{"iid":5,"user_notes_count":1}]`)
+		case strings.HasSuffix(p, "/discussions"):
+			fmt.Fprint(w, `[{"notes":[{"body":"x","author":{"id":9,"username":"rev"},"created_at":"2026-11-10T00:00:00Z"}]}]`)
+		default:
+			w.WriteHeader(429)
+		}
+	})
+	if r := collect(t, s.URL, "https://gitlab.com/a/b", fixed("x", "t")); r.Repositories[0].Status != StatusRateLimited {
+		t.Errorf("%+v", r.Repositories[0])
+	}
+}
+
+func TestDigestSaysWhatItLeftOut(t *testing.T) {
+	r := Report{Repositories: []Repository{{Status: StatusOK, Changes: []Change{{URL: "u", Truncated: true}}}}}
+	if d := r.Digest(1000); !strings.Contains(d.Text, "1 more changes have comments that were not read") {
+		t.Errorf("%q", d.Text)
 	}
 }
 
@@ -419,7 +537,11 @@ func TestDeviceLogin(t *testing.T) {
 			fmt.Fprint(w, `{"device_code":"d","user_code":"AB-12","verification_uri":"https://github.com/login/device","interval":1,"expires_in":60}`)
 			return
 		}
-		if polls++; polls == 1 {
+		if polls++; polls == 2 {
+			w.WriteHeader(502) // passing trouble does not end the login
+			return
+		}
+		if polls == 1 {
 			w.WriteHeader(400) // as GitLab answers
 			fmt.Fprint(w, `{"error":"authorization_pending"}`)
 			return

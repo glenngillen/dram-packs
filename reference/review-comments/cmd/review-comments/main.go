@@ -31,6 +31,15 @@ func run() error {
 	login := flag.String("login", "", "log in through the browser first: github or gitlab")
 	host := flag.String("host", "", "the host to log in to (default github.com or gitlab.com)")
 	clientID := flag.String("client-id", "", "the registered app's client ID, for -login")
+	hosts := map[string]reviews.Forge{}
+	flag.Func("self-managed", "a server to trust with a login, as github=host or gitlab=host; may be repeated", func(v string) error {
+		forge, h, _ := strings.Cut(strings.ToLower(v), "=")
+		if f := reviews.Forge(forge); h != "" && (f == reviews.GitHub || f == reviews.GitLab) {
+			hosts[h] = f
+			return nil
+		}
+		return fmt.Errorf("want github=host or gitlab=host")
+	})
 	flag.Usage = func() {
 		fmt.Fprintln(flag.CommandLine.Output(), "usage: review-comments [flags] <checkout>...")
 		flag.PrintDefaults()
@@ -83,7 +92,7 @@ func run() error {
 	}
 	// Running this command is the consent Dram would keep as a setting.
 	report, err := reviews.Collect(ctx, projects, reviews.Options{
-		Enabled: true, Since: time.Now().AddDate(0, 0, -*days), Clean: clean, Logins: reviews.DefaultLogins(saved),
+		Enabled: true, Since: time.Now().AddDate(0, 0, -*days), Clean: clean, Hosts: hosts, Logins: reviews.DefaultLogins(saved),
 	})
 	if err != nil {
 		return err
@@ -105,7 +114,7 @@ func run() error {
 			}
 			fmt.Printf("%s %s/%s: %s", r.Project, r.Host, r.Path, r.Status)
 			if r.Login != "" {
-				fmt.Printf(" (login: %s), %d changes with comments: %d inline, %d review, %d conversation", r.Login, len(r.Changes), threads[reviews.KindInline], threads[reviews.KindReview], threads[reviews.KindConversation])
+				fmt.Printf(" (login: %s, as %s), %d changes with comments: %d inline, %d review, %d conversation", r.Login, r.Account, len(r.Changes), threads[reviews.KindInline], threads[reviews.KindReview], threads[reviews.KindConversation])
 			}
 			fmt.Println()
 			for _, t := range r.Tried {
@@ -113,8 +122,11 @@ func run() error {
 			}
 		}
 	}
-	if ok, why := report.Evaluable(); !ok {
+	switch ok, why := report.Evaluable(); {
+	case !ok:
 		fmt.Fprintln(os.Stderr, "unevaluable:", why)
+	case why != "":
+		fmt.Fprintln(os.Stderr, "partial:", why)
 	}
 	return nil
 }
@@ -126,7 +138,7 @@ func remotesOf(ctx context.Context, dir string) ([]string, error) {
 	}
 	var remotes []string
 	for line := range strings.Lines(string(out)) {
-		if f := strings.Fields(line); len(f) == 3 && f[2] == "(fetch)" {
+		if f := strings.Fields(line); len(f) >= 3 && f[2] == "(fetch)" {
 			remotes = append(remotes, f[1])
 		}
 	}

@@ -45,6 +45,8 @@ func (c *collector) gitlab(ctx context.Context, base string, r Repo, token strin
 	var project struct {
 		ID     int    `json:"id"`
 		Path   string `json:"path_with_namespace"`
+		Access string `json:"merge_requests_access_level"`
+		// Parent is left out when the login cannot see it.
 		Parent *struct {
 			Path string `json:"path_with_namespace"`
 		} `json:"forked_from_project"`
@@ -55,6 +57,9 @@ func (c *collector) gitlab(ctx context.Context, base string, r Repo, token strin
 	f := &found{path: project.Path, me: me.Username}
 	if project.Parent != nil {
 		f.parent = project.Parent.Path
+	}
+	if project.Access == "disabled" { // as a fork may have it
+		return f, nil
 	}
 	changes := fmt.Sprintf("%s/projects/%d/merge_requests", base, project.ID)
 	type change struct {
@@ -67,7 +72,7 @@ func (c *collector) gitlab(ctx context.Context, base string, r Repo, token strin
 	q := url.Values{"scope": {"all"}, "state": {"all"}, "author_id": {fmt.Sprint(me.ID)}, "updated_after": {c.o.Since.UTC().Format(time.RFC3339)}, "order_by": {"created_at"}}
 	mrs, err := pages[change](ctx, c.api, changes, q, token)
 	if err != nil {
-		return nil, seen(err)
+		return f, seen(err)
 	}
 	for _, mr := range mrs {
 		if mr.Notes == 0 {
@@ -77,7 +82,7 @@ func (c *collector) gitlab(ctx context.Context, base string, r Repo, token strin
 			Notes []gitlabNote `json:"notes"`
 		}](ctx, c.api, fmt.Sprintf("%s/%d/discussions", changes, mr.IID), url.Values{}, token)
 		if err != nil {
-			return nil, seen(err)
+			return f, seen(err)
 		}
 		raw := rawChange{Change: Change{Number: mr.IID, URL: mr.URL, Title: mr.Title, OpenedAt: mr.CreatedAt}}
 		for _, d := range discussions {
@@ -99,7 +104,11 @@ func (c *collector) gitlab(ctx context.Context, base string, r Repo, token strin
 					all := n.Resolved && (t.Resolved == nil || *t.Resolved)
 					t.Resolved = &all
 				}
-				t.comments = append(t.comments, rawComment{login: n.Author.Username, bot: c.gitlabIsBot(ctx, base, r.Host, token, n.Author), text: n.Body, at: n.CreatedAt})
+				bot, err := c.gitlabIsBot(ctx, base, r.Host, token, n.Author)
+				if err != nil {
+					return f, err
+				}
+				t.comments = append(t.comments, rawComment{login: n.Author.Username, bot: bot, text: n.Body, at: n.CreatedAt})
 			}
 			raw.threads = append(raw.threads, t)
 		}
@@ -118,18 +127,22 @@ func seen(err error) error {
 }
 
 // gitlabIsBot asks for the account once, since a note does not say. An
-// account that cannot be read is judged by its name.
-func (c *collector) gitlabIsBot(ctx context.Context, base, host, token string, u gitlabUser) bool {
+// account that cannot be read is judged by its name alone.
+func (c *collector) gitlabIsBot(ctx context.Context, base, host, token string, u gitlabUser) (bool, error) {
 	if gitlabBot.MatchString(u.Username) {
-		return true
+		return true, nil
 	}
 	k := fmt.Sprintf("%s\x00user\x00%d", host, u.ID)
 	if c.users[k] == nil {
 		full := &gitlabUser{}
-		_, _ = c.api.call(ctx, http.MethodGet, fmt.Sprintf("%s/users/%d", base, u.ID), token, nil, full)
+		_, err := c.api.call(ctx, http.MethodGet, fmt.Sprintf("%s/users/%d", base, u.ID), token, nil, full)
+		var limited rateLimited
+		if errors.As(err, &limited) || ctx.Err() != nil {
+			return false, err
+		}
 		c.users[k] = full
 	}
-	return c.users[k].Bot
+	return c.users[k].Bot, nil
 }
 
 // pages reads every page of a list.
