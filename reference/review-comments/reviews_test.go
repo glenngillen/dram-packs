@@ -478,6 +478,51 @@ func TestLoginOfAnotherAccount(t *testing.T) {
 	}
 }
 
+// An empty answer does not stand when the login that might have had the
+// changes got no reply, and an upstream one login found is still read.
+func TestEmptyAnswerThenFailure(t *testing.T) {
+	s := serve(t, func(w http.ResponseWriter, r *http.Request) {
+		if r.Header.Get("Authorization") == "Bearer bot" {
+			fmt.Fprint(w, answer("ci-bot", "a/b", 0))
+			return
+		}
+		w.WriteHeader(429)
+	})
+	r := collect(t, s.URL, "https://github.com/a/b", fixed("environment", "bot"), fixed("git credentials", "mine"))
+	if ok, _ := r.Evaluable(); ok || r.Repositories[0].Status != StatusRateLimited {
+		t.Errorf("%+v", r.Repositories[0])
+	}
+
+	s = serve(t, func(w http.ResponseWriter, r *http.Request) {
+		first := r.Header.Get("Authorization") == "Bearer one"
+		switch p := r.URL.EscapedPath(); {
+		case p == "/user":
+			fmt.Fprint(w, `{"id":7,"username":"sam"}`)
+		case p == "/projects/sam%2Fb" && first:
+			fmt.Fprint(w, `{"id":1,"path_with_namespace":"sam/b","forked_from_project":{"path_with_namespace":"up/b"}}`)
+		case p == "/projects/sam%2Fb", p == "/projects/up%2Fb":
+			fmt.Fprint(w, `{"id":1,"path_with_namespace":"`+strings.ReplaceAll(strings.TrimPrefix(p, "/projects/"), "%2F", "/")+`"}`)
+		case first:
+			w.WriteHeader(403)
+		default:
+			fmt.Fprint(w, `[]`)
+		}
+	})
+	r = collect(t, s.URL, "https://gitlab.com/sam/b", fixed("a", "one"), fixed("b", "two"))
+	if len(r.Repositories) != 2 || r.Repositories[1].Path != "up/b" {
+		t.Errorf("the upstream was lost: %+v", r)
+	}
+}
+
+func TestUnknownRemoteBesideAKnownOne(t *testing.T) {
+	s := serve(t, func(w http.ResponseWriter, _ *http.Request) { fmt.Fprint(w, answer("sam", "a/b", 0)) })
+	r, err := Collect(t.Context(), []Project{{"p", []string{"https://github.com/a/b", "https://git.acme.dev/a/b"}}}, Options{
+		Enabled: true, Since: since, Clean: clip, Logins: []Login{fixed("x", "t")}, BaseURL: func(Repo) string { return s.URL }})
+	if ok, why := r.Evaluable(); err != nil || !ok || why == "" || r.Unread() != 1 {
+		t.Errorf("%v %+v", err, r)
+	}
+}
+
 func TestNamesPathsAndCuts(t *testing.T) {
 	s := serve(t, func(w http.ResponseWriter, _ *http.Request) {
 		fmt.Fprint(w, answer("sam", "a/new", 1200, "alice: ask @bob", "bob: "+strings.Repeat("x", 700)))

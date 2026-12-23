@@ -58,7 +58,9 @@ func (c *collector) gitlab(ctx context.Context, base string, r Repo, token strin
 	if project.Parent != nil {
 		f.parent = project.Parent.Path
 	}
-	if project.Access == "disabled" { // as a fork may have it
+	// Turned off, as a fork may have it, there are none to review. GitLab then
+	// hides old ones from everyone, so there is nothing to report as unread.
+	if project.Access == "disabled" {
 		return f, nil
 	}
 	changes := fmt.Sprintf("%s/projects/%d/merge_requests", base, project.ID)

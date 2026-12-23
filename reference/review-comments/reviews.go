@@ -192,18 +192,19 @@ func Collect(ctx context.Context, projects []Project, o Options) (Report, error)
 	}
 	var queue []job
 	for _, p := range projects {
-		status, host, known := StatusNoRemote, "", false
+		known, unknown := false, map[string]bool{}
 		for _, remote := range p.Remotes {
 			r, ok := ParseRemote(remote, o.Hosts)
 			if ok {
 				known = true
 				queue = append(queue, job{p.Name, r})
-			} else if r.Host != "" && r.Forge == "" {
-				status, host = StatusUnknownForge, r.Host
+			} else if r.Host != "" && r.Forge == "" && !unknown[r.key()] {
+				unknown[r.key()] = true
+				report.Repositories = append(report.Repositories, Repository{Project: p.Name, Host: r.Host, Path: r.Path, Status: StatusUnknownForge})
 			}
 		}
-		if !known {
-			report.Repositories = append(report.Repositories, Repository{Project: p.Name, Host: host, Status: status})
+		if !known && len(unknown) == 0 {
+			report.Repositories = append(report.Repositories, Repository{Project: p.Name, Status: StatusNoRemote})
 		}
 	}
 	first := len(report.Repositories)
@@ -291,6 +292,9 @@ func (c *collector) repository(ctx context.Context, r Repo) (Repository, *found)
 		if err == nil {
 			if out.Status != StatusOK || len(f.changes) > 0 {
 				out.Status, out.Login, out.Account, out.Path, out.Truncated = StatusOK, l.Name, f.me, f.path, f.truncated
+				if f.parent == "" {
+					f.parent = best.parent
+				}
 				best = f
 			}
 			if len(f.changes) > 0 {
@@ -312,9 +316,14 @@ func (c *collector) repository(ctx context.Context, r Repo) (Repository, *found)
 		case errors.Is(err, errRefused):
 			status, stop = StatusLoginRefused, false
 		}
-		// An answer already had is kept, and a login that works but cannot
-		// see the repository says more than one that was refused.
-		if out.Status != StatusOK && !(out.Status == StatusNoAccess && status == StatusLoginRefused) {
+		switch {
+		case out.Status == StatusOK && !stop:
+			// Another login can still read it, and this one never could.
+		case out.Status == StatusNoAccess && status == StatusLoginRefused:
+			// That a login works but cannot see the repository says more.
+		default:
+			// This replaces an empty answer too: had the forge replied, this
+			// login might have found changes.
 			out.Status = status
 		}
 		if stop {

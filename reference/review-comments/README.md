@@ -93,7 +93,8 @@ written here.**
   is sent.
 - **Failure is never "no comments".** Every repository has a status.
   `Evaluable` gives a reason when nothing could be read, and when only part
-  could; the prompt says so too. GitHub's search
+  could; the prompt says so too. The one exception is a GitLab project with
+  merge requests turned off, which counts as read. GitHub's search
   leaves out a repository the login cannot see without saying so, so the
   repository is also asked for by name.
 - **A login goes only to a host the person named.** That is github.com,
